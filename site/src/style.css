@@ -127,6 +127,11 @@ h2 { font-size: 21px; font-weight: 500; letter-spacing: -.5px; margin: 0; displa
 .company-logo { height: 24px; width: 24px; border-radius: 6px; border: 1px solid var(--cp-border); display: grid; place-content: center; font-weight: 650; color: var(--cp-text); background: var(--cp-surface-soft); }
 .fit { font-size: 9px; border: 1px solid var(--cp-border); padding: 2px 6px; border-radius: 4px; color: var(--cp-text-muted); }
 .fit.strong { color: var(--cp-accent); border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+.fit.stretch { color: var(--cp-warning); border-color: var(--cp-warning); }
+.evidence { margin: 10px 0 0; font-size: 10px; color: var(--cp-text-muted); }
+.evidence summary { cursor: pointer; width: fit-content; }
+.evidence ul { margin: 6px 0 0; padding-left: 16px; line-height: 1.6; color: var(--cp-text-soft); }
+.date-cell > .first-scan { color: var(--cp-accent); }
 .job-title { font-size: 15px; font-weight: 550; line-height: 1.5; display: inline-block; margin: 10px 0 4px; }
 .job-title > span { margin-left: 8px; color: var(--cp-text-muted); display: inline-block; transition: transform .15s; }
 .job-title:hover { color: var(--cp-accent); }
@@ -190,7 +195,7 @@ footer summary { cursor: pointer; }
 @media (max-width: 760px) {
   .shell { padding: 0 20px; }
   .topbar { height: 76px; }
-  .brand { font-size: 16px; }
+  .brand { font-size: 16px; min-width: 0; line-height: 1.15; }
   .brand-note { display: none; }
   .top-actions { gap: 4px; }
   .hero { display: block; padding: 36px 0 28px; }
