@@ -441,15 +441,26 @@ def read_owner(remote):
         return None
     if status != 200:
         raise GuardError("Owner lookup failed with HTTP {}".format(status))
-    value = payload.get("fields", {}).get("email", {}).get("stringValue")
-    return value.strip().lower() if isinstance(value, str) else ""
+    fields = payload.get("fields", {})
+    if "emails" in fields:
+        values = fields["emails"].get("arrayValue", {}).get("values", [])
+        emails = [value.get("stringValue") for value in values] if isinstance(values, list) else []
+    else:
+        emails = [fields.get("email", {}).get("stringValue")]
+    if (not emails or any(not isinstance(email, str) or not EMAIL_RE.fullmatch(email)
+                          or email != email.strip().lower() for email in emails)
+            or len(emails) != len(set(emails))):
+        raise OwnerConflict("Owner membership is malformed. Nothing was changed.")
+    return tuple(sorted(emails))
 
 
-def bootstrap_owner(remote, email, apply):
+def bootstrap_owner(remote, emails, apply):
+    emails = normalize_owners([emails] if isinstance(emails, str) else emails)
     existing = read_owner(remote)
     if existing is None and apply:
         status, _ = remote.request("POST", "/privateConfig?documentId=owner",
-                                   {"fields": {"email": {"stringValue": email}}})
+                                   {"fields": {"emails": {"arrayValue": {
+                                       "values": [{"stringValue": email} for email in emails]}}}})
         if status == 200:
             return "created"
         if status != 409:
@@ -457,22 +468,34 @@ def bootstrap_owner(remote, email, apply):
         existing = read_owner(remote)
     if existing is None:
         return "would-create"
-    if existing == email:
+    if existing == emails:
         return "unchanged"
-    raise OwnerConflict("An owner already exists with a different address. Nothing was changed; "
-                        "ownership transfer is a separate manual console action")
+    raise OwnerConflict("Different owner membership already exists. Nothing was changed; "
+                        "membership changes are a separate administrator action")
 
 
-def read_email(env_name, prompt=getpass.getpass, env=os.environ):
+def normalize_owners(emails):
+    if not isinstance(emails, (list, tuple)) or not emails:
+        raise GuardError("Owner membership must contain at least one valid address")
+    normalized = []
+    for email in emails:
+        if not isinstance(email, str) or not EMAIL_RE.fullmatch(email.strip()):
+            raise GuardError("Owner Google email is not a valid address")
+        normalized.append(email.strip().lower())
+    if len(set(normalized)) != len(normalized):
+        raise GuardError("Duplicate owner accounts are not allowed")
+    return tuple(sorted(normalized))
+
+
+def read_emails(env_name, prompt=getpass.getpass, env=os.environ):
     value = env.get(env_name)
+    if value is None and env_name == "DATA_RADAR_OWNER_EMAILS":
+        value = env.get("DATA_RADAR_OWNER_EMAIL")
     if value is None:
-        value = prompt("Owner Google email (hidden): ")
-        if prompt("Repeat owner email: ") != value:
+        value = prompt("Owner Google emails, comma-separated (hidden): ")
+        if prompt("Repeat owner emails: ") != value:
             raise GuardError("Owner email entries differ")
-    value = value.strip().lower()
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
-        raise GuardError("Owner email is not a valid address")
-    return value
+    return normalize_owners(value.split(","))
 
 
 def resolve_owner_remote(args, target_path, env=None):
@@ -547,7 +570,7 @@ def build_parser():
     for name in ("bootstrap-owner", "owner-status"):
         owner = commands.add_parser(name, allow_abbrev=False)
         owner.add_argument("--project", required=True)
-        owner.add_argument("--email-env", default="DATA_RADAR_OWNER_EMAIL")
+        owner.add_argument("--email-env", default="DATA_RADAR_OWNER_EMAILS")
         owner.add_argument("--emulator", help="host:port for a demo- project only")
         if name == "bootstrap-owner":
             owner.add_argument("--confirm-project", required=True)
@@ -591,15 +614,16 @@ def main(argv=None, env=None, fetch=github_fetch, prompt=getpass.getpass, stdin=
             remote = resolve_owner_remote(args, args.target, env)
             if args.command == "owner-status":
                 present = read_owner(remote)
-                line = "owner: " + ("absent" if present is None else "present")
-                if present is not None and (args.email_env in env):
-                    line += "; matches supplied address: " + (
-                        "yes" if present == read_email(args.email_env, prompt, env) else "no")
+                line = "owners: " + ("absent" if present is None else "present ({})".format(len(present)))
+                if present is not None and (args.email_env in env or (
+                        args.email_env == "DATA_RADAR_OWNER_EMAILS" and "DATA_RADAR_OWNER_EMAIL" in env)):
+                    line += "; matches supplied membership: " + (
+                        "yes" if present == read_emails(args.email_env, prompt, env) else "no")
                 print(line, file=stdout)
             else:
-                email = read_email(args.email_env, prompt, env)
-                outcome = bootstrap_owner(remote, email, args.apply)
-                print("owner {} ({})".format(outcome, mask_email(email)), file=stdout)
+                emails = read_emails(args.email_env, prompt, env)
+                outcome = bootstrap_owner(remote, emails, args.apply)
+                print("owners {} ({} accounts)".format(outcome, len(emails)), file=stdout)
                 if outcome == "would-create":
                     print("Dry run: repeat with --apply to create it.", file=stdout)
     except GuardError as exc:

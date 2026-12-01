@@ -10,11 +10,11 @@
   "state_branch": "tracker-state",
   "firebase": {
     "region": "asia-south1",
-    "project_id": null,
-    "project_number": null,
-    "wif_pool": null,
-    "wif_provider": null,
-    "sync_account": null
+    "project_id": "data-engineer-job-radar",
+    "project_number": "232917372760",
+    "wif_pool": "data-radar-github",
+    "wif_provider": "github-actions",
+    "sync_account": "data-radar-sync"
   },
   "publication": {
     "public_state_approval": "Owner approved public repository and tracker-state on 2026-12-01",

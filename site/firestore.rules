@@ -8,16 +8,26 @@ service cloud.firestore {
     }
     function owner() {
       return verifiedGoogle()
-        && request.auth.token.email == get(/databases/$(database)/documents/privateConfig/owner).data.email;
+        && exists(/databases/$(database)/documents/privateConfig/owner)
+        && (('emails' in get(/databases/$(database)/documents/privateConfig/owner).data
+          && get(/databases/$(database)/documents/privateConfig/owner).data.emails is list
+          && request.auth.token.email in get(/databases/$(database)/documents/privateConfig/owner).data.emails)
+          || (!('emails' in get(/databases/$(database)/documents/privateConfig/owner).data)
+            && request.auth.token.email == get(/databases/$(database)/documents/privateConfig/owner).data.email));
     }
     function reader() {
-      return owner() || (verifiedGoogle()
-        && exists(/databases/$(database)/documents/privateConfig/viewers)
+      return verifiedGoogle()
+        && exists(/databases/$(database)/documents/privateConfig/owner)
+        && (owner() || (exists(/databases/$(database)/documents/privateConfig/viewers)
         && get(/databases/$(database)/documents/privateConfig/viewers).data.emails is list
-        && request.auth.token.email in get(/databases/$(database)/documents/privateConfig/viewers).data.emails);
+        && request.auth.token.email in get(/databases/$(database)/documents/privateConfig/viewers).data.emails));
     }
-    match /privateConfig/owner {
-      allow get: if reader();
+    match /privateConfig/{document} {
+      allow read, write: if false;
+    }
+    // Permission to read this absent document is the capability; no membership is returned.
+    match /accessChecks/owner {
+      allow get: if owner() && resource == null;
       allow list, write: if false;
     }
     match /trackerJobs/{job} {

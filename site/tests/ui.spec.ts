@@ -1,4 +1,4 @@
-import { test, expect, type Route } from "@playwright/test";
+import { test, expect, type Page, type Route } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -22,6 +22,94 @@ async function savedMethod(id: string) {
   const response = await fetch(`${base}/applications/${id}`,{headers:{Authorization:"Bearer owner"}});
   return response.ok ? (await response.json()).fields.method?.stringValue : undefined;
 }
+async function signInAs(page: Page, email: string) {
+  await page.route("**/config.json", route=>route.fulfill({json:{
+    apiKey:"demo-key",authDomain:`${project}.firebaseapp.com`,projectId:project,emulator:true,
+  }}));
+  await page.route("http://127.0.0.1:9099/**/accounts:signInWithIdp*", async route => {
+    const body = route.request().postDataJSON();
+    const parameters = new URLSearchParams(body.postBody);
+    parameters.set("id_token", JSON.stringify({sub:`synthetic-${email}`,email,email_verified:true}));
+    await route.continue({postData:JSON.stringify({...body,postBody:parameters.toString()})});
+  });
+  await page.goto("/");
+  await page.getByRole("button",{name:/Continue with Google/}).click();
+}
+test("two private co-owners independently share controls and preserve tracking across a real backend refresh", async ({browser}, testInfo) => {
+  await fetch(`http://127.0.0.1:8080/emulator/v1/projects/${project}/databases/(default)/documents`, {method:"DELETE"});
+  await put("privateConfig","owner",{emails:["owner@example.com","second-owner@example.com"]});
+  const root = path.resolve("..");
+  const run = (phase: string) => JSON.parse(execFileSync(process.env.PYTHON || "python",
+    [path.resolve("tests","sync_fixture.py"), phase, testInfo.outputPath("state")],
+    {cwd:root,env:{...process.env,PYTHONPATH:root},encoding:"utf8"}));
+  expect(run("first")).toEqual({jobWrites:2,repeatWrites:0,outbox:0});
+  const contexts = await Promise.all([browser.newContext({reducedMotion:"reduce"}), browser.newContext({reducedMotion:"reduce"})]);
+  try {
+    const [first, second] = await Promise.all(contexts.map(context=>context.newPage()));
+    const membershipReads: string[] = [];
+    for (const page of [first, second]) {
+      page.on("request", request => {
+        if (request.postData()?.includes("/privateConfig/")) membershipReads.push(request.url());
+      });
+      await page.clock.setFixedTime(new Date("2026-12-01T04:15:00Z"));
+    }
+    await signInAs(first, "owner@example.com");
+    await signInAs(second, "second-owner@example.com");
+    for (const page of [first, second]) {
+      await expect(page.getByLabel("Application status for three")).toBeVisible();
+      await expect(page.getByRole("link",{name:/Run refresh on GitHub/})).toHaveAttribute("href",
+        "https://github.com/om306316/job-board-data-engineer/actions/workflows/refresh.yml");
+      await page.getByRole("textbox",{name:"Search openings"}).fill("Databricks");
+      await page.getByRole("combobox",{name:"Location",exact:true}).selectOption("Pune, India");
+      await expect(page.locator('[data-job-id="three"]')).toBeVisible();
+      await page.getByRole("button",{name:"Reset filters",exact:true}).click();
+    }
+    await first.getByLabel("Application status for three").selectOption("applied");
+    for (const page of [first, second]) await page.getByRole("button",{name:/^Applied 1/}).click();
+    await expect(second.getByLabel("Application status for three")).toHaveValue("applied");
+    const documents = await (await fetch(`${base}/applications`,{headers:{Authorization:"Bearer owner"}})).json();
+    const savedId = documents.documents[0].name.split("/").pop();
+    const original = await application(savedId);
+    await second.getByLabel("Application status for three").selectOption("referral");
+    for (const page of [first, second]) await page.getByRole("button",{name:/^Referral applied 1/}).click();
+    await expect(first.getByLabel("Application status for three")).toHaveValue("referral");
+    await second.getByLabel("Application status for three").selectOption("both");
+    await expect(first.getByLabel("Application status for three")).toHaveValue("both");
+    await second.getByRole("button",{name:"Mark rejection received",exact:true}).click();
+    await expect(first.getByRole("button",{name:"Rejection received · Undo",exact:true})).toBeVisible();
+    expect((await application(savedId)).appliedAt).toEqual(original.appliedAt);
+    // The first owner's stale Undo must not erase the second owner's newer method/outcome.
+    await first.getByRole("button",{name:"Undo",exact:true}).click();
+    await expect(first.getByRole("alert")).toContainText("This application has changed");
+    await second.getByRole("button",{name:"Undo",exact:true}).click();
+    await expect(first.getByLabel("Application status for three")).toHaveValue("referral");
+    expect((await application(savedId)).rejectionReceived.booleanValue).toBe(true);
+    await first.getByLabel("Application status for three").selectOption("both");
+    await second.getByRole("button",{name:"Rejection received · Undo",exact:true}).click();
+    await expect(first.getByRole("button",{name:"Mark rejection received",exact:true})).toBeVisible();
+    const history = await application(savedId);
+    for (const page of [first, second]) await page.getByRole("button",{name:/^Jobs \d/}).click();
+    const dismiss = second.locator('[data-job-id="four"]').getByRole("button",{name:"Opening closed now",exact:true});
+    await dismiss.click();
+    await expect(first.locator('[data-job-id="four"]')).toHaveCount(0);
+    await second.getByRole("button",{name:"Undo",exact:true}).click();
+    await expect(first.locator('[data-job-id="four"]')).toBeVisible();
+    await dismiss.click();
+    expect(run("second")).toEqual({jobWrites:1,repeatWrites:0,outbox:0});
+    for (const page of [first, second]) {
+      await page.clock.setFixedTime(new Date("2026-12-02T04:15:00Z"));
+      await page.reload();
+      await expect(page.locator('[data-job-id="new"]')).toBeVisible();
+      await expect(page.locator('[data-job-id="four"]')).toHaveCount(0);
+      await page.getByRole("button",{name:/^Applied 1/}).click();
+      await expect(page.getByLabel("Application status for three")).toHaveValue("both");
+    }
+    expect(await application(savedId)).toEqual(history);
+    expect(membershipReads).toEqual([]);
+  } finally {
+    await Promise.all(contexts.map(context=>context.close()));
+  }
+});
 test("the restored site-only backend snapshot drives baseline, exact locations, eligibility and fit", async ({page}, testInfo) => {
   await fetch(`http://127.0.0.1:8080/emulator/v1/projects/${project}/databases/(default)/documents`, {method:"DELETE"});
   await put("privateConfig","owner",{email:"owner@example.com"});

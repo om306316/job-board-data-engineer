@@ -38,6 +38,7 @@ def live(private=True, **changes):
 
 def write_target(directory, approved=True, publication=None):
     target = json.loads((ROOT / "infra" / "target.json").read_text(encoding="utf-8"))
+    target["firebase"].update({key: None for key in PINS})
     if approved:
         target["firebase"].update(PINS)
     target["publication"] = {"public_state_approval": None, "audit_reference": None}
@@ -56,18 +57,16 @@ def run(argv, env=None, fetch=None, stdin=""):
 
 
 class TargetPinTests(unittest.TestCase):
-    def test_committed_target_is_dedicated_and_unpinned(self):
+    def test_committed_target_is_dedicated_and_pinned(self):
         target = json.loads((ROOT / "infra" / "target.json").read_text(encoding="utf-8"))
         self.assertEqual(target["repository"], {
             "full_name": "om306316/job-board-data-engineer", "id": "1479396801", "owner_id": "69048196",
             "default_branch": "main", "workflow_path": ".github/workflows/refresh.yml"})
         self.assertEqual(target["firebase"]["region"], "asia-south1")
-        self.assertTrue(all(target["firebase"][k] is None for k in (
-            "project_id", "project_number", "wif_pool", "wif_provider", "sync_account")))
+        pins = infra.firebase_pins(infra.load_target())
+        self.assertEqual(pins["project_id"], "data-engineer-job-radar")
         self.assertTrue(target["publication"]["public_state_approval"])
         self.assertTrue((ROOT / target["publication"]["audit_reference"]).is_file())
-        with self.assertRaisesRegex(infra.GuardError, "not approved"):
-            infra.firebase_pins(infra.load_target())
 
     def test_reserved_and_malformed_pins_are_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -256,7 +255,8 @@ class PlanTests(unittest.TestCase):
                 self.assertEqual(out.splitlines()[-1], last[0])
 
     def test_plan_requires_every_pin_and_never_runs_commands(self):
-        code, out, err = run(["plan"])
+        with tempfile.TemporaryDirectory() as temp:
+            code, out, err = run(["--target", str(write_target(temp, approved=False)), "plan"])
         self.assertEqual(code, 1)
         self.assertEqual(out, "")
         self.assertIn("not approved", err)
@@ -387,16 +387,52 @@ class FakeRemote:
         if method == "GET" and suffix == "/privateConfig/owner":
             if "owner" not in self.documents:
                 return 404, {}
-            return 200, {"fields": {"email": {"stringValue": self.documents["owner"]}}}
+            owner = self.documents["owner"]
+            fields = ({"emails": {"arrayValue": {"values": [{"stringValue": email} for email in owner]}}}
+                      if isinstance(owner, (list, tuple)) else
+                      owner if isinstance(owner, dict) else {"email": {"stringValue": owner}})
+            return 200, {"fields": fields}
         if method == "POST" and suffix == "/privateConfig?documentId=owner":
             if "owner" in self.documents:
                 return 409, {}
-            self.documents["owner"] = body["fields"]["email"]["stringValue"]
+            self.documents["owner"] = tuple(
+                value["stringValue"] for value in body["fields"]["emails"]["arrayValue"]["values"])
             return 200, {}
         raise AssertionError("unexpected Firestore request " + method + " " + suffix)
 
 
 class OwnerBootstrapTests(unittest.TestCase):
+    def test_coowners_are_create_only_order_independent_and_report_only_counts(self):
+        owners = (OWNER, "second.owner@example.test")
+        remote = FakeRemote()
+        self.assertEqual(infra.bootstrap_owner(remote, owners, apply=False), "would-create")
+        self.assertEqual(infra.bootstrap_owner(remote, owners, apply=True), "created")
+        self.assertEqual(infra.bootstrap_owner(remote, owners[::-1], apply=True), "unchanged")
+        self.assertEqual(remote.documents["owner"], owners)
+        for different in ((OWNER,), owners + ("third.owner@example.test",)):
+            with self.assertRaises(infra.OwnerConflict):
+                infra.bootstrap_owner(remote, different, apply=True)
+        code, out, err = self.cli(remote, ["--apply"],
+                                  {"DATA_RADAR_OWNER_EMAILS": ", ".join(owners[::-1]).upper()})
+        self.assertEqual(code, 0)
+        self.assertIn("owners unchanged (2 accounts)", out)
+        for email in owners:
+            self.assertNotIn(email, out + err)
+        self.assertEqual(sum(method == "POST" for method, _ in remote.requests), 1)
+
+    def test_malformed_membership_is_not_replaced_or_reported_as_configured(self):
+        for membership in ({"emails": {"stringValue": OWNER}},
+                           {"emails": {"arrayValue": {}}},
+                           {"emails": {"arrayValue": {"values": [{"integerValue": "1"}]}}},
+                           {"email": {"stringValue": OWNER},
+                            "emails": {"arrayValue": {"values": []}}}):
+            remote = FakeRemote(membership)
+            with self.assertRaises(infra.OwnerConflict):
+                infra.bootstrap_owner(remote, (OWNER,), apply=True)
+            self.assertTrue(all(method == "GET" for method, _ in remote.requests))
+        with self.assertRaisesRegex(infra.GuardError, "Duplicate"):
+            infra.normalize_owners([OWNER, OWNER.upper()])
+
     def test_dry_run_creates_nothing_and_apply_is_create_only_and_idempotent(self):
         remote = FakeRemote()
         self.assertEqual(infra.bootstrap_owner(remote, OWNER, apply=False), "would-create")
@@ -431,7 +467,7 @@ class OwnerBootstrapTests(unittest.TestCase):
     def test_cli_masks_address_uses_exit_code_3_and_never_accepts_it_as_argument(self):
         code, out, _ = self.cli(FakeRemote(), ["--apply"], {"DATA_RADAR_OWNER_EMAIL": OWNER.upper()})
         self.assertEqual(code, 0)
-        self.assertIn("owner created (o***@example.test)", out)
+        self.assertIn("owners created (1 accounts)", out)
         self.assertNotIn(OWNER, out)
         code, _, err = self.cli(FakeRemote("someone.else@example.test"), ["--apply"],
                                 {"DATA_RADAR_OWNER_EMAIL": OWNER})
@@ -477,7 +513,7 @@ class OwnerBootstrapTests(unittest.TestCase):
             def do_GET(self):
                 seen.append(("GET", self.path))
                 if self.path.endswith("/privateConfig/owner") and "owner" in documents:
-                    return self.reply(200, {"fields": {"email": {"stringValue": documents["owner"]}}})
+                    return self.reply(200, {"fields": documents["owner"]})
                 self.reply(404, {})
 
             def do_POST(self):
@@ -485,7 +521,7 @@ class OwnerBootstrapTests(unittest.TestCase):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 if "documentId=owner" not in self.path or "owner" in documents:
                     return self.reply(409, {})
-                documents["owner"] = body["fields"]["email"]["stringValue"]
+                documents["owner"] = body["fields"]
                 self.reply(200, {})
 
         server = HTTPServer(("127.0.0.1", 0), Handler)
@@ -499,7 +535,8 @@ class OwnerBootstrapTests(unittest.TestCase):
         self.assertEqual(run(argv, env)[0], 0)
         self.assertEqual(run(argv, env)[0], 0)
         self.assertEqual(run(argv, {"DATA_RADAR_OWNER_EMAIL": "other@example.test"})[0], 3)
-        self.assertEqual(documents, {"owner": OWNER})
+        self.assertEqual(documents, {"owner": {"emails": {"arrayValue": {
+            "values": [{"stringValue": OWNER}]}}}})
         self.assertEqual(sum(method == "POST" for method, _ in seen), 1)
         self.assertTrue(all("/projects/demo-radar/databases/(default)/documents/privateConfig" in path
                             for _, path in seen))

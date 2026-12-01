@@ -161,9 +161,15 @@ function App() {
       else confirmed.delete("jobs");
     };
     const stops = [
-      onSnapshot(doc(connection.db, "privateConfig", "owner"), { includeMetadataChanges: true }, snapshot => {
-        setCanEdit(snapshot.data()?.email === user.email); ready("access", snapshot.metadata.fromCache);
-      }, failed),
+      onSnapshot(doc(connection.db, "accessChecks", "owner"), { includeMetadataChanges: true }, snapshot => {
+        if (disposed || snapshot.metadata.fromCache) return;
+        setCanEdit(true); ready("access", false);
+      }, e => {
+        if (disposed) return;
+        setCanEdit(false);
+        if (e.code === "permission-denied") ready("access", false);
+        else failed(e);
+      }),
       onSnapshot(collection(connection.db, "applications"), { includeMetadataChanges: true }, snapshot => {
         appRows = Object.fromEntries(snapshot.docs.map(d => [d.id, d.data() as Application]));
         haveApplications = true; setApplications(appRows); reconcileJobs();
@@ -207,7 +213,7 @@ function App() {
     } catch (e) { setError((e as Error).message); }
   }
   async function update(job: Job, method: Method | null) {
-    if (!canEdit) { setError("Only the workspace owner can edit application status."); return; }
+    if (!canEdit) { setError("Only workspace owners can edit application status."); return; }
     if (!connection || pending.has(job.id)) return;
     const ref = doc(connection.db, "applications", job.id);
     let previous = emptyApplication();
@@ -247,7 +253,7 @@ function App() {
     }
   }
   async function rejection(job: Job) {
-    if (!canEdit) { setError("Only the workspace owner can edit application status."); return; }
+    if (!canEdit) { setError("Only workspace owners can edit application status."); return; }
     if (!connection || pending.has(job.id)) return;
     setPending(s => new Set(s).add(job.id));
     try {
@@ -264,7 +270,7 @@ function App() {
     finally { setPending(s => { const next = new Set(s); next.delete(job.id); return next; }); }
   }
   async function dismissOpening(job: Job) {
-    if (!canEdit) { setError("Only the workspace owner can remove an opening."); return; }
+    if (!canEdit) { setError("Only workspace owners can remove an opening."); return; }
     if (!connection || pending.has(job.id)) return;
     const ref = doc(connection.db, "openingDismissals", job.id);
     setPending(s => new Set(s).add(job.id));
@@ -278,7 +284,7 @@ function App() {
     finally { setPending(s => { const next = new Set(s); next.delete(job.id); return next; }); }
   }
   async function refresh() {
-    if (!canEdit) { setError("Only the workspace owner can request a refresh."); return; }
+    if (!canEdit) { setError("Only workspace owners can request a refresh."); return; }
     if (!connection) return;
     try { await setDoc(doc(connection.db, "refreshRequests", "current"), { requestedAt: serverTimestamp() }); }
     catch (e) { setError("Could not request refresh: " + (e as Error).message); }

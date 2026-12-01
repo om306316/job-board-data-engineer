@@ -208,8 +208,12 @@ def sync(store, remote=None, settings=None, dry_run=False, request_token=None):
         remote = Firestore(settings)
     started_reads = getattr(remote, "read_count", 0)
     owner = remote.get("privateConfig", "owner") or {}
-    if not isinstance(owner.get("email"), str) or not re.fullmatch(r"[^@\s]+@[^@\s]+", owner["email"]):
-        raise StateError("Workspace owner is not configured; an administrator must seed it before sync")
+    emails = owner.get("emails", [owner.get("email")])
+    if (not isinstance(emails, list) or not emails
+            or any(not isinstance(email, str) or email != email.strip().lower()
+                   or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) for email in emails)
+            or len(emails) != len(set(emails))):
+        raise StateError("Workspace owners are not configured; an administrator must seed them before sync")
     previous = remote.get("trackerMeta", "status") or {}
     existing = remote.open_jobs() if previous.get("syncSchema") == 1 else remote.all("trackerJobs")
     job_reads = max(1, len(existing))

@@ -134,6 +134,24 @@ class SyncTests(unittest.TestCase):
         sync(self.store, self.remote, settings=settings)
         self.assertEqual(sync(self.store, self.remote, settings=settings)["writes"], 0)
         self.assertEqual(self.remote.data["privateConfig"], {"owner": actual, "viewers": viewers})
+    def test_coowner_membership_and_shared_tracking_survive_idempotent_refresh(self):
+        membership = {"owner": {"emails": ["owner@example.com", "second-owner@example.com"]},
+                      "viewers": {"emails": ["viewer@example.com"]}}
+        self.remote.data["privateConfig"] = membership
+        self.remote.data["openingDismissals"] = {"keep": {"dismissedAt": "2026-12-01T00:00:00Z"}}
+        self.save(["one"])
+        sync(self.store, self.remote)
+        self.assertEqual(sync(self.store, self.remote)["writes"], 0)
+        self.assertEqual(self.remote.data["privateConfig"], membership)
+        self.assertEqual(self.remote.data["applications"], {"keep": {"applied": True}})
+        self.assertIn("keep", self.remote.data["openingDismissals"])
+    def test_invalid_coowner_lists_fail_before_any_tracker_writes(self):
+        for emails in ([], "owner@example.com", [None], ["invalid"], ["owner@example.com"] * 2):
+            with self.subTest(emails=emails):
+                self.remote.data["privateConfig"]["owner"] = {"email": "owner@example.com", "emails": emails}
+                with self.assertRaisesRegex(StateError, "administrator"):
+                    sync(self.store, self.remote)
+                self.assertNotIn("trackerJobs", self.remote.data)
     def test_baseline_not_new_but_later_ids_are_new(self):
         digest = self.save(["baseline"])
         self.store.claim(digest); self.store.resolve(digest, "accepted", "verified receipt")

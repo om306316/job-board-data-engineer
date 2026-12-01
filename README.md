@@ -10,7 +10,7 @@ No live coverage, deployment, scheduled run or email delivery is implied by inst
 the code. The refresh workflow starts disabled; never target another tracker.
 
 [Administrator setup and deployment](docs/admin-runbook.md) covers the new Spark
-project, verified Google owner, optional viewers, Firestore, Hosting, keyless
+project, verified Google owners, optional read-only viewers, Firestore, Hosting, keyless
 workflow identity and a new `tracker-state` branch. The repository and its
 `tracker-state` history are public by owner decision, recorded with its audit in
 [publication audit](docs/publication-audit.md). Approve the owner **before**

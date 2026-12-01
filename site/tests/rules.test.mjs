@@ -11,7 +11,7 @@ before(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
-    await setDoc(doc(db,"privateConfig","owner"), {email:"owner@example.com"});
+    await setDoc(doc(db,"privateConfig","owner"), {emails:["owner@example.com","second-owner@example.com"]});
     await setDoc(doc(db,"privateConfig","viewers"), {emails:["viewer@example.com"]});
     await setDoc(doc(db,"trackerJobs","one"), {title:"Data Engineer"});
   });
@@ -23,7 +23,7 @@ function owner(email="owner@example.com", verified=true) {
 }
 test("unauthenticated, other accounts and unverified emails cannot read jobs/history", async () => {
   for (const db of [env.unauthenticatedContext().firestore(), owner("other@example.com"), owner("owner@example.com",false),
-    owner("viewer@example.com",false), owner("viewer@example.com.attacker.invalid"),
+    owner("second-owner@example.com",false), owner("viewer@example.com",false), owner("viewer@example.com.attacker.invalid"),
     env.authenticatedContext("password-user",{email:"viewer@example.com",email_verified:true,firebase:{sign_in_provider:"password"}}).firestore()]) {
     await assertFails(getDocs(collection(db,"trackerJobs")));
     await assertFails(getDocs(collection(db,"applications")));
@@ -46,7 +46,7 @@ test("owner may only write valid user-owned application fields with server times
 test("tracker/config writes are admin-only and refresh requests have a strict shape", async () => {
   const db = owner();
   await assertFails(setDoc(doc(db,"trackerJobs","one"),{title:"forged"}));
-  await assertSucceeds(getDoc(doc(db,"privateConfig","owner")));
+  await assertFails(getDoc(doc(db,"privateConfig","owner")));
   await assertFails(getDocs(collection(db,"privateConfig")));
   await assertFails(getDoc(doc(db,"privateConfig","viewers")));
   await assertFails(setDoc(doc(db,"privateConfig","owner"),{email:"other@example.com"}));
@@ -107,7 +107,7 @@ test("exact verified Google viewer can read workspace but cannot edit, refresh o
     await assertSucceeds(getDocs(collection(db,name)));
   }
   await assertSucceeds(getDoc(doc(db,"refreshRequests","current")));
-  await assertSucceeds(getDoc(doc(db,"privateConfig","owner")));
+  await assertFails(getDoc(doc(db,"privateConfig","owner")));
   await assertFails(getDoc(doc(db,"privateConfig","viewers")));
   await assertFails(getDocs(collection(db,"privateConfig")));
   for (const [collectionName,id,data] of [
@@ -152,7 +152,7 @@ test("a missing or malformed viewers list grants nobody read access and a missin
   await assertFails(getDocs(collection(owner(),"trackerJobs")));
   await assertFails(setDoc(doc(owner(),"refreshRequests","current"),{requestedAt:serverTimestamp()}));
   await assertFails(setDoc(doc(viewer,"refreshRequests","current"),{requestedAt:serverTimestamp()}));
-  await env.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(),"privateConfig","owner"), {email:"owner@example.com"}));
+  await env.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(),"privateConfig","owner"), {emails:["owner@example.com","second-owner@example.com"]}));
   await assertSucceeds(getDocs(collection(owner(),"trackerJobs")));
   await assertSucceeds(getDocs(collection(viewer,"trackerJobs")));
 });
@@ -166,4 +166,54 @@ test("an approved viewer cannot enroll another account or promote themselves thr
   ]) await assertFails(setDoc(ref,data));
   await assertFails(getDocs(collection(stranger,"trackerJobs")));
   await assertFails(getDoc(doc(stranger,"privateConfig","owner")));
+});
+test("both owners share edits but capability checks expose no membership and cannot be forged", async () => {
+  const first = owner(), second = owner("second-owner@example.com");
+  for (const db of [first, second]) {
+    const probe = await assertSucceeds(getDoc(doc(db,"accessChecks","owner")));
+    assert.equal(probe.exists(), false);
+    await assertFails(getDocs(collection(db,"accessChecks")));
+    await assertFails(setDoc(doc(db,"accessChecks","owner"), {canEdit:true}));
+    await assertFails(getDoc(doc(db,"privateConfig","owner")));
+    await assertFails(getDoc(doc(db,"privateConfig","viewers")));
+    await assertFails(setDoc(doc(db,"privateConfig","owner"), {emails:["stranger@example.com"]}));
+    await assertSucceeds(setDoc(doc(db,"refreshRequests","current"), {requestedAt:serverTimestamp()}));
+  }
+  for (const db of [owner("viewer@example.com"), owner("stranger@example.com"),
+    owner("second-owner@example.com",false),
+    env.authenticatedContext("password-owner",{email:"second-owner@example.com",email_verified:true,
+      firebase:{sign_in_provider:"password"}}).firestore()]) {
+    await assertFails(getDoc(doc(db,"accessChecks","owner")));
+    await assertFails(setDoc(doc(db,"applications","one"), {
+      applied:true,method:"both",appliedAt:serverTimestamp(),rejectionReceived:false,rejectedAt:null,
+    }));
+  }
+  await assertSucceeds(setDoc(doc(first,"applications","one"), {
+    applied:true,method:"direct",appliedAt:serverTimestamp(),rejectionReceived:false,rejectedAt:null,
+  }));
+  const original = (await getDoc(doc(second,"applications","one"))).data();
+  await assertSucceeds(setDoc(doc(second,"applications","one"), {
+    ...original,method:"both",rejectionReceived:true,rejectedAt:serverTimestamp(),
+  }));
+  const changed = (await getDoc(doc(first,"applications","one"))).data();
+  assert.equal(changed.method,"both");
+  assert.equal(changed.rejectionReceived,true);
+  assert.equal(changed.appliedAt.toMillis(),original.appliedAt.toMillis());
+  await assertSucceeds(setDoc(doc(second,"openingDismissals","one"), {dismissedAt:serverTimestamp()}));
+  assert.equal((await getDoc(doc(first,"openingDismissals","one"))).exists(),true);
+  await assertSucceeds(deleteDoc(doc(first,"openingDismissals","one")));
+  assert.equal((await getDoc(doc(second,"openingDismissals","one"))).exists(),false);
+});
+test("legacy single-owner membership works but malformed lists never fall back to it", async () => {
+  await env.withSecurityRulesDisabled(context =>
+    setDoc(doc(context.firestore(),"privateConfig","owner"), {email:"owner@example.com"}));
+  await assertSucceeds(getDoc(doc(owner(),"accessChecks","owner")));
+  await assertFails(getDoc(doc(owner("second-owner@example.com"),"accessChecks","owner")));
+  for (const emails of [[], "owner@example.com", {0:"owner@example.com"}]) {
+    await env.withSecurityRulesDisabled(context =>
+      setDoc(doc(context.firestore(),"privateConfig","owner"), {email:"owner@example.com",emails}));
+    await assertFails(getDoc(doc(owner(),"accessChecks","owner")));
+  }
+  await env.withSecurityRulesDisabled(context =>
+    setDoc(doc(context.firestore(),"privateConfig","owner"), {emails:["owner@example.com","second-owner@example.com"]}));
 });

@@ -60,5 +60,23 @@ GitHub at publication; the repository-variable kill switch remains unset.
 This audit covers the code that produces public state, not any real snapshot.
 After the first manual run, review the `tracker-state` commit and the uploaded
 coverage artifact against the runbook's audit checklist (section 10) and record the
-result here. Firebase pins and the owner remain unset and are not part of this
-approval.
+result here. Membership is never part of public state.
+
+## Co-owner setup audit (2026-12-01)
+
+The new project and verified resource pins are now recorded in `infra/target.json`.
+Billing is disabled, Firestore is the free-tier default database in Mumbai, and
+the dedicated sync identity has only `roles/datastore.user` with keyless WIF.
+No previous project or account membership was reused.
+
+Workspace ownership now supports multiple explicitly approved Google accounts.
+Their addresses are supplied privately to an administrator-only, create-only
+bootstrap; neither the repository nor the bundle contains them. Both membership
+documents are denied to browser clients. An empty rules-authorized capability
+probe provides edit permission without returning an owner address or list.
+Ordinary sync validates membership but cannot create or modify it.
+
+Emulator rules and two separate browser contexts verify equal owner controls,
+shared tracking, read-only viewers, denied outsiders and tracking preservation
+through restored backend refresh. These are emulator observations, not proof of
+either real Google account signing in to the deployed site.

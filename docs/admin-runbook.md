@@ -1,9 +1,13 @@
 # Data Engineer Job Radar: administrator runbook
 
-Status: **nothing described here has been provisioned or run.** The target
-Firebase project, workload identity pool, sync service account and approvals are
-all `null` in [`infra/target.json`](../infra/target.json). The refresh workflow
-is disabled and fails closed until every gate below is satisfied. Every deployment
+Status: the separate Firebase project `data-engineer-job-radar` has been created
+with billing disabled and no billing account. Its default native Firestore database
+is in Mumbai (`asia-south1`, free tier, PITR disabled). The dedicated sync account
+has only `roles/datastore.user`; the active WIF provider's exact claim condition
+and mapping have been checked, with no user-managed service-account keys.
+The verified resource identifiers are in [`infra/target.json`](../infra/target.json).
+Auth, membership, Hosting and refresh verification are still separate setup gates.
+The refresh workflow is disabled and fails closed until every gate below is satisfied. Every deployment
 command in this runbook is for a human administrator. The setup helper does not
 run `gcloud` or `firebase` or provision cloud resources, and
 `python infra/data_radar_infra.py plan` only prints commands. The helper makes
@@ -57,6 +61,13 @@ Enablement order is deliberate: set `DATA_RADAR_REFRESH_ENABLED` **last**.
    Blaze, paid Cloud Functions or Cloud Scheduler. Anything below that appears
    to need billing is a blocker to report, not a prompt to upgrade.
 
+Use an isolated `CLOUDSDK_CONFIG` and an ADC file beneath that directory for setup.
+Keep Firebase CLI configuration isolated with `XDG_CONFIG_HOME` too; do not reuse
+another tracker's cached account. Set `GOOGLE_APPLICATION_CREDENTIALS` to that
+isolated user ADC and `GOOGLE_CLOUD_QUOTA_PROJECT` to the new project when using
+Firebase CLI with user ADC. The CLI needs the explicit quota header even when
+`quota_project_id` is already set in ADC. This is not a billing-account attachment.
+
 ## 3. Create the isolated Spark project
 
 1. In the Firebase console choose **Add project**, using a new project ID of your
@@ -95,9 +106,10 @@ they require billing.
 3. Create a **Web app** (*Project settings → Your apps*) only to read its public
    configuration (`apiKey`, `authDomain`, `projectId`, `appId`).
 
-The Firestore rules require a verified Google sign-in whose email matches
-`privateConfig/owner` or appears in `privateConfig/viewers`; nothing else is
-readable.
+The Firestore rules require a verified Google sign-in whose email appears in
+`privateConfig/owner.emails` or `privateConfig/viewers.emails`; nothing else is
+readable. Legacy single-owner `email` documents remain supported only when no
+`emails` field exists. Both membership documents are unreadable from clients.
 
 ## 4. Sync service account and keyless Workload Identity Federation
 
@@ -203,9 +215,18 @@ Never deploy while relying on a default or active project.
 
 ## 6. Owner and viewer membership
 
-`privateConfig/owner` is created **deliberately and only by an administrator**.
+`privateConfig/owner` is created **deliberately and only by an administrator**,
+with an `emails` list of the explicitly approved workspace owners.
 Ordinary refresh/sync never creates, changes or transfers it and never touches
 `privateConfig/viewers`, applications, referrals, rejections or dismissals.
+Each owner has equal application/referral, rejection, Undo, exact-ID dismissal,
+search/filter and refresh controls on the same shared records. This is app access,
+not Google Cloud IAM, GitHub access or permission to manage membership. The GitHub
+refresh link still requires independent GitHub workflow authorization.
+
+The client detects edit permission by reading the intentionally absent
+`accessChecks/owner` document. Rules allow that probe only to verified owners;
+it returns no membership data. Viewers remain read-only and cannot enroll anyone.
 
 ```
 # interactive, human-run, with credentials for the pinned project
@@ -215,21 +236,22 @@ python infra/data_radar_infra.py bootstrap-owner --project PROJECT --confirm-pro
 python infra/data_radar_infra.py owner-status --project PROJECT                                       # read-only check
 ```
 
-- The address comes from an environment variable (default
-  `DATA_RADAR_OWNER_EMAIL`, name selectable with `--email-env`) or a hidden
-  prompt entered twice; it is never a command-line argument, is masked in all
-  output, and is never written to this repository or logs.
+- The comma-separated addresses come from an environment variable (default
+  `DATA_RADAR_OWNER_EMAILS`, name selectable with `--email-env`; the former
+  singular variable is accepted for compatibility) or a hidden prompt entered
+  twice. They are never command-line arguments; output reports only account
+  counts, never addresses. Do not write them to this repository, logs or bundles.
 - The command is **create-only and idempotent**: re-running with the same
-  address reports "already set"; a different address, or any malformed existing
-  document, exits with code 3 and writes nothing. Concurrent creation is handled
+  membership, regardless of order, reports "unchanged"; any differing membership
+  or malformed existing document exits with code 3 and writes nothing. Concurrent creation is handled
   with a "does not exist" precondition.
-- Ownership transfer is intentionally **not** automated. If ever required, an
+- Membership changes are intentionally **not** automated. If ever required, an
   administrator edits `privateConfig/owner` in the Firestore console, records the
   reason, and re-runs `owner-status`.
 - Viewer membership is administrator-managed (`privateConfig/viewers` can only
   be written through the console or admin credentials; the rules and the sync
   never write it).
-- The first sync fails before any write if the owner document is absent.
+- The first sync fails before any write if owner membership is absent or invalid.
 - Never seed a real address into any repository file, test fixture or workflow.
 
 ## 7. `tracker-state` branch and repository settings (administrator only)
@@ -278,7 +300,12 @@ merged on `main`.
 2. Run **Actions → Refresh → Run workflow** with `initialize_state=true` once to
    create the first snapshot. Manual dispatch intentionally forces a refresh.
    Later runs omit the input; an empty history is otherwise an error.
-3. Check the step summary and the `coverage-manual-…` artifact (sanitized
+3. Before any **first** real snapshot is pushed publicly, audit the actual
+   sanitized export and coverage files locally against section 10. A local
+   site-only baseline may be collected, audited and committed first; then the
+   first cloud dispatch must restore it with `initialize_state=false`.
+   Do not upload an unreviewed snapshot as a public workflow artifact.
+   Check the step summary and the `coverage-manual-…` artifact (sanitized
    `coverage.json`, `coverage.md`, `run-evidence.json`), then inspect Firestore
    usage and the `tracker-state` commit.
 4. The first **scheduled** run is separate evidence (`coverage-scheduled-…`
