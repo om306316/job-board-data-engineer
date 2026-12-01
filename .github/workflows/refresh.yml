@@ -1,0 +1,97 @@
+name: Refresh Data Engineer Job Radar
+on:
+  workflow_dispatch:
+concurrency:
+  group: data-engineer-job-radar
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  refresh:
+    if: ${{ false }} # Disabled until isolated resources and visibility are approved.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      JOB_TRACKER_FIREBASE_PROJECT: ${{ vars.DATA_RADAR_FIREBASE_PROJECT }}
+      JOB_TRACKER_OWNER_EMAIL: ${{ secrets.JOB_TRACKER_OWNER_EMAIL }}
+      JOB_TRACKER_REFRESH_MODE: cloud
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: tracker-state
+          path: .cloud-state
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12.12"
+      - name: Check durable daily success receipt
+        id: freshness
+        env:
+          JOB_TRACKER_CRON: ${{ github.event.schedule }}
+        run: python -m job_tracker.cloud schedule-decision --receipt .cloud-state/refresh-success.json
+      - if: steps.freshness.outputs.refresh == 'true'
+        run: python -m pip install --disable-pip-version-check -r requirements-site.txt
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        if: steps.freshness.outputs.refresh == 'true'
+        with:
+          project_id: ${{ vars.DATA_RADAR_FIREBASE_PROJECT }}
+          workload_identity_provider: ${{ vars.DATA_RADAR_WIF_PROVIDER }}
+          service_account: ${{ vars.DATA_RADAR_SYNC_ACCOUNT }}
+      - name: Restore durable history
+        id: restore
+        if: steps.freshness.outputs.refresh == 'true'
+        shell: bash
+        run: |
+          source=.cloud-state/tracker.sqlite3.gz
+          if [ -d .cloud-state/snapshot ]; then
+            source=.cloud-state/snapshot
+          fi
+          python -m job_tracker.cloud restore --input "$source" --state-dir .tracker
+      - name: Refresh all companies and sync site only
+        id: refresh
+        if: steps.freshness.outputs.refresh == 'true'
+        shell: bash
+        run: |
+          set +e
+          python -m job_tracker refresh-sync --workers 8 --timeout 15 --max-pages 8 > .tracker/cloud-result.json
+          result=$?
+          cat .tracker/cloud-result.json
+          if [ "$result" = 2 ]; then
+            echo "::warning::Some portals are incomplete or failed; previous verified jobs are retained."
+          elif [ "$result" != 0 ]; then
+            exit "$result"
+          fi
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          result=json.loads(Path(".tracker/cloud-result.json").read_text())
+          coverage=json.loads(Path(".tracker/latest-coverage.json").read_text())["coverage"]
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+              out.write("# Site-only refresh\n\n```json\n"+json.dumps(result,indent=2)+"\n```\n\n")
+              out.write("| Company | Coverage | Confirmed |\n|---|---|---|\n")
+              for c in coverage:
+                  out.write(f"| {c['company']} | {c['status']} | {c['eligible']} |\n")
+          PY
+      - name: Record successful site refresh
+        if: steps.refresh.outcome == 'success'
+        run: python -m job_tracker.cloud record-success --receipt .cloud-state/refresh-success.json --run-id "$GITHUB_RUN_ID"
+      - name: Persist private history even after sync failure
+        if: always() && steps.restore.outcome == 'success'
+        shell: bash
+        run: |
+          python -m job_tracker.cloud export --state-dir .tracker --output .cloud-state/snapshot --chunked
+          cd .cloud-state
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- snapshot
+          if [ -f refresh-success.json ]; then
+            git add -- refresh-success.json
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist tracker history for run $GITHUB_RUN_ID" -m "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+            git push origin HEAD:tracker-state
+          fi

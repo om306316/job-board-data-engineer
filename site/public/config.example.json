@@ -1,0 +1,6 @@
+{
+  "apiKey": "COPY_PUBLIC_WEB_API_KEY_FROM_FIREBASE",
+  "authDomain": "YOUR_PROJECT.firebaseapp.com",
+  "projectId": "YOUR_PROJECT",
+  "appId": "COPY_PUBLIC_WEB_APP_ID_FROM_FIREBASE"
+}

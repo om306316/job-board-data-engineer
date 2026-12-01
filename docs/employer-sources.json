@@ -1,0 +1,4429 @@
+{
+  "schema_version": 1,
+  "discovery_date_utc": "2026-12-01",
+  "meaning": "Discovery evidence, not proof of complete current collection or eligible openings. Generic portals remain incomplete; see per-run coverage for production results.",
+  "requested_name_mapping": [
+    {
+      "requested": "Google",
+      "sources": [
+        "Google"
+      ]
+    },
+    {
+      "requested": "Microsoft",
+      "sources": [
+        "Microsoft"
+      ]
+    },
+    {
+      "requested": "Amazon",
+      "sources": [
+        "Amazon"
+      ]
+    },
+    {
+      "requested": "Meta",
+      "sources": [
+        "Meta"
+      ]
+    },
+    {
+      "requested": "Apple",
+      "sources": [
+        "Apple"
+      ]
+    },
+    {
+      "requested": "Netflix",
+      "sources": [
+        "Netflix"
+      ]
+    },
+    {
+      "requested": "Adobe",
+      "sources": [
+        "Adobe"
+      ]
+    },
+    {
+      "requested": "Oracle",
+      "sources": [
+        "Oracle"
+      ]
+    },
+    {
+      "requested": "Salesforce",
+      "sources": [
+        "Salesforce"
+      ]
+    },
+    {
+      "requested": "IBM",
+      "sources": [
+        "IBM"
+      ]
+    },
+    {
+      "requested": "Intel",
+      "sources": [
+        "Intel"
+      ]
+    },
+    {
+      "requested": "NVIDIA",
+      "sources": [
+        "NVIDIA"
+      ]
+    },
+    {
+      "requested": "Qualcomm",
+      "sources": [
+        "Qualcomm"
+      ]
+    },
+    {
+      "requested": "Cisco",
+      "sources": [
+        "Cisco"
+      ]
+    },
+    {
+      "requested": "Uber",
+      "sources": [
+        "Uber"
+      ]
+    },
+    {
+      "requested": "LinkedIn",
+      "sources": [
+        "LinkedIn"
+      ]
+    },
+    {
+      "requested": "Walmart Global Tech",
+      "sources": [
+        "Walmart Global Tech"
+      ]
+    },
+    {
+      "requested": "PayPal",
+      "sources": [
+        "PayPal"
+      ]
+    },
+    {
+      "requested": "eBay",
+      "sources": [
+        "eBay"
+      ]
+    },
+    {
+      "requested": "Airbnb",
+      "sources": [
+        "Airbnb"
+      ]
+    },
+    {
+      "requested": "Atlassian",
+      "sources": [
+        "Atlassian"
+      ]
+    },
+    {
+      "requested": "Booking.com",
+      "sources": [
+        "Booking.com"
+      ]
+    },
+    {
+      "requested": "Expedia Group",
+      "sources": [
+        "Expedia"
+      ]
+    },
+    {
+      "requested": "Intuit",
+      "sources": [
+        "Intuit"
+      ]
+    },
+    {
+      "requested": "Dell Technologies",
+      "sources": [
+        "Dell Technologies"
+      ]
+    },
+    {
+      "requested": "HP",
+      "sources": [
+        "HP"
+      ]
+    },
+    {
+      "requested": "HPE",
+      "sources": [
+        "HPE"
+      ]
+    },
+    {
+      "requested": "VMware / Broadcom",
+      "sources": [
+        "VMware / Broadcom"
+      ]
+    },
+    {
+      "requested": "ServiceNow",
+      "sources": [
+        "ServiceNow"
+      ]
+    },
+    {
+      "requested": "Workday",
+      "sources": [
+        "Workday"
+      ]
+    },
+    {
+      "requested": "Zoom",
+      "sources": [
+        "Zoom"
+      ]
+    },
+    {
+      "requested": "Spotify",
+      "sources": [
+        "Spotify"
+      ]
+    },
+    {
+      "requested": "Samsung R&D",
+      "sources": [
+        "Samsung R&D"
+      ]
+    },
+    {
+      "requested": "Sony",
+      "sources": [
+        "Sony"
+      ]
+    },
+    {
+      "requested": "TikTok / ByteDance",
+      "sources": [
+        "TikTok / ByteDance"
+      ]
+    },
+    {
+      "requested": "Snap Inc.",
+      "sources": [
+        "Snap Inc."
+      ]
+    },
+    {
+      "requested": "Paytm",
+      "sources": [
+        "Paytm"
+      ]
+    },
+    {
+      "requested": "Arm",
+      "sources": [
+        "Arm"
+      ]
+    },
+    {
+      "requested": "Cloudflare",
+      "sources": [
+        "Cloudflare"
+      ]
+    },
+    {
+      "requested": "Red Hat",
+      "sources": [
+        "Red Hat"
+      ]
+    },
+    {
+      "requested": "Databricks",
+      "sources": [
+        "Databricks"
+      ]
+    },
+    {
+      "requested": "Snowflake",
+      "sources": [
+        "Snowflake"
+      ]
+    },
+    {
+      "requested": "Confluent",
+      "sources": [
+        "Confluent"
+      ]
+    },
+    {
+      "requested": "MongoDB",
+      "sources": [
+        "MongoDB"
+      ]
+    },
+    {
+      "requested": "Elastic",
+      "sources": [
+        "Elastic"
+      ]
+    },
+    {
+      "requested": "Grafana Labs",
+      "sources": [
+        "Grafana Labs"
+      ]
+    },
+    {
+      "requested": "HashiCorp",
+      "sources": [
+        "HashiCorp"
+      ]
+    },
+    {
+      "requested": "Docker",
+      "sources": [
+        "Docker"
+      ]
+    },
+    {
+      "requested": "GitLab",
+      "sources": [
+        "GitLab"
+      ]
+    },
+    {
+      "requested": "GitHub",
+      "sources": [
+        "GitHub"
+      ]
+    },
+    {
+      "requested": "Postman",
+      "sources": [
+        "Postman"
+      ]
+    },
+    {
+      "requested": "BrowserStack",
+      "sources": [
+        "BrowserStack"
+      ]
+    },
+    {
+      "requested": "Freshworks",
+      "sources": [
+        "Freshworks"
+      ]
+    },
+    {
+      "requested": "Zoho",
+      "sources": [
+        "Zoho"
+      ]
+    },
+    {
+      "requested": "Chargebee",
+      "sources": [
+        "Chargebee"
+      ]
+    },
+    {
+      "requested": "Amagi",
+      "sources": [
+        "Amagi"
+      ]
+    },
+    {
+      "requested": "Druva",
+      "sources": [
+        "Druva"
+      ]
+    },
+    {
+      "requested": "Whatfix",
+      "sources": [
+        "Whatfix"
+      ]
+    },
+    {
+      "requested": "Kissflow",
+      "sources": [
+        "Kissflow"
+      ]
+    },
+    {
+      "requested": "CleverTap",
+      "sources": [
+        "CleverTap"
+      ]
+    },
+    {
+      "requested": "MoEngage",
+      "sources": [
+        "MoEngage"
+      ]
+    },
+    {
+      "requested": "Hasura",
+      "sources": [
+        "Hasura"
+      ]
+    },
+    {
+      "requested": "Razorpay",
+      "sources": [
+        "Razorpay"
+      ]
+    },
+    {
+      "requested": "Appsmith",
+      "sources": [
+        "Appsmith"
+      ]
+    },
+    {
+      "requested": "Mindtickle",
+      "sources": [
+        "Mindtickle"
+      ]
+    },
+    {
+      "requested": "Docusign",
+      "sources": [
+        "Docusign"
+      ]
+    },
+    {
+      "requested": "Okta",
+      "sources": [
+        "Okta"
+      ]
+    },
+    {
+      "requested": "Zscaler",
+      "sources": [
+        "Zscaler"
+      ]
+    },
+    {
+      "requested": "Netskope",
+      "sources": [
+        "Netskope"
+      ]
+    },
+    {
+      "requested": "Palo Alto Networks",
+      "sources": [
+        "Palo Alto Networks"
+      ]
+    },
+    {
+      "requested": "Akamai",
+      "sources": [
+        "Akamai"
+      ]
+    },
+    {
+      "requested": "F5",
+      "sources": [
+        "F5"
+      ]
+    },
+    {
+      "requested": "Rubrik",
+      "sources": [
+        "Rubrik"
+      ]
+    },
+    {
+      "requested": "Cohesity",
+      "sources": [
+        "Cohesity"
+      ]
+    },
+    {
+      "requested": "Snyk",
+      "sources": [
+        "Snyk"
+      ]
+    },
+    {
+      "requested": "Flipkart",
+      "sources": [
+        "Flipkart"
+      ]
+    },
+    {
+      "requested": "Meesho",
+      "sources": [
+        "Meesho"
+      ]
+    },
+    {
+      "requested": "Swiggy",
+      "sources": [
+        "Swiggy"
+      ]
+    },
+    {
+      "requested": "Zomato",
+      "sources": [
+        "Zomato"
+      ]
+    },
+    {
+      "requested": "Blinkit",
+      "sources": [
+        "Blinkit"
+      ]
+    },
+    {
+      "requested": "Zepto",
+      "sources": [
+        "Zepto"
+      ]
+    },
+    {
+      "requested": "PhonePe",
+      "sources": [
+        "PhonePe"
+      ]
+    },
+    {
+      "requested": "CRED",
+      "sources": [
+        "CRED"
+      ]
+    },
+    {
+      "requested": "Groww",
+      "sources": [
+        "Groww"
+      ]
+    },
+    {
+      "requested": "Dream11",
+      "sources": [
+        "Dream11"
+      ]
+    },
+    {
+      "requested": "MPL",
+      "sources": [
+        "MPL"
+      ]
+    },
+    {
+      "requested": "Navi",
+      "sources": [
+        "Navi"
+      ]
+    },
+    {
+      "requested": "Jupiter",
+      "sources": [
+        "Jupiter"
+      ]
+    },
+    {
+      "requested": "Slice",
+      "sources": [
+        "Slice"
+      ]
+    },
+    {
+      "requested": "Acko",
+      "sources": [
+        "Acko"
+      ]
+    },
+    {
+      "requested": "Policybazaar",
+      "sources": [
+        "Policybazaar"
+      ]
+    },
+    {
+      "requested": "Info Edge",
+      "sources": [
+        "Info Edge"
+      ]
+    },
+    {
+      "requested": "Naukri.com",
+      "sources": [
+        "Info Edge"
+      ]
+    },
+    {
+      "requested": "MakeMyTrip",
+      "sources": [
+        "MakeMyTrip"
+      ]
+    },
+    {
+      "requested": "OYO",
+      "sources": [
+        "OYO"
+      ]
+    },
+    {
+      "requested": "Urban Company",
+      "sources": [
+        "Urban Company"
+      ]
+    },
+    {
+      "requested": "NoBroker",
+      "sources": [
+        "NoBroker"
+      ]
+    },
+    {
+      "requested": "Cars24",
+      "sources": [
+        "Cars24"
+      ]
+    },
+    {
+      "requested": "Spinny",
+      "sources": [
+        "Spinny"
+      ]
+    },
+    {
+      "requested": "Lenskart",
+      "sources": [
+        "Lenskart"
+      ]
+    },
+    {
+      "requested": "Nykaa",
+      "sources": [
+        "Nykaa"
+      ]
+    },
+    {
+      "requested": "ShareChat",
+      "sources": [
+        "ShareChat"
+      ]
+    },
+    {
+      "requested": "Dailyhunt",
+      "sources": [
+        "Dailyhunt"
+      ]
+    },
+    {
+      "requested": "InMobi",
+      "sources": [
+        "InMobi"
+      ]
+    },
+    {
+      "requested": "Jio Platforms",
+      "sources": [
+        "Jio Platforms"
+      ]
+    },
+    {
+      "requested": "Airtel Digital",
+      "sources": [
+        "Airtel Digital"
+      ]
+    },
+    {
+      "requested": "Dream Sports",
+      "sources": [
+        "Dream11"
+      ]
+    },
+    {
+      "requested": "Rapido",
+      "sources": [
+        "Rapido"
+      ]
+    },
+    {
+      "requested": "Delhivery",
+      "sources": [
+        "Delhivery"
+      ]
+    },
+    {
+      "requested": "OfBusiness",
+      "sources": [
+        "OfBusiness"
+      ]
+    },
+    {
+      "requested": "ElasticRun",
+      "sources": [
+        "ElasticRun"
+      ]
+    },
+    {
+      "requested": "Practo",
+      "sources": [
+        "Practo"
+      ]
+    },
+    {
+      "requested": "PharmEasy",
+      "sources": [
+        "PharmEasy"
+      ]
+    },
+    {
+      "requested": "Tata 1mg",
+      "sources": [
+        "Tata 1mg"
+      ]
+    },
+    {
+      "requested": "Healthify",
+      "sources": [
+        "Healthify"
+      ]
+    },
+    {
+      "requested": "Visa",
+      "sources": [
+        "Visa"
+      ]
+    },
+    {
+      "requested": "Mastercard",
+      "sources": [
+        "Mastercard"
+      ]
+    },
+    {
+      "requested": "American Express",
+      "sources": [
+        "American Express"
+      ]
+    },
+    {
+      "requested": "JPMorgan Chase",
+      "sources": [
+        "JPMorgan Chase"
+      ]
+    },
+    {
+      "requested": "Goldman Sachs",
+      "sources": [
+        "Goldman Sachs"
+      ]
+    },
+    {
+      "requested": "Morgan Stanley",
+      "sources": [
+        "Morgan Stanley"
+      ]
+    },
+    {
+      "requested": "Barclays",
+      "sources": [
+        "Barclays"
+      ]
+    },
+    {
+      "requested": "Deutsche Bank",
+      "sources": [
+        "Deutsche Bank"
+      ]
+    },
+    {
+      "requested": "HSBC",
+      "sources": [
+        "HSBC"
+      ]
+    },
+    {
+      "requested": "Citi",
+      "sources": [
+        "Citi"
+      ]
+    },
+    {
+      "requested": "Wells Fargo",
+      "sources": [
+        "Wells Fargo"
+      ]
+    },
+    {
+      "requested": "BNP Paribas",
+      "sources": [
+        "BNP Paribas"
+      ]
+    },
+    {
+      "requested": "Standard Chartered",
+      "sources": [
+        "Standard Chartered"
+      ]
+    },
+    {
+      "requested": "Fidelity Investments",
+      "sources": [
+        "Fidelity Investments"
+      ]
+    },
+    {
+      "requested": "BlackRock",
+      "sources": [
+        "BlackRock"
+      ]
+    },
+    {
+      "requested": "S&P Global",
+      "sources": [
+        "S&P Global"
+      ]
+    },
+    {
+      "requested": "Bloomberg",
+      "sources": [
+        "Bloomberg"
+      ]
+    },
+    {
+      "requested": "Fiserv",
+      "sources": [
+        "Fiserv"
+      ]
+    },
+    {
+      "requested": "FIS Global",
+      "sources": [
+        "FIS Global"
+      ]
+    },
+    {
+      "requested": "Broadridge",
+      "sources": [
+        "Broadridge"
+      ]
+    },
+    {
+      "requested": "NCR Voyix",
+      "sources": [
+        "NCR Voyix"
+      ]
+    },
+    {
+      "requested": "Rupeek",
+      "sources": [
+        "Rupeek"
+      ]
+    },
+    {
+      "requested": "Pine Labs",
+      "sources": [
+        "Pine Labs"
+      ]
+    },
+    {
+      "requested": "Cashfree Payments",
+      "sources": [
+        "Cashfree Payments"
+      ]
+    },
+    {
+      "requested": "Juspay",
+      "sources": [
+        "Juspay"
+      ]
+    },
+    {
+      "requested": "BillDesk",
+      "sources": [
+        "BillDesk"
+      ]
+    },
+    {
+      "requested": "Perfios",
+      "sources": [
+        "Perfios"
+      ]
+    },
+    {
+      "requested": "Setu",
+      "sources": [
+        "Setu"
+      ]
+    },
+    {
+      "requested": "Decentro",
+      "sources": [
+        "Decentro"
+      ]
+    },
+    {
+      "requested": "Angel One",
+      "sources": [
+        "Angel One"
+      ]
+    },
+    {
+      "requested": "AMD",
+      "sources": [
+        "AMD"
+      ]
+    },
+    {
+      "requested": "Texas Instruments",
+      "sources": [
+        "Texas Instruments"
+      ]
+    },
+    {
+      "requested": "Broadcom",
+      "sources": [
+        "VMware / Broadcom"
+      ]
+    },
+    {
+      "requested": "Micron",
+      "sources": [
+        "Micron"
+      ]
+    },
+    {
+      "requested": "Applied Materials",
+      "sources": [
+        "Applied Materials"
+      ]
+    },
+    {
+      "requested": "Lam Research",
+      "sources": [
+        "Lam Research"
+      ]
+    },
+    {
+      "requested": "Synopsys",
+      "sources": [
+        "Synopsys"
+      ]
+    },
+    {
+      "requested": "Cadence Design Systems",
+      "sources": [
+        "Cadence Design Systems"
+      ]
+    },
+    {
+      "requested": "Analog Devices",
+      "sources": [
+        "Analog Devices"
+      ]
+    },
+    {
+      "requested": "MediaTek",
+      "sources": [
+        "MediaTek"
+      ]
+    },
+    {
+      "requested": "Marvell",
+      "sources": [
+        "Marvell"
+      ]
+    },
+    {
+      "requested": "Renesas Electronics",
+      "sources": [
+        "Renesas Electronics"
+      ]
+    },
+    {
+      "requested": "Infineon",
+      "sources": [
+        "Infineon"
+      ]
+    },
+    {
+      "requested": "STMicroelectronics",
+      "sources": [
+        "STMicroelectronics"
+      ]
+    },
+    {
+      "requested": "Bosch",
+      "sources": [
+        "Bosch"
+      ]
+    },
+    {
+      "requested": "Continental",
+      "sources": [
+        "Continental"
+      ]
+    },
+    {
+      "requested": "Valeo",
+      "sources": [
+        "Valeo"
+      ]
+    },
+    {
+      "requested": "Harman",
+      "sources": [
+        "Harman"
+      ]
+    },
+    {
+      "requested": "Mercedes-Benz Research and Development India",
+      "sources": [
+        "Mercedes-Benz Research and Development India"
+      ]
+    },
+    {
+      "requested": "BMW Technology Office",
+      "sources": [
+        "BMW Technology Office"
+      ]
+    },
+    {
+      "requested": "NXP Semiconductors",
+      "sources": [
+        "NXP Semiconductors"
+      ]
+    },
+    {
+      "requested": "GlobalFoundries",
+      "sources": [
+        "GlobalFoundries"
+      ]
+    },
+    {
+      "requested": "Siemens",
+      "sources": [
+        "Siemens"
+      ]
+    },
+    {
+      "requested": "GE Vernova",
+      "sources": [
+        "GE Vernova"
+      ]
+    },
+    {
+      "requested": "Accenture",
+      "sources": [
+        "Accenture"
+      ]
+    },
+    {
+      "requested": "Deloitte",
+      "sources": [
+        "Deloitte India",
+        "Deloitte USI"
+      ]
+    },
+    {
+      "requested": "PwC",
+      "sources": [
+        "PwC"
+      ]
+    },
+    {
+      "requested": "EY",
+      "sources": [
+        "EY"
+      ]
+    },
+    {
+      "requested": "KPMG",
+      "sources": [
+        "KPMG India",
+        "KPMG Global Services"
+      ]
+    },
+    {
+      "requested": "Capgemini",
+      "sources": [
+        "Capgemini"
+      ]
+    },
+    {
+      "requested": "Cognizant",
+      "sources": [
+        "Cognizant"
+      ]
+    },
+    {
+      "requested": "Infosys",
+      "sources": [
+        "Infosys"
+      ]
+    },
+    {
+      "requested": "TCS",
+      "sources": [
+        "TCS"
+      ]
+    },
+    {
+      "requested": "Wipro",
+      "sources": [
+        "Wipro"
+      ]
+    },
+    {
+      "requested": "HCLTech",
+      "sources": [
+        "HCLTech"
+      ]
+    },
+    {
+      "requested": "Tech Mahindra",
+      "sources": [
+        "Tech Mahindra"
+      ]
+    },
+    {
+      "requested": "LTIMindtree",
+      "sources": [
+        "LTIMindtree"
+      ]
+    },
+    {
+      "requested": "Persistent Systems",
+      "sources": [
+        "Persistent Systems"
+      ]
+    },
+    {
+      "requested": "Mphasis",
+      "sources": [
+        "Mphasis"
+      ]
+    },
+    {
+      "requested": "UST",
+      "sources": [
+        "UST"
+      ]
+    },
+    {
+      "requested": "EPAM Systems",
+      "sources": [
+        "EPAM Systems"
+      ]
+    },
+    {
+      "requested": "Globant",
+      "sources": [
+        "Globant"
+      ]
+    },
+    {
+      "requested": "Thoughtworks",
+      "sources": [
+        "Thoughtworks"
+      ]
+    },
+    {
+      "requested": "Publicis Sapient",
+      "sources": [
+        "Publicis Sapient"
+      ]
+    },
+    {
+      "requested": "Nagarro",
+      "sources": [
+        "Nagarro"
+      ]
+    },
+    {
+      "requested": "GlobalLogic",
+      "sources": [
+        "GlobalLogic"
+      ]
+    },
+    {
+      "requested": "LTTS",
+      "sources": [
+        "LTTS"
+      ]
+    },
+    {
+      "requested": "Hexaware",
+      "sources": [
+        "Hexaware"
+      ]
+    },
+    {
+      "requested": "Birlasoft",
+      "sources": [
+        "Birlasoft"
+      ]
+    },
+    {
+      "requested": "Zensar Technologies",
+      "sources": [
+        "Zensar Technologies"
+      ]
+    },
+    {
+      "requested": "KPIT Technologies",
+      "sources": [
+        "KPIT Technologies"
+      ]
+    },
+    {
+      "requested": "Virtusa",
+      "sources": [
+        "Virtusa"
+      ]
+    },
+    {
+      "requested": "CGI",
+      "sources": [
+        "CGI"
+      ]
+    },
+    {
+      "requested": "NTT DATA",
+      "sources": [
+        "NTT DATA (NTT Limited)",
+        "NTT DATA (Global Data Centers)",
+        "NTT DATA Business Solutions"
+      ]
+    },
+    {
+      "requested": "Optum",
+      "sources": [
+        "Optum"
+      ]
+    },
+    {
+      "requested": "UnitedHealth Group",
+      "sources": [
+        "UnitedHealth Group"
+      ]
+    },
+    {
+      "requested": "Walmart",
+      "sources": [
+        "Walmart Global Tech"
+      ]
+    },
+    {
+      "requested": "Target",
+      "sources": [
+        "Target"
+      ]
+    },
+    {
+      "requested": "Nike",
+      "sources": [
+        "Nike"
+      ]
+    },
+    {
+      "requested": "Adidas",
+      "sources": [
+        "Adidas"
+      ]
+    },
+    {
+      "requested": "The Coca-Cola Company",
+      "sources": [
+        "The Coca-Cola Company"
+      ]
+    },
+    {
+      "requested": "PepsiCo",
+      "sources": [
+        "PepsiCo"
+      ]
+    },
+    {
+      "requested": "Procter & Gamble",
+      "sources": [
+        "Procter & Gamble"
+      ]
+    },
+    {
+      "requested": "Unilever",
+      "sources": [
+        "Unilever"
+      ]
+    },
+    {
+      "requested": "Schneider Electric",
+      "sources": [
+        "Schneider Electric"
+      ]
+    },
+    {
+      "requested": "Honeywell",
+      "sources": [
+        "Honeywell"
+      ]
+    },
+    {
+      "requested": "ABB",
+      "sources": [
+        "ABB"
+      ]
+    },
+    {
+      "requested": "Philips",
+      "sources": [
+        "Philips"
+      ]
+    },
+    {
+      "requested": "Thermo Fisher Scientific",
+      "sources": [
+        "Thermo Fisher Scientific"
+      ]
+    },
+    {
+      "requested": "Boeing",
+      "sources": [
+        "Boeing"
+      ]
+    },
+    {
+      "requested": "Airbus",
+      "sources": [
+        "Airbus"
+      ]
+    },
+    {
+      "requested": "Eaton",
+      "sources": [
+        "Eaton"
+      ]
+    },
+    {
+      "requested": "Thomson Reuters",
+      "sources": [
+        "Thomson Reuters"
+      ]
+    },
+    {
+      "requested": "Wolters Kluwer",
+      "sources": [
+        "Wolters Kluwer"
+      ]
+    },
+    {
+      "requested": "RELX",
+      "sources": [
+        "RELX"
+      ]
+    },
+    {
+      "requested": "Amadeus",
+      "sources": [
+        "Amadeus"
+      ]
+    },
+    {
+      "requested": "Booking Holdings",
+      "sources": [
+        "Booking Holdings"
+      ]
+    },
+    {
+      "requested": "Cencora",
+      "sources": [
+        "Cencora"
+      ]
+    },
+    {
+      "requested": "Epsilon",
+      "sources": [
+        "Epsilon"
+      ]
+    },
+    {
+      "requested": "OpenAI",
+      "sources": [
+        "OpenAI"
+      ]
+    },
+    {
+      "requested": "Anthropic",
+      "sources": [
+        "Anthropic"
+      ]
+    },
+    {
+      "requested": "Perplexity",
+      "sources": [
+        "Perplexity"
+      ]
+    },
+    {
+      "requested": "Scale AI",
+      "sources": [
+        "Scale AI"
+      ]
+    },
+    {
+      "requested": "Glean",
+      "sources": [
+        "Glean"
+      ]
+    },
+    {
+      "requested": "Cohere",
+      "sources": [
+        "Cohere"
+      ]
+    },
+    {
+      "requested": "Hugging Face",
+      "sources": [
+        "Hugging Face"
+      ]
+    },
+    {
+      "requested": "DataRobot",
+      "sources": [
+        "DataRobot"
+      ]
+    },
+    {
+      "requested": "Fractal Analytics",
+      "sources": [
+        "Fractal Analytics"
+      ]
+    },
+    {
+      "requested": "Tiger Analytics",
+      "sources": [
+        "Tiger Analytics"
+      ]
+    },
+    {
+      "requested": "Tredence",
+      "sources": [
+        "Tredence"
+      ]
+    },
+    {
+      "requested": "LatentView Analytics",
+      "sources": [
+        "LatentView Analytics"
+      ]
+    },
+    {
+      "requested": "Mu Sigma",
+      "sources": [
+        "Mu Sigma"
+      ]
+    },
+    {
+      "requested": "Sarvam AI",
+      "sources": [
+        "Sarvam AI"
+      ]
+    },
+    {
+      "requested": "Krutrim",
+      "sources": [
+        "Krutrim"
+      ]
+    },
+    {
+      "requested": "Yellow.ai",
+      "sources": [
+        "Yellow.ai"
+      ]
+    },
+    {
+      "requested": "Observe.AI",
+      "sources": [
+        "Observe.AI"
+      ]
+    },
+    {
+      "requested": "Uniphore",
+      "sources": [
+        "Uniphore"
+      ]
+    },
+    {
+      "requested": "Sigmoid",
+      "sources": [
+        "Sigmoid"
+      ]
+    },
+    {
+      "requested": "Quantiphi",
+      "sources": [
+        "Quantiphi"
+      ]
+    },
+    {
+      "requested": "Nference",
+      "sources": [
+        "Nference"
+      ]
+    },
+    {
+      "requested": "Qure.ai",
+      "sources": [
+        "Qure.ai"
+      ]
+    },
+    {
+      "requested": "Haptik",
+      "sources": [
+        "Haptik"
+      ]
+    },
+    {
+      "requested": "Mad Street Den",
+      "sources": [
+        "Mad Street Den"
+      ]
+    },
+    {
+      "requested": "Nanonets",
+      "sources": [
+        "Nanonets"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "company": "Amazon",
+      "career_url": "https://www.amazon.jobs/",
+      "reader": "amazon",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.amazon.jobs/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Microsoft",
+      "career_url": "https://apply.careers.microsoft.com/careers",
+      "reader": "eightfold",
+      "board": "microsoft.com",
+      "additional_urls": [],
+      "discovery_reference": "https://apply.careers.microsoft.com/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Google",
+      "career_url": "https://www.google.com/about/careers/applications/jobs/results/?location=India",
+      "reader": "google",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.google.com/about/careers/applications/jobs/results/?location=India",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Meta",
+      "career_url": "https://www.metacareers.com/jobs/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.metacareers.com/jobs/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Apple",
+      "career_url": "https://jobs.apple.com/en-in/search?location=india-INDC",
+      "reader": "apple",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.apple.com/en-in/search?location=india-INDC",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Netflix",
+      "career_url": "https://explore.jobs.netflix.net/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://explore.jobs.netflix.net/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Uber",
+      "career_url": "https://www.uber.com/global/en/careers/list/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.uber.com/global/en/careers/list/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Adobe",
+      "career_url": "https://adobe.wd5.myworkdayjobs.com/external_experienced",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://adobe.wd5.myworkdayjobs.com/external_experienced",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Salesforce",
+      "career_url": "https://salesforce.wd12.myworkdayjobs.com/External_Career_Site",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://salesforce.wd12.myworkdayjobs.com/External_Career_Site",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Oracle",
+      "career_url": "https://careers.oracle.com/en/sites/jobsearch",
+      "reader": "oracle",
+      "board": "CX_45001",
+      "additional_urls": [],
+      "discovery_reference": "https://careers.oracle.com/en/sites/jobsearch",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "NVIDIA",
+      "career_url": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Qualcomm",
+      "career_url": "https://careers.qualcomm.com/careers",
+      "reader": "eightfold",
+      "board": "qualcomm.com",
+      "additional_urls": [],
+      "discovery_reference": "https://careers.qualcomm.com/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Cisco",
+      "career_url": "https://cisco.wd5.myworkdayjobs.com/Cisco_Careers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://cisco.wd5.myworkdayjobs.com/Cisco_Careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Intuit",
+      "career_url": "https://jobs.intuit.com/search-jobs",
+      "reader": "talentbrew",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.intuit.com/search-jobs",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "PayPal",
+      "career_url": "https://paypal.eightfold.ai/careers",
+      "reader": "eightfold",
+      "board": "paypal.com",
+      "additional_urls": [],
+      "discovery_reference": "https://paypal.eightfold.ai/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "LinkedIn",
+      "career_url": "https://careers.linkedin.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.linkedin.com/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Walmart Global Tech",
+      "career_url": "https://walmart.wd504.myworkdayjobs.com/WalmartExternal",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://walmart.wd504.myworkdayjobs.com/WalmartExternal",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Expedia",
+      "career_url": "https://expedia.wd108.myworkdayjobs.com/search",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://expedia.wd108.myworkdayjobs.com/search",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "ServiceNow",
+      "career_url": "https://careers.servicenow.com/jobs/",
+      "reader": "smartrecruiters",
+      "board": "ServiceNow",
+      "additional_urls": [],
+      "discovery_reference": "https://careers.servicenow.com/jobs/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Atlassian",
+      "career_url": "https://www.atlassian.com/company/careers/all-jobs",
+      "reader": "atlassian",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.atlassian.com/company/careers/all-jobs",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Stripe",
+      "career_url": "https://stripe.com/jobs/search",
+      "reader": "greenhouse",
+      "board": "stripe",
+      "additional_urls": [],
+      "discovery_reference": "https://stripe.com/jobs/search",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Airbnb",
+      "career_url": "https://careers.airbnb.com/positions/",
+      "reader": "greenhouse",
+      "board": "airbnb",
+      "additional_urls": [],
+      "discovery_reference": "https://careers.airbnb.com/positions/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Snowflake",
+      "career_url": "https://careers.snowflake.com/us/en/search-results",
+      "reader": "ashby",
+      "board": "snowflake",
+      "additional_urls": [],
+      "discovery_reference": "https://careers.snowflake.com/us/en/search-results",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Databricks",
+      "career_url": "https://www.databricks.com/company/careers/open-positions",
+      "reader": "greenhouse",
+      "board": "databricks",
+      "additional_urls": [],
+      "discovery_reference": "https://www.databricks.com/company/careers/open-positions",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Confluent",
+      "career_url": "https://careers.confluent.io/",
+      "reader": "ibm_keyword",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.confluent.io/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "MongoDB",
+      "career_url": "https://www.mongodb.com/company/careers",
+      "reader": "greenhouse",
+      "board": "mongodb",
+      "additional_urls": [],
+      "discovery_reference": "https://www.mongodb.com/company/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Cloudflare",
+      "career_url": "https://www.cloudflare.com/careers/jobs/",
+      "reader": "greenhouse",
+      "board": "cloudflare",
+      "additional_urls": [],
+      "discovery_reference": "https://www.cloudflare.com/careers/jobs/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Rubrik",
+      "career_url": "https://www.rubrik.com/company/careers",
+      "reader": "greenhouse",
+      "board": "rubrik",
+      "additional_urls": [],
+      "discovery_reference": "https://www.rubrik.com/company/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "PhonePe",
+      "career_url": "https://www.phonepe.com/careers/job-openings/",
+      "reader": "smartrecruiters",
+      "board": "PHONEPELIMITED",
+      "additional_urls": [],
+      "discovery_reference": "https://www.phonepe.com/careers/job-openings/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Razorpay",
+      "career_url": "https://razorpay.com/careers/",
+      "reader": "greenhouse",
+      "board": "razorpaysoftwareprivatelimited",
+      "additional_urls": [],
+      "discovery_reference": "https://razorpay.com/careers/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Flipkart",
+      "career_url": "https://www.flipkartcareers.com/jobslist",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.flipkartcareers.com/jobslist",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Meesho",
+      "career_url": "https://jobs.lever.co/meesho",
+      "reader": "lever",
+      "board": "meesho",
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.lever.co/meesho",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Swiggy",
+      "career_url": "https://careers.swiggy.in/",
+      "reader": "smartrecruiters",
+      "board": "SWIGGY",
+      "additional_urls": [],
+      "discovery_reference": "https://careers.swiggy.in/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Zomato",
+      "career_url": "https://www.eternal.com/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.eternal.com/careers/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "CRED",
+      "career_url": "https://jobs.lever.co/cred",
+      "reader": "lever",
+      "board": "cred",
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.lever.co/cred",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Groww",
+      "career_url": "https://groww.in/careers",
+      "reader": "greenhouse",
+      "board": "groww",
+      "additional_urls": [],
+      "discovery_reference": "https://groww.in/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Freshworks",
+      "career_url": "https://www.freshworks.com/company/careers/",
+      "reader": "smartrecruiters",
+      "board": "Freshworks",
+      "additional_urls": [],
+      "discovery_reference": "https://www.freshworks.com/company/careers/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "BrowserStack",
+      "career_url": "https://browserstack.wd3.myworkdayjobs.com/External",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://browserstack.wd3.myworkdayjobs.com/External",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Postman",
+      "career_url": "https://www.postman.com/company/careers/open-positions/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.postman.com/company/careers/open-positions/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "ShareChat",
+      "career_url": "https://sharechat.com/careers/home",
+      "reader": "sharechat",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://sharechat.com/careers/home",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Tekion",
+      "career_url": "https://tekion.com/careers",
+      "reader": "ashby",
+      "board": "tekion",
+      "additional_urls": [],
+      "discovery_reference": "https://tekion.com/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Delhivery",
+      "career_url": "https://delhivery.darwinbox.in/ms/candidatev2/main/careers/allJobs",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://delhivery.darwinbox.in/ms/candidatev2/main/careers/allJobs",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Harness",
+      "career_url": "https://www.harness.io/company/jobs",
+      "reader": "greenhouse",
+      "board": "harnessinc",
+      "additional_urls": [],
+      "discovery_reference": "https://www.harness.io/company/jobs",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Rippling",
+      "career_url": "https://www.rippling.com/careers/open-roles",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.rippling.com/careers/open-roles",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Okta",
+      "career_url": "https://www.okta.com/company/careers/job-listing/",
+      "reader": "greenhouse",
+      "board": "okta",
+      "additional_urls": [],
+      "discovery_reference": "https://www.okta.com/company/careers/job-listing/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Twilio",
+      "career_url": "https://jobs.twilio.com/careers",
+      "reader": "greenhouse",
+      "board": "twilio",
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.twilio.com/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Zscaler",
+      "career_url": "https://www.zscaler.com/careers",
+      "reader": "greenhouse",
+      "board": "zscaler",
+      "additional_urls": [],
+      "discovery_reference": "https://www.zscaler.com/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Druva",
+      "career_url": "https://www.druva.com/why-druva/explore/careers",
+      "reader": "greenhouse",
+      "board": "druva",
+      "additional_urls": [],
+      "discovery_reference": "https://www.druva.com/why-druva/explore/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Agoda",
+      "career_url": "https://careersatagoda.com/",
+      "reader": "greenhouse",
+      "board": "agoda",
+      "additional_urls": [],
+      "discovery_reference": "https://careersatagoda.com/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Elastic",
+      "career_url": "https://www.elastic.co/careers",
+      "reader": "greenhouse",
+      "board": "elastic",
+      "additional_urls": [],
+      "discovery_reference": "https://www.elastic.co/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "InMobi",
+      "career_url": "https://www.inmobi.com/",
+      "reader": "greenhouse",
+      "board": "inmobi",
+      "additional_urls": [],
+      "discovery_reference": "https://www.inmobi.com/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "New Relic",
+      "career_url": "https://newrelic.com/careers",
+      "reader": "greenhouse",
+      "board": "newrelic",
+      "additional_urls": [],
+      "discovery_reference": "https://newrelic.com/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "GitLab",
+      "career_url": "https://about.gitlab.com/jobs/",
+      "reader": "greenhouse",
+      "board": "gitlab",
+      "additional_urls": [],
+      "discovery_reference": "https://about.gitlab.com/jobs/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Coinbase",
+      "career_url": "https://www.coinbase.com/careers/positions",
+      "reader": "greenhouse",
+      "board": "coinbase",
+      "additional_urls": [],
+      "discovery_reference": "https://www.coinbase.com/careers/positions",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Paytm",
+      "career_url": "https://paytm.com/careers/",
+      "reader": "lever",
+      "board": "paytm",
+      "additional_urls": [],
+      "discovery_reference": "https://paytm.com/careers/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "VMware / Broadcom",
+      "career_url": "https://broadcom.wd1.myworkdayjobs.com/External_Career",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://broadcom.wd1.myworkdayjobs.com/External_Career",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Myntra",
+      "career_url": "https://jobs.myntra.com/home",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.myntra.com/home",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Juspay",
+      "career_url": "https://juspay.io/careers",
+      "reader": "juspay",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://juspay.io/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Acko",
+      "career_url": "https://www.acko.com/careers/jobs/",
+      "reader": "kula",
+      "board": "acko",
+      "additional_urls": [],
+      "discovery_reference": "https://www.acko.com/careers/jobs/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Navi",
+      "career_url": "https://navi.turbohire.co/dashboardv2?orgId=3e818601-0baa-429c-b6f8-4b21903ae0e6&type=0",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://navi.turbohire.co/dashboardv2?orgId=3e818601-0baa-429c-b6f8-4b21903ae0e6&type=0",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Dream11",
+      "career_url": "https://www.dreamsports.group/lifeatdreamsports",
+      "reader": "lever",
+      "board": "dreamsports",
+      "additional_urls": [],
+      "discovery_reference": "https://www.dreamsports.group/lifeatdreamsports",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Goldman Sachs",
+      "career_url": "https://higher.gs.com/results",
+      "reader": "goldman",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://higher.gs.com/results",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "JPMorgan Chase",
+      "career_url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001",
+      "reader": "oracle",
+      "board": "CX_1001",
+      "additional_urls": [],
+      "discovery_reference": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Morgan Stanley",
+      "career_url": "https://morganstanley.eightfold.ai/careers",
+      "reader": "eightfold",
+      "board": "morganstanley.com",
+      "additional_urls": [],
+      "discovery_reference": "https://morganstanley.eightfold.ai/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Deutsche Bank",
+      "career_url": "https://db.wd3.myworkdayjobs.com/DBWebsite",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://db.wd3.myworkdayjobs.com/DBWebsite",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Visa",
+      "career_url": "https://visa.wd5.myworkdayjobs.com/Visa",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://visa.wd5.myworkdayjobs.com/Visa",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Mastercard",
+      "career_url": "https://mastercard.wd1.myworkdayjobs.com/CorporateCareers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://mastercard.wd1.myworkdayjobs.com/CorporateCareers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "American Express",
+      "career_url": "https://careers.americanexpress.com/en/sites/CX_1",
+      "reader": "oracle",
+      "board": "CX_1",
+      "additional_urls": [],
+      "discovery_reference": "https://careers.americanexpress.com/en/sites/CX_1",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Tower Research Capital",
+      "career_url": "https://tower-research.com/open-positions/",
+      "reader": "greenhouse",
+      "board": "towerresearchcapital",
+      "additional_urls": [],
+      "discovery_reference": "https://tower-research.com/open-positions/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Graviton Research Capital",
+      "career_url": "https://www.gravitontrading.com/careers",
+      "reader": "greenhouse",
+      "board": "gravitonresearchcapital",
+      "additional_urls": [],
+      "discovery_reference": "https://www.gravitontrading.com/careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Quadeye",
+      "career_url": "https://www.quadeye.com/jobs",
+      "reader": "quadeye",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.quadeye.com/jobs",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Optiver",
+      "career_url": "https://www.optiver.com/join-us/jobs/",
+      "reader": "optiver",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.optiver.com/join-us/jobs/",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "SIG",
+      "career_url": "https://careers.sig.com/jobs",
+      "reader": "jibe",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.sig.com/jobs",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Forcepoint",
+      "career_url": "https://forcepoint.wd1.myworkdayjobs.com/external-careers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://forcepoint.wd1.myworkdayjobs.com/external-careers",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "D. E. Shaw",
+      "career_url": "https://www.deshawindia.com/careers/work-with-us",
+      "reader": "deshaw",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.deshawindia.com/careers/work-with-us",
+      "discovery_status": "preserved_existing_source",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "IBM",
+      "career_url": "https://www.ibm.com/careers/search",
+      "reader": "ibm",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.ibm.com/careers/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "eBay",
+      "career_url": "https://careers.ebayinc.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.ebayinc.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Booking.com",
+      "career_url": "https://careers.booking.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.booking.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Dell Technologies",
+      "career_url": "https://enterpriseplatform.dell.com/hcmUI/CandidateExperience/en/sites/careers",
+      "reader": "oracle",
+      "board": "CX_1001",
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.dell.com/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "HP",
+      "career_url": "https://apply.hp.com/careers",
+      "reader": "eightfold",
+      "board": "hp.com",
+      "additional_urls": [],
+      "discovery_reference": "https://www.hp.com/us-en/jobs.html",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "HPE",
+      "career_url": "https://careers.hpe.com/us/en",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.hpe.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Workday",
+      "career_url": "https://workday.wd5.myworkdayjobs.com/Workday",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.workday.com/en-us/company/careers.html",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Zoom",
+      "career_url": "https://careers.zoom.us/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.zoom.us/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Spotify",
+      "career_url": "https://www.lifeatspotify.com/jobs",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.lifeatspotify.com/jobs",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "TikTok / ByteDance",
+      "career_url": "https://jobs.bytedance.com/en/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.bytedance.com/en/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Snap Inc.",
+      "career_url": "https://careers.snap.com/jobs",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.snap.com/jobs",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Arm",
+      "career_url": "https://careers.arm.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.arm.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Red Hat",
+      "career_url": "https://redhat.wd5.myworkdayjobs.com/jobs",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.redhat.com/en/jobs",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Grafana Labs",
+      "career_url": "https://grafana.com/careers/",
+      "reader": "greenhouse",
+      "board": "grafanalabs",
+      "additional_urls": [],
+      "discovery_reference": "https://grafana.com/about/careers/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "HashiCorp",
+      "career_url": "https://www.hashicorp.com/en/career",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.hashicorp.com/en/career",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Docker",
+      "career_url": "https://www.docker.com/career-openings/",
+      "reader": "ashby",
+      "board": "docker",
+      "additional_urls": [],
+      "discovery_reference": "https://www.docker.com/careers/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "GitHub",
+      "career_url": "https://www.github.careers/careers-home",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.github.careers/careers-home",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Zoho",
+      "career_url": "https://careers.zohocorp.com/candidateportal?register=true",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.zoho.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Chargebee",
+      "career_url": "https://www.chargebee.com/company/careers/join-us/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.chargebee.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Amagi",
+      "career_url": "https://www.amagi.com/careers/open-roles",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.amagi.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Whatfix",
+      "career_url": "https://whatfix.com/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://whatfix.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Kissflow",
+      "career_url": "https://careers.kissflow.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://kissflow.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "CleverTap",
+      "career_url": "https://careers.kula.ai/clevertap",
+      "reader": "kula",
+      "board": "clevertap",
+      "additional_urls": [],
+      "discovery_reference": "https://clevertap.com/careers/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "MoEngage",
+      "career_url": "https://www.moengage.com/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.moengage.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Hasura",
+      "career_url": "https://promptql.io/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://hasura.io/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Appsmith",
+      "career_url": "https://www.appsmith.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.appsmith.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Mindtickle",
+      "career_url": "https://jobs.lever.co/mindtickle",
+      "reader": "lever",
+      "board": "mindtickle",
+      "additional_urls": [],
+      "discovery_reference": "https://www.mindtickle.com/company/careers/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Docusign",
+      "career_url": "https://careers.docusign.com/careers-home",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.docusign.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Netskope",
+      "career_url": "https://www.netskope.com/company/careers/open-positions",
+      "reader": "greenhouse",
+      "board": "netskope",
+      "additional_urls": [],
+      "discovery_reference": "https://www.netskope.com/company/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Palo Alto Networks",
+      "career_url": "https://paloaltonetworks.wd5.myworkdayjobs.com/panwexternalcareers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.paloaltonetworks.com/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Akamai",
+      "career_url": "https://www.akamai.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.akamai.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "F5",
+      "career_url": "https://ffive.wd5.myworkdayjobs.com/f5jobs",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.f5.com/company/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Cohesity",
+      "career_url": "https://www.cohesity.com/company/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.cohesity.com/company/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Snyk",
+      "career_url": "https://snyk.io/careers/all-jobs/",
+      "reader": "ashby",
+      "board": "Snyk",
+      "additional_urls": [],
+      "discovery_reference": "https://snyk.io/careers/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Blinkit",
+      "career_url": "https://blinkit.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://blinkit.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Zepto",
+      "career_url": "https://www.zepto.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.zepto.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "MPL",
+      "career_url": "https://www.mpl.live/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.mpl.live/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Jupiter",
+      "career_url": "https://jupiter.keka.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://jupiter.money/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Slice",
+      "career_url": "https://careers.kula.ai/slice?jobs=true",
+      "reader": "kula",
+      "board": "slice",
+      "additional_urls": [],
+      "discovery_reference": "https://www.sliceit.com/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Policybazaar",
+      "career_url": "https://www.policybazaar.com/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.policybazaar.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Info Edge",
+      "career_url": "https://careers.infoedge.com/infoedge/jobslist",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.infoedge.in/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "MakeMyTrip",
+      "career_url": "https://careers.makemytrip.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.makemytrip.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "OYO",
+      "career_url": "https://www.oyorooms.com/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.oyorooms.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Urban Company",
+      "career_url": "https://careers.urbancompany.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.urbancompany.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "NoBroker",
+      "career_url": "https://www.nobroker.in/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.nobroker.in/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Cars24",
+      "career_url": "https://careers.cars24.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.cars24.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Spinny",
+      "career_url": "https://www.spinny.com/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.spinny.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Lenskart",
+      "career_url": "https://ainterviews.com/job_board/lenskart_ho/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.lenskart.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Nykaa",
+      "career_url": "https://www.nykaa.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.nykaa.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Dailyhunt",
+      "career_url": "https://www.verse.in/career.php",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.verse.in/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Jio Platforms",
+      "career_url": "https://careers.jio.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.jio.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Airtel Digital",
+      "career_url": "https://careers.airtel.com",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.airtel.in/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Rapido",
+      "career_url": "https://www.rapido.bike/Careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.rapido.bike/Careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "OfBusiness",
+      "career_url": "https://www.ofbusiness.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.ofbusiness.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "ElasticRun",
+      "career_url": "https://www.elastic.run/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.elastic.run/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Practo",
+      "career_url": "https://practo.app.param.ai/jobs/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.practo.com/company/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "PharmEasy",
+      "career_url": "https://pharmeasy.in/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://pharmeasy.in/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Tata 1mg",
+      "career_url": "https://www.1mg.com/jobs",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.1mg.com/jobs",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Healthify",
+      "career_url": "https://www.healthifyme.com/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.healthifyme.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Optum",
+      "career_url": "https://www.optum.in/about/careers.html.html",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.unitedhealthgroup.com/optum/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "UnitedHealth Group",
+      "career_url": "https://careers.unitedhealthgroup.com/search-jobs",
+      "reader": "talentbrew",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.unitedhealthgroup.com/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Booking Holdings",
+      "career_url": "https://www.bookingholdings.com/careers/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.bookingholdings.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Epsilon",
+      "career_url": "https://www.epsilon.com/us/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.epsilon.com/us/about-us/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "OpenAI",
+      "career_url": "https://openai.com/careers/search/",
+      "reader": "ashby",
+      "board": "openai",
+      "additional_urls": [],
+      "discovery_reference": "https://openai.com/careers/search/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Anthropic",
+      "career_url": "https://www.anthropic.com/careers/jobs",
+      "reader": "greenhouse",
+      "board": "anthropic",
+      "additional_urls": [],
+      "discovery_reference": "https://www.anthropic.com/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Perplexity",
+      "career_url": "https://www.perplexity.ai/hub/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.perplexity.ai/hub/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Scale AI",
+      "career_url": "https://scale.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://scale.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Glean",
+      "career_url": "https://www.glean.com/careers",
+      "reader": "greenhouse",
+      "board": "gleanwork",
+      "additional_urls": [],
+      "discovery_reference": "https://www.glean.com/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Cohere",
+      "career_url": "https://jobs.ashbyhq.com/cohere",
+      "reader": "ashby",
+      "board": "cohere",
+      "additional_urls": [],
+      "discovery_reference": "https://cohere.com/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Hugging Face",
+      "career_url": "https://huggingface.co/JOIN-US",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://huggingface.co/join-us",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "DataRobot",
+      "career_url": "https://www.datarobot.com/careers/open-positions/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.datarobot.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Fractal Analytics",
+      "career_url": "https://fractal.wd1.myworkdayjobs.com/Careers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://fractal.ai/careers/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Tiger Analytics",
+      "career_url": "https://www.tigeranalytics.com/about-us/current-openings/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.tigeranalytics.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Tredence",
+      "career_url": "https://www.tredence.com/careers/greatest-of-ai",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.tredence.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "LatentView Analytics",
+      "career_url": "https://www.latentview.com/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.latentview.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Mu Sigma",
+      "career_url": "https://www.mu-sigma.com/career/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.mu-sigma.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Sarvam AI",
+      "career_url": "https://www.sarvam.ai/careers",
+      "reader": "ashby",
+      "board": "sarvam",
+      "additional_urls": [],
+      "discovery_reference": "https://www.sarvam.ai/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Krutrim",
+      "career_url": "https://www.olakrutrim.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.olakrutrim.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Yellow.ai",
+      "career_url": "https://yellow.ai/career/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://yellow.ai/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Observe.AI",
+      "career_url": "https://www.observe.ai/careers",
+      "reader": "greenhouse",
+      "board": "observeai",
+      "additional_urls": [],
+      "discovery_reference": "https://www.observe.ai/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Uniphore",
+      "career_url": "https://uniphore.wd503.myworkdayjobs.com/Uniphore",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.uniphore.com/careers/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Sigmoid",
+      "career_url": "https://www.sigmoid.com/careers/current-openings/",
+      "reader": "greenhouse",
+      "board": "sigmoid",
+      "additional_urls": [],
+      "discovery_reference": "https://www.sigmoid.com/careers/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Quantiphi",
+      "career_url": "https://quantiphi.wd1.myworkdayjobs.com/Careers_at_Quantiphi",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://quantiphi.com/careers/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Nference",
+      "career_url": "https://nference.keka.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://nference.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Qure.ai",
+      "career_url": "https://www.qure.ai/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.qure.ai/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Haptik",
+      "career_url": "https://haptik.freshteam.com/jobs",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.haptik.ai/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Mad Street Den",
+      "career_url": "https://www.madstreetden.com/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.madstreetden.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Nanonets",
+      "career_url": "https://nanonets.com/careers",
+      "reader": "ashby",
+      "board": "nanonets",
+      "additional_urls": [],
+      "discovery_reference": "https://nanonets.com/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Intel",
+      "career_url": "https://intel.wd1.myworkdayjobs.com/External",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.intel.com/content/www/us/en/jobs/jobs-at-intel.html",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Samsung R&D",
+      "career_url": "https://research.samsung.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://research.samsung.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Samsung Research directly links the broader Samsung_Careers board. The one-record unfiltered probe confirms that board, not R&D-only or India-only inventory. Retain the research page location/hiringCompany filters and SRI-B link in evidence; do not treat all Samsung postings as Samsung R&D.",
+        "Safe configuration recommendation: retain the verified Samsung Research careers page as a conservative portal source. It publishes research-center-specific links, including an SRI-B posting and parameterized links into the shared Samsung_Careers board, but no independently verified R&D/India-scoped inventory was established. Do not configure the unfiltered Samsung_Careers feed as Samsung R&D. Promote a scoped feed only after the actual employer/location facets and returned R&D/India jobs are separately validated; do not infer facet semantics from opaque IDs."
+      ]
+    },
+    {
+      "company": "Sony",
+      "career_url": "https://www.sonyjobs.com/find-a-job.html",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.sonyjobs.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "SonyJobs is a Sony careers portal; do not expand this result to PlayStation, Sony Interactive Entertainment or Sony Pictures without separate employer-linked evidence.",
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "AMD",
+      "career_url": "https://careers.amd.com/careers-home/jobs",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.amd.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Texas Instruments",
+      "career_url": "https://careers.ti.com/en/sites/CX",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.ti.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Micron",
+      "career_url": "https://micron.wd1.myworkdayjobs.com/External",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.micron.com/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Applied Materials",
+      "career_url": "https://jobs.appliedmaterials.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.appliedmaterials.com/us/en/careers.html",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official seed returned HTTP 403; no bypass or repeated request.",
+        "Possible anti-bot/interstitial page; links are not inventory verification.",
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Lam Research",
+      "career_url": "https://lamresearch.eightfold.ai/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.lamresearch.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Eightfold public careers page only; structured inventory endpoint not probed or claimed working."
+      ]
+    },
+    {
+      "company": "Synopsys",
+      "career_url": "https://careers.synopsys.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.synopsys.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Cadence Design Systems",
+      "career_url": "https://www.cadence.com/en_US/home/company/careers.html",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.cadence.com/en_US/home/company/careers.html",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official seed returned HTTP 403; no bypass or repeated request.",
+        "Possible anti-bot/interstitial page; links are not inventory verification.",
+        "Official-to-ATS linkage verification failed. Search-index candidate is unverified; no feed/CXS request made, no trusted host added, and no working endpoint claim.",
+        "VERIFICATION FAILED: no usable official careers page plus employer-linked inventory chain could be established within this bounded research. Retain only as an unverified official-seed candidate."
+      ]
+    },
+    {
+      "company": "Analog Devices",
+      "career_url": "https://www.analog.com/en/careers.html",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.analog.com/en/careers.html",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official portal verification failed: HTTPSConnectionPool(host='www.analog.com', port=443): Read timed out. (read timeout=22)",
+        "Follow-up https://careers.analog.com/ failed: ('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None))",
+        "Official-to-ATS linkage verification failed. Search-index candidate is unverified; no feed/CXS request made, no trusted host added, and no working endpoint claim.",
+        "VERIFICATION FAILED: no usable official careers page plus employer-linked inventory chain could be established within this bounded research. Retain only as an unverified official-seed candidate."
+      ]
+    },
+    {
+      "company": "MediaTek",
+      "career_url": "https://careers.mediatek.com/en",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.mediatek.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Marvell",
+      "career_url": "https://www.marvell.com/company/careers.html",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.marvell.com/company/careers.html",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official seed returned HTTP 403; no bypass or repeated request.",
+        "Possible anti-bot/interstitial page; links are not inventory verification.",
+        "Official-to-ATS linkage verification failed. Search-index candidate is unverified; no feed/CXS request made, no trusted host added, and no working endpoint claim.",
+        "VERIFICATION FAILED: no usable official careers page plus employer-linked inventory chain could be established within this bounded research. Retain only as an unverified official-seed candidate."
+      ]
+    },
+    {
+      "company": "Renesas Electronics",
+      "career_url": "https://www.renesas.com/en/about/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.renesas.com/en/about/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official seed returned HTTP 403; no bypass or repeated request.",
+        "Follow-up https://jobs.renesas.com/ returned HTTP 403; not retried.",
+        "VERIFICATION FAILED: no usable official careers page plus employer-linked inventory chain could be established within this bounded research. Retain only as an unverified official-seed candidate."
+      ]
+    },
+    {
+      "company": "Infineon",
+      "career_url": "https://jobs.infineon.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.infineon.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Eightfold public careers page only; structured inventory endpoint not probed or claimed working."
+      ]
+    },
+    {
+      "company": "STMicroelectronics",
+      "career_url": "https://www.st.com/content/st_com/en/about/careers.html",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.st.com/content/st_com/en/about/careers.html",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official portal verification failed: HTTPSConnectionPool(host='www.st.com', port=443): Read timed out. (read timeout=22)",
+        "Official-to-ATS linkage verification failed. Search-index candidate is unverified; no feed/CXS request made, no trusted host added, and no working endpoint claim.",
+        "VERIFICATION FAILED: no usable official careers page plus employer-linked inventory chain could be established within this bounded research. Retain only as an unverified official-seed candidate."
+      ]
+    },
+    {
+      "company": "Bosch",
+      "career_url": "https://jobs.bosch.com/en/",
+      "reader": "smartrecruiters",
+      "board": "BoschGroup",
+      "additional_urls": [],
+      "discovery_reference": "https://www.bosch.com/careers/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Continental",
+      "career_url": "https://www.continental.com/en/career/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.continental.com/en/career/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official seed returned HTTP 403; no bypass or repeated request.",
+        "Follow-up https://jobs.continental.com/en/ returned HTTP 403; not retried.",
+        "VERIFICATION FAILED: no usable official careers page plus employer-linked inventory chain could be established within this bounded research. Retain only as an unverified official-seed candidate."
+      ]
+    },
+    {
+      "company": "Valeo",
+      "career_url": "https://valeo.wd3.myworkdayjobs.com/valeo_jobs",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.valeo.com/en/our-job-offers/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": [
+        "Official seed returned HTTP 404; no bypass or repeated request."
+      ]
+    },
+    {
+      "company": "Harman",
+      "career_url": "https://jobsearch.harman.com/en_US/careers/SearchJobs",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.harman.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official portal verification failed: HTTPSConnectionPool(host='jobs.harman.com', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1129)')))",
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Mercedes-Benz Research and Development India",
+      "career_url": "https://jobs.mercedes-benz.com/en?en=&ParentOrganization=%5B140%5D&PositionLocation.Country=%5B390%5D",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://mbrdi.co.in/join-us",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Client-rendered employer join-us page; official public JavaScript asset supplied the exact employer/country-filtered job search URL. The job-search GET returned HTTP 200 (3099 bytes), but job results were not rendered or enumerated; no inventory availability claim.",
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "BMW Technology Office",
+      "career_url": "https://www.bmwgroup.jobs/content/grpw/websites/bmwgroup_jobs/us/en/locations/location-silicon-valley.html",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.bmwgroup.jobs/content/grpw/websites/bmwgroup_jobs/us/en/locations/location-silicon-valley.html",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official page identifies BMW Group Technology Office USA in Mountain View/Silicon Valley, not an India Technology Office. No substitution with BMW TechWorks India, Tata Technologies or other BMW entities; India-specific scope remains unverified.",
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "NXP Semiconductors",
+      "career_url": "https://nxp.myworkdayjobs.com/careers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.nxp.com/company/about-nxp/careers:CAREERS",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "GlobalFoundries",
+      "career_url": "https://careers.gf.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://gf.com/careers/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Eightfold public careers page only; structured inventory endpoint not probed or claimed working."
+      ]
+    },
+    {
+      "company": "Siemens",
+      "career_url": "https://jobs.siemens.com/en_US/externaljobs",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.siemens.com/global/en/company/jobs.html",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "GE Vernova",
+      "career_url": "https://gevernova.wd5.myworkdayjobs.com/Vernova_ExternalSite",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.gevernova.com/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Target",
+      "career_url": "https://target.wd5.myworkdayjobs.com/targetcareers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://corporate.target.com/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Nike",
+      "career_url": "https://nike.wd1.myworkdayjobs.com/nke",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [
+        "https://nike.wd1.myworkdayjobs.com/nke2"
+      ],
+      "discovery_reference": "https://careers.nike.com/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": [
+        "Both employer-published nke and nke2 boards are configured; overlapping listing paths and exact job IDs are deduplicated."
+      ]
+    },
+    {
+      "company": "Adidas",
+      "career_url": "https://jobs.adidas-group.com/?locale=en_US",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.adidas-group.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official portal verification failed: HTTPSConnectionPool(host='careers.adidas-group.com', port=443): Read timed out. (read timeout=22)",
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "The Coca-Cola Company",
+      "career_url": "https://coke.wd1.myworkdayjobs.com/coca-cola-careers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.coca-colacompany.com/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": [
+        "Company-owned careers link redirects to coke/coca-cola-careers Workday; do not substitute Coca-Cola bottlers or unrelated Coca-Cola entities."
+      ]
+    },
+    {
+      "company": "PepsiCo",
+      "career_url": "https://www.pepsicojobs.com/main/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.pepsicojobs.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Procter & Gamble",
+      "career_url": "https://www.pgcareers.com/in/en",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.pgcareers.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Unilever",
+      "career_url": "https://unilever.wd3.myworkdayjobs.com/Unilever_Experienced_Professionals",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.unilever.com/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Schneider Electric",
+      "career_url": "https://www.se.com/ww/en/about-us/careers/overview/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.se.com/ww/en/about-us/careers/overview.jsp",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Honeywell",
+      "career_url": "https://careers.honeywell.com/en/sites/Honeywell",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.honeywell.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "ABB",
+      "career_url": "https://careers.abb/global/en",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.abb/global/en",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Philips",
+      "career_url": "https://www.careers.philips.com/in/en",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.careers.philips.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Thermo Fisher Scientific",
+      "career_url": "https://jobs.thermofisher.com/global/en",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.thermofisher.com/",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Boeing",
+      "career_url": "https://boeing.wd1.myworkdayjobs.com/EXTERNAL_CAREERS",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.boeing.com/",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Airbus",
+      "career_url": "https://ag.wd3.myworkdayjobs.com/Airbus",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.airbus.com/en/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Eaton",
+      "career_url": "https://www.eaton.com/us/en-us/company/careers.html",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.eaton.com/us/en-us/company/careers.html",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official seed returned HTTP 403; no bypass or repeated request.",
+        "Possible anti-bot/interstitial page; links are not inventory verification.",
+        "Official-to-ATS linkage verification failed. Search-index candidate is unverified; no feed/CXS request made, no trusted host added, and no working endpoint claim.",
+        "VERIFICATION FAILED: no usable official careers page plus employer-linked inventory chain could be established within this bounded research. Retain only as an unverified official-seed candidate."
+      ]
+    },
+    {
+      "company": "Thomson Reuters",
+      "career_url": "https://thomsonreuters.wd5.myworkdayjobs.com/External_Career_Site",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.thomsonreuters.com/en/careers.html",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Wolters Kluwer",
+      "career_url": "https://wk.wd3.myworkdayjobs.com/External",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.wolterskluwer.com/en/careers",
+      "discovery_status": "identified_ats",
+      "known_scope_or_blockers": [
+        "Official seed returned HTTP 403; no bypass or repeated request.",
+        "Possible anti-bot/interstitial page; links are not inventory verification."
+      ]
+    },
+    {
+      "company": "RELX",
+      "career_url": "https://www.relx.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.relx.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official seed returned HTTP 403; no bypass or repeated request.",
+        "Official-to-ATS linkage verification failed. Search-index candidate is unverified; no feed/CXS request made, no trusted host added, and no working endpoint claim.",
+        "VERIFICATION FAILED: no usable official careers page plus employer-linked inventory chain could be established within this bounded research. Retain only as an unverified official-seed candidate."
+      ]
+    },
+    {
+      "company": "Amadeus",
+      "career_url": "https://amadeus.com/en/careers/overview",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://corporate.amadeus.com/en/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "VERIFICATION FAILED: HTTP 200 contained Incapsula unsuccessful/challenge content, not verified official careers content or jobs inventory. Unrelated Amadeus Capital Partners job portal explicitly excluded.",
+        "VERIFICATION FAILED: no usable official careers page plus employer-linked inventory chain could be established within this bounded research. Retain only as an unverified official-seed candidate."
+      ]
+    },
+    {
+      "company": "Cencora",
+      "career_url": "https://careers.cencora.com/us/en",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.cencora.com/careers",
+      "discovery_status": "portal_only_or_blocked",
+      "known_scope_or_blockers": [
+        "Official employer careers portal verified only; no supported generic ATS board/feed established. Conservative portal fallback, not a working structured inventory claim."
+      ]
+    },
+    {
+      "company": "Barclays",
+      "career_url": "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://search.jobs.barclays/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Barclays group professional site. The Radancy India country facet is an alternative to per-office Workday filters."
+      ]
+    },
+    {
+      "company": "HSBC",
+      "career_url": "https://portal.careers.hsbc.com/careers?location=India",
+      "reader": "eightfold_apply",
+      "board": "hsbc.com",
+      "additional_urls": [],
+      "discovery_reference": "https://www.hsbc.com/careers",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Verified apply-v2 India inventory, distinct from pcsx; exact requisitions use the published read-only open gate.",
+        "A fully enumerated inventory with no matching software titles is not an absence of employer vacancies."
+      ]
+    },
+    {
+      "company": "Citi",
+      "career_url": "https://citi.wd5.myworkdayjobs.com/2",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.citi.com/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Wells Fargo",
+      "career_url": "https://wd1.myworkdaysite.com/recruiting/wf/WellsFargoJobs",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.wellsfargojobs.com/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Wells Fargo external Workday board; lowercase site path tested. Employer linkage via requisition back-link, not a directly observed outbound link from the challenged careers page."
+      ]
+    },
+    {
+      "company": "BNP Paribas",
+      "career_url": "https://group.bnpparibas/en/careers/all-job-offers/india",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.bnpparibas.bank.in/en/work-with-us/experienced-professionals/",
+      "discovery_status": "blocked_inventory",
+      "known_scope_or_blockers": [
+        "Group India country filter; employer/business line on each detail may differ.",
+        "HTTP 403 on group India lists. Local pages link to the inventory but did not expose a substitute public list of postings."
+      ]
+    },
+    {
+      "company": "Standard Chartered",
+      "career_url": "https://jobs.standardchartered.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.sc.com/en/global-careers/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "Fidelity Investments",
+      "career_url": "https://wd1.myworkdaysite.com/recruiting/fmr/FidelityCareers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://jobs.fidelity.com/in/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "FMR / Fidelity Investments India GCC only. Excludes Fidelity International (FIL), FIS Global and Fidelity National Financial. Employer identity corroborated by the detailed posting naming Fidelity Investments and linking india.fidelity.com, plus the indexed first-party role/title and city."
+      ]
+    },
+    {
+      "company": "BlackRock",
+      "career_url": "https://blackrock.wd1.myworkdayjobs.com/BlackRock_Professional",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.blackrock.com/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Professional, not campus, Workday site. Radancy India page is an alternative country-scoped index."
+      ]
+    },
+    {
+      "company": "S&P Global",
+      "career_url": "https://spgi.wd5.myworkdayjobs.com/SPGI_Careers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.spglobal.com/jobs",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "S&P Global group Workday. Distinguish S&P-branded divisions from unrelated employers."
+      ]
+    },
+    {
+      "company": "Bloomberg",
+      "career_url": "https://bloomberg.avature.net/careers/SearchJobs",
+      "reader": "avature",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.bloomberg.com/company/careers/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Bloomberg Avature careers site only; do not merge unrelated Bloomberg-branded businesses.",
+        "Browser verification on 2026-12-01 read https://www.bloomberg.com/company/what-we-do/ after the careers-page redirect. Its Search jobs link points to https://bloomberg.avature.net/en_US/careers/SearchJobs, which was followed and normalized to the configured /careers/SearchJobs portal.",
+        "Enumerates published Avature ranges and exact native posting IDs, preserving the listing country and matching detail location. Employment/posting dates remain unknown when not published."
+      ]
+    },
+    {
+      "company": "Fiserv",
+      "career_url": "https://fiserv.wd5.myworkdayjobs.com/EXT",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.fiserv.com/us/en",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Fiserv / EXT only, not FIS / SearchJobs. Location facet prevents Indianapolis/Indiana false positives from a free-text India query."
+      ]
+    },
+    {
+      "company": "FIS Global",
+      "career_url": "https://fis.wd5.myworkdayjobs.com/SearchJobs",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.fisglobal.com/us/en",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "FIS / SearchJobs only. Do not merge Fiserv, Fidelity Investments or Fidelity International."
+      ]
+    },
+    {
+      "company": "Broadridge",
+      "career_url": "https://broadridge.wd5.myworkdayjobs.com/Careers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.broadridge.com/careers/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "NCR Voyix",
+      "career_url": "https://ncr.wd1.myworkdayjobs.com/ext_apac",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.ncrvoyix.com/about/careers",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Use only NCR Voyix APAC regular board. Exclude NCR Atleos, other NCR employers, and ext_intern. Keep legitimate multi-location jobs for per-detail India validation."
+      ]
+    },
+    {
+      "company": "Rupeek",
+      "career_url": "https://rupeek.com/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://rupeek.com/careers",
+      "discovery_status": "blocked_inventory",
+      "known_scope_or_blockers": [
+        "First-party HTML inaccessible; no employer-linked structured feed or ATS tenant verified. Do not use broad LinkedIn keyword results."
+      ]
+    },
+    {
+      "company": "Pine Labs",
+      "career_url": "https://www.pinelabs.com/careers/open-jobs",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.pinelabs.com/careers",
+      "discovery_status": "endpoint_observed_without_records",
+      "known_scope_or_blockers": [
+        "First-party Pine Labs gateway only. Setu uses its own employer-curated subset. Do not union every Pine Labs Group TurboHire role into either source.",
+        "No posting record, non-empty India location option, or tenant ID observed. Verify non-empty response schema before considering this feed production-ready."
+      ]
+    },
+    {
+      "company": "Cashfree Payments",
+      "career_url": "https://careers.kula.ai/cashfree",
+      "reader": "kula",
+      "board": "cashfree",
+      "additional_urls": [],
+      "discovery_reference": "https://www.cashfree.com/careers/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": []
+    },
+    {
+      "company": "BillDesk",
+      "career_url": "https://www.billdesk.com/web/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.billdesk.com/web/careers",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Company-maintained static list, not a live vendor feed; dates and continuing availability are not established by static copy."
+      ]
+    },
+    {
+      "company": "Perfios",
+      "career_url": "https://perfios.darwinbox.in/ms/candidate/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://perfios.ai/careers/",
+      "discovery_status": "portal_only",
+      "known_scope_or_blockers": [
+        "Public Darwinbox response verified the tenant only; no enumerable records or India filter verified."
+      ]
+    },
+    {
+      "company": "Setu",
+      "career_url": "https://setu.co/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://setu.co/careers",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Use Setu-curated links only. The shared parent TurboHire domain does not identify all its postings as Setu jobs."
+      ]
+    },
+    {
+      "company": "Decentro",
+      "career_url": "https://decentro.tech/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://decentro.tech/careers",
+      "discovery_status": "blocked_inventory",
+      "known_scope_or_blockers": [
+        "Wellfound security check. Tenant path is verified from the employer redirect; list contents and India filter are not."
+      ]
+    },
+    {
+      "company": "Angel One",
+      "career_url": "https://www.angelone.in/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.angelone.in/careers",
+      "discovery_status": "endpoint_observed_without_records",
+      "known_scope_or_blockers": [
+        "Use the production corporate domain only, not UAT/CDN postings or unverified group subsidiaries.",
+        "The page and listing contract are verified; no non-empty production job records, India filter, or separate public API confirmed. Not evidence of no hiring."
+      ]
+    },
+    {
+      "company": "Accenture",
+      "career_url": "https://accenture.wd103.myworkdayjobs.com/AccentureCareers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.accenture.com/in-en/careers",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Accenture Careers"
+      ]
+    },
+    {
+      "company": "Deloitte India",
+      "career_url": "https://southasiacareers.deloitte.com/go/Deloitte-India/718244/",
+      "reader": "successfactors",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://southasiacareers.deloitte.com/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Deloitte India (South Asia site)",
+        "Two independent recruiting inventories; South Asia is not synonymous with USI.",
+        "Enumerates explicit SAP ranges/totals and native posting IDs; public details may not establish full-time employment."
+      ]
+    },
+    {
+      "company": "Deloitte USI",
+      "career_url": "https://usijobs.deloitte.com/en_US/careersUSI/SearchJobs",
+      "reader": "avature",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://southasiacareers.deloitte.com/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Deloitte US-India Offices; the published unfiltered Back to search results URL enumerates all categories, not only the earlier Experienced filter.",
+        "Two independent recruiting inventories; South Asia is not synonymous with USI.",
+        "Exact Avature posting IDs, native pagination totals, visible job title/location/body and requisition-bound Apply Now links are checked. Empty structured employmentType is unavailable, not full-time."
+      ]
+    },
+    {
+      "company": "PwC",
+      "career_url": "https://pwc.wd3.myworkdayjobs.com/Global_Experienced_Careers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [
+        "https://pwc.wd3.myworkdayjobs.com/CRM_Experienced_Careers_Site"
+      ],
+      "discovery_reference": "https://www.pwc.in/careers.html",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "PwC India experienced careers",
+        "India member-firm and AC India link different Workday sites. Neither global Workday site is India-only, nor is either a substitute for the other.",
+        "Workday site behind AC India (global, not AC-India-only)",
+        "India member-firm and AC India link different Workday sites. Neither global Workday site is India-only, nor is either a substitute for the other."
+      ]
+    },
+    {
+      "company": "EY",
+      "career_url": "https://careers.ey.com/ey/search/?q=&sortColumn=referencedate&sortDirection=desc&optionsFacetsDD_country=IN",
+      "reader": "successfactors",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.ey.com/en_in/careers",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "EY experienced recruitment, India facet",
+        "GDS and India member-firm positions share one SuccessFactors search. A GDS keyword query is not an authoritative legal-entity filter.",
+        "Uses the employer-published sorted first-page query; the shorter seed returned a differently cached total. Range/total drift remains incomplete, never ignored.",
+        "Public SAP details may not establish full-time employment."
+      ]
+    },
+    {
+      "company": "KPMG India",
+      "career_url": "https://kpmgindia.talentrecruit.com/career-page",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://kpmg.com/in/en/careers/experienced-professionals.html",
+      "discovery_status": "blocked",
+      "known_scope_or_blockers": [
+        "KPMG in India (KI)",
+        "Use the explicit KI vs KGS labels from the same official page; KGS Oracle is not the KI source.",
+        "403 prevented inspecting requisitions or an anonymous feed."
+      ]
+    },
+    {
+      "company": "KPMG Global Services",
+      "career_url": "https://ejgk.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3R",
+      "reader": "oracle",
+      "board": "CX_3",
+      "additional_urls": [],
+      "discovery_reference": "https://kpmg.com/in/en/careers/experienced-professionals.html",
+      "discovery_status": "portal_only",
+      "known_scope_or_blockers": [
+        "KPMG Global Services (KGS)",
+        "Use the explicit KI vs KGS labels from the same official page; KGS Oracle is not the KI source.",
+        "Client-rendered Oracle shell; no public inventory payload or country filter verified."
+      ]
+    },
+    {
+      "company": "Capgemini",
+      "career_url": "https://www.capgemini.com/in-en/careers/",
+      "reader": "capgemini",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.capgemini.com/in-en/careers/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Capgemini India job search",
+        "Jobstream records have a brand field. Do not equate every group brand with a separate verified employer.",
+        "Capgemini, Capgemini Engineering and Capgemini Invent are included as verified recruiting brands on the same employer feed; other brands are not silently admitted. Official group-careers linkage: https://www.capgemini.com/fr-fr/carrieres/ and https://www.capgemini.com/careers/career-paths/careers-at-capgemini-engineering/.",
+        "Checks exact Jobstream totals and pages, then native application pages. Permanent is not evidence of full-time; indexed_at is not a posting date.",
+        "Detail-verification safety bounds are explicit incomplete coverage, not omitted candidates."
+      ]
+    },
+    {
+      "company": "Cognizant",
+      "career_url": "https://careers.cognizant.com/india-en/jobs/?page=2&keyword=india&origin=global",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.cognizant.com/india-en/",
+      "discovery_status": "blocked",
+      "known_scope_or_blockers": [
+        "Cognizant India careers",
+        "403 \u201cJust a moment...\u201d challenge on both entry and listing; no live job data or backend verified."
+      ]
+    },
+    {
+      "company": "Infosys",
+      "career_url": "https://career.infosys.com/jobs?countrycode=IN",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.infosys.com/careers.html",
+      "discovery_status": "blocked",
+      "known_scope_or_blockers": [
+        "Infosys Limited India",
+        "Infosys BPM advertises its own careers entry and location selector; do not assume the Infosys Limited results cover it.",
+        "403 Access Denied on canonical careers page and countrycode=IN job search; no anonymous data response."
+      ]
+    },
+    {
+      "company": "TCS",
+      "career_url": "https://ibegin.tcsapps.com/candidate/jobs/search",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.tcs.com/careers/india",
+      "discovery_status": "portal_only",
+      "known_scope_or_blockers": [
+        "TCS iBegin",
+        "iBegin is the experienced-hire source; do not use campus NextStep as a substitute.",
+        "No requisition records in initial HTML; no unauthenticated list API established. Canonical corporate India entry returned 403."
+      ]
+    },
+    {
+      "company": "Wipro",
+      "career_url": "https://careers.wipro.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.wipro.com/",
+      "discovery_status": "portal_only",
+      "known_scope_or_blockers": [
+        "Wipro India category",
+        "RSS sentinel conflicts with an accessible Bengaluru detail page. Do not count the sentinel as a vacancy or infer zero openings.",
+        "Dynamic HTML search lacks server-rendered rows; this RSS cannot establish absence or complete coverage."
+      ]
+    },
+    {
+      "company": "HCLTech",
+      "career_url": "https://careers.hcltech.com/go/India/9553955/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.hcltech.com/go/India/9553955/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "HCLTech India",
+        "RSS is a discovery feed, not a complete historical backfill."
+      ]
+    },
+    {
+      "company": "Tech Mahindra",
+      "career_url": "https://careers.techmahindra.com/CurrentOpportunity.aspx",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.techmahindra.com/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Tech Mahindra IT opportunities",
+        "The careers page labels IT Opportunities separately from BPS Opportunities; this record is for IT."
+      ]
+    },
+    {
+      "company": "LTIMindtree",
+      "career_url": "https://careers.ltm.com/search/?optionsFacetsDD_country=IN",
+      "reader": "successfactors",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.ltm.com/go/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "LTM India search",
+        "LTM portal retains ltimindtree.com links. This is not L&T Technology Services (LTTS).",
+        "Enumerates explicit SAP ranges/totals and native posting IDs; public details may not establish full-time employment."
+      ]
+    },
+    {
+      "company": "Persistent Systems",
+      "career_url": "https://careers.persistent.com/jobslist",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.persistent.com/careers/",
+      "discovery_status": "blocked",
+      "known_scope_or_blockers": [
+        "Persistent India careers",
+        "Both the corporate careers redirect destination careers.persistent.com and its /jobslist timed out reading the response (15 seconds); no final HTTP status."
+      ]
+    },
+    {
+      "company": "Mphasis",
+      "career_url": "https://mphasis.ripplehire.com/ripplehire/careers",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.mphasis.com/home/hot-jobs/location-search/india.html",
+      "discovery_status": "portal_only",
+      "known_scope_or_blockers": [
+        "Mphasis RippleHire",
+        "Portal HTML/RequireJS shell; no stable public list payload confirmed."
+      ]
+    },
+    {
+      "company": "UST",
+      "career_url": "https://www.ust.com/en/jobsearch",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.ust.com/en/careers",
+      "discovery_status": "blocked",
+      "known_scope_or_blockers": [
+        "UST official job search",
+        "Branded RippleHire lead exists but the employer-to-tenant link was not independently verified; do not enable on brand match alone.",
+        "403 Cloudflare Attention Required on both corporate careers and jobsearch. Cannot inspect employer linkage or country filter."
+      ]
+    },
+    {
+      "company": "EPAM Systems",
+      "career_url": "https://careers.epam.com/en/jobs/india",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.epam.com/en/jobs/india",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "EPAM India"
+      ]
+    },
+    {
+      "company": "Globant",
+      "career_url": "https://career.globant.com/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://career.globant.com/",
+      "discovery_status": "verified_discovery",
+      "known_scope_or_blockers": [
+        "Globant careers URL discovery",
+        "Actual India row in this sitemap not verified; ATS name ambiguous (a SuccessFactors reference on landing alone is not sufficient)."
+      ]
+    },
+    {
+      "company": "Thoughtworks",
+      "career_url": "https://www.thoughtworks.com/en-in/careers",
+      "reader": "thoughtworks",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.thoughtworks.com/en-in/careers",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Thoughtworks job service",
+        "Employer-linked published jobs array and exact UUID application pages; no independent completeness total, so enumeration remains incomplete.",
+        "Observed job details do not establish full-time employment; updatedAt is not a posting date."
+      ]
+    },
+    {
+      "company": "Publicis Sapient",
+      "career_url": "https://careers.publicissapient.com/",
+      "reader": "publicis_sapient",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://careers.publicissapient.com/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Publicis Sapient India",
+        "Sapient-specific endpoint; do not substitute all Publicis Groupe jobs or rely on third-party ATS slug guesses.",
+        "Enumerates exact Solr location documents, not a purported unique-requisition count; validates native detail component and requisition-bound iCIMS application target."
+      ]
+    },
+    {
+      "company": "Nagarro",
+      "career_url": "https://www.nagarro.com/en/careers",
+      "reader": "smartrecruiters",
+      "board": "Nagarro1",
+      "additional_urls": [],
+      "discovery_reference": "https://www.nagarro.com/en/careers",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Nagarro India"
+      ]
+    },
+    {
+      "company": "GlobalLogic",
+      "career_url": "https://www.globallogic.com/in/career-search-page/?location=india",
+      "reader": "globallogic",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.globallogic.com/in/careers/",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "GlobalLogic India filter",
+        "India-localized /in/ site alone is not a job location filter.",
+        "Enumerates published contiguous India-filtered pages; binds exact IRC cards to native requisition/application form fields without submitting them.",
+        "Missing full-time metadata remains unknown even when an application form is present."
+      ]
+    },
+    {
+      "company": "LTTS",
+      "career_url": "https://ltts.sensehq.com/careers/jobs?page=0&department=LTTS+India&maxExp=100",
+      "reader": "sensehq",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.ltts.com/careers/india",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "LTTS India department",
+        "Distinct from LTM / LTIMindtree.",
+        "Enumerates the published SenseHQ count and zero-based pages; verifies exact active posting IDs, actual locations and enabled application UI.",
+        "An unset native 0/0 experience range is not a zero-year requirement; native creation time is not a verified posting date."
+      ]
+    },
+    {
+      "company": "Hexaware",
+      "career_url": "https://fa-etqo-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs?lastSelectedFacet=LOCATIONS&selectedLocationsFacet=300000000446279",
+      "reader": "oracle",
+      "board": "CX_1",
+      "additional_urls": [],
+      "discovery_reference": "https://hexaware.com/careers/",
+      "discovery_status": "portal_only",
+      "known_scope_or_blockers": [
+        "Hexaware Oracle public careers",
+        "No public requisition response confirmed; client HTML alone is not an inventory."
+      ]
+    },
+    {
+      "company": "Birlasoft",
+      "career_url": "https://jobs.birlasoft.com/go/India/684744/",
+      "reader": "successfactors",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.birlasoft.com/careers",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Birlasoft India category",
+        "Enumerates explicit SAP ranges/totals and native posting IDs; public details may not establish full-time employment."
+      ]
+    },
+    {
+      "company": "Zensar Technologies",
+      "career_url": "https://fa-etvl-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs?lastSelectedFacet=LOCATIONS&selectedLocationsFacet=300000000435151%3B300000000389881%3B300000000435178%3B300000000435310%3B300000000435430",
+      "reader": "oracle",
+      "board": "CX_1",
+      "additional_urls": [],
+      "discovery_reference": "https://www.zensar.com/careers",
+      "discovery_status": "portal_only",
+      "known_scope_or_blockers": [
+        "Zensar India/APAC",
+        "No live requisition payload or mapping for an India-only facet was established."
+      ]
+    },
+    {
+      "company": "KPIT Technologies",
+      "career_url": "https://www.kpit.com/job-listing/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.kpit.com/careers/",
+      "discovery_status": "blocked",
+      "known_scope_or_blockers": [
+        "KPIT job listings",
+        "403 GoDaddy Website Security - Access Denied on careers and job-listing."
+      ]
+    },
+    {
+      "company": "Virtusa",
+      "career_url": "https://www.virtusa.com/careers/job-search/global/en/search-results?keywords=india",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.virtusa.com/careers",
+      "discovery_status": "blocked",
+      "known_scope_or_blockers": [
+        "Virtusa global search on employer site",
+        "403 Access Denied on careers and India keyword results; live source unreadable."
+      ]
+    },
+    {
+      "company": "CGI",
+      "career_url": "https://cgi.njoyn.com/corp/xweb/xweb.asp?CLID=21001&page=joblisting&CountryID=IN&lang=1",
+      "reader": "njoyn",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.cgi.com/india/en/india/careers",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "CGI India available jobs",
+        "Enumerates the published Njoyn total through the native public search form; verifies exact requisition, branch and enabled application form without submitting it.",
+        "The India search leaks foreign/unknown-country hits; these remain explicit incomplete coverage and never establish India eligibility.",
+        "Malformed generic client JSON-LD is not a native requisition or posting-date source."
+      ]
+    },
+    {
+      "company": "NTT DATA (NTT Limited)",
+      "career_url": "https://nttlimited.wd3.myworkdayjobs.com/NTT_Careers",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.nttdata.com/en-in/careers",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "NTT limited Workday subset",
+        "Global aggregator mixes sources. The former global.ntt search redirected to it, but NTT_Careers, Global Data Centers and Business Solutions should not be equated; deduplicate shared public requisitions."
+      ]
+    },
+    {
+      "company": "NTT DATA (Global Data Centers)",
+      "career_url": "https://nttglobaldatacenters.wd501.myworkdayjobs.com/External",
+      "reader": "workday",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.nttdata.com/en-in/careers",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "NTT Global Data Centers",
+        "Global aggregator mixes sources. The former global.ntt search redirected to it, but NTT_Careers, Global Data Centers and Business Solutions should not be equated; deduplicate shared public requisitions."
+      ]
+    },
+    {
+      "company": "NTT DATA Business Solutions",
+      "career_url": "https://nttdata-solutions.com/in-en/careers/",
+      "reader": "portal",
+      "board": null,
+      "additional_urls": [],
+      "discovery_reference": "https://www.nttdata.com/en-in/careers",
+      "discovery_status": "blocked",
+      "known_scope_or_blockers": [
+        "NTT DATA Business Solutions India",
+        "Global aggregator mixes sources. The former global.ntt search redirected to it, but NTT_Careers, Global Data Centers and Business Solutions should not be equated; deduplicate shared public requisitions.",
+        "Live ATS and inventory could not be established."
+      ]
+    }
+  ]
+}
