@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "repository": {
+    "full_name": "om306316/job-board-data-engineer",
+    "id": "1479396801",
+    "owner_id": "69048196",
+    "default_branch": "main",
+    "workflow_path": ".github/workflows/refresh.yml"
+  },
+  "state_branch": "tracker-state",
+  "firebase": {
+    "region": "asia-south1",
+    "project_id": null,
+    "project_number": null,
+    "wif_pool": null,
+    "wif_provider": null,
+    "sync_account": null
+  },
+  "publication": {
+    "public_state_approval": null,
+    "audit_reference": null
+  }
+}

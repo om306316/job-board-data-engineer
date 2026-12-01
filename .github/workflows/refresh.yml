@@ -1,13 +1,23 @@
 name: Refresh Data Engineer Job Radar
 on:
+  schedule:
+    - cron: "30 3 * * *" # 09:00 Asia/Kolkata primary
+    - cron: "17 4 * * *" # 09:47 Asia/Kolkata recovery
   workflow_dispatch:
+    inputs:
+      initialize_state:
+        description: "First run only: start history when tracker-state has no snapshot"
+        type: boolean
+        default: false
 concurrency:
   group: data-engineer-job-radar
   cancel-in-progress: false
 permissions: {}
 jobs:
   refresh:
-    if: ${{ false }} # Disabled until isolated resources and visibility are approved.
+    # Fail closed: until an administrator deliberately sets DATA_RADAR_REFRESH_ENABLED=true the job
+    # is skipped without a runner. The verify step below independently blocks unapproved targets.
+    if: ${{ vars.DATA_RADAR_REFRESH_ENABLED == 'true' && github.repository_id == '1479396801' && github.repository_owner_id == '69048196' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
@@ -15,19 +25,29 @@ jobs:
       id-token: write
     env:
       JOB_TRACKER_FIREBASE_PROJECT: ${{ vars.DATA_RADAR_FIREBASE_PROJECT }}
-      JOB_TRACKER_OWNER_EMAIL: ${{ secrets.JOB_TRACKER_OWNER_EMAIL }}
       JOB_TRACKER_REFRESH_MODE: cloud
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12.12"
+      - name: Verify pinned deployment target
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DATA_RADAR_FIREBASE_PROJECT: ${{ vars.DATA_RADAR_FIREBASE_PROJECT }}
+          DATA_RADAR_WIF_PROVIDER: ${{ vars.DATA_RADAR_WIF_PROVIDER }}
+          DATA_RADAR_SYNC_ACCOUNT: ${{ vars.DATA_RADAR_SYNC_ACCOUNT }}
+          GITHUB_REPOSITORY_ID: ${{ github.repository_id }}
+          GITHUB_REPOSITORY_OWNER_ID: ${{ github.repository_owner_id }}
+        run: python infra/data_radar_infra.py verify-workflow
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: tracker-state
           path: .cloud-state
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: "3.12.12"
+      - name: Check tracker-state contains only allowlisted files
+        run: python infra/data_radar_infra.py check-state-tree --root .cloud-state
       - name: Check durable daily success receipt
         id: freshness
         env:
@@ -45,37 +65,37 @@ jobs:
         id: restore
         if: steps.freshness.outputs.refresh == 'true'
         shell: bash
+        env:
+          INITIALIZE_STATE: ${{ github.event_name == 'workflow_dispatch' && inputs.initialize_state }}
         run: |
-          source=.cloud-state/tracker.sqlite3.gz
-          if [ -d .cloud-state/snapshot ]; then
-            source=.cloud-state/snapshot
+          if [ -f .cloud-state/snapshot/manifest.json ]; then
+            python -m job_tracker.cloud restore --input .cloud-state/snapshot --state-dir .tracker
+          elif [ -e .cloud-state/snapshot ] || [ -e .cloud-state/refresh-success.json ]; then
+            echo "::error::tracker-state is incomplete; refusing to start from empty history."
+            exit 1
+          elif [ "$INITIALIZE_STATE" = "true" ]; then
+            echo "::warning::Starting empty tracker history by explicit first-run dispatch."
+            mkdir -p .tracker
+          else
+            echo "::error::tracker-state has no snapshot. Dispatch once with initialize_state=true."
+            exit 1
           fi
-          python -m job_tracker.cloud restore --input "$source" --state-dir .tracker
       - name: Refresh all companies and sync site only
         id: refresh
         if: steps.freshness.outputs.refresh == 'true'
         shell: bash
+        # Leaves the last 10 minutes of the 90-minute job for persisting history after a timeout.
+        timeout-minutes: 80
         run: |
           set +e
-          python -m job_tracker refresh-sync --workers 8 --timeout 15 --max-pages 8 > .tracker/cloud-result.json
-          result=$?
-          cat .tracker/cloud-result.json
+          python -m job_tracker refresh-sync --workers 8 --timeout 15 --max-pages 8 2>&1 >.tracker/cloud-result.json | python infra/data_radar_infra.py scrub-stream
+          result=${PIPESTATUS[0]}
+          python infra/data_radar_infra.py scrub-stream < .tracker/cloud-result.json
           if [ "$result" = 2 ]; then
             echo "::warning::Some portals are incomplete or failed; previous verified jobs are retained."
           elif [ "$result" != 0 ]; then
             exit "$result"
           fi
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          result=json.loads(Path(".tracker/cloud-result.json").read_text())
-          coverage=json.loads(Path(".tracker/latest-coverage.json").read_text())["coverage"]
-          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
-              out.write("# Site-only refresh\n\n```json\n"+json.dumps(result,indent=2)+"\n```\n\n")
-              out.write("| Company | Coverage | Confirmed |\n|---|---|---|\n")
-              for c in coverage:
-                  out.write(f"| {c['company']} | {c['status']} | {c['eligible']} |\n")
-          PY
       - name: Record successful site refresh
         if: steps.refresh.outcome == 'success'
         run: python -m job_tracker.cloud record-success --receipt .cloud-state/refresh-success.json --run-id "$GITHUB_RUN_ID"
@@ -91,7 +111,37 @@ jobs:
           if [ -f refresh-success.json ]; then
             git add -- refresh-success.json
           fi
+          python ../infra/data_radar_infra.py check-state-tree --root .
           if ! git diff --cached --quiet; then
             git commit -m "Persist tracker history for run $GITHUB_RUN_ID" -m "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
             git push origin HEAD:tracker-state
           fi
+      - name: Build per-employer coverage report
+        if: steps.refresh.outcome == 'success'
+        run: python -m job_tracker --state-dir .tracker coverage-report --output-dir .coverage-report
+      - name: Sanitize coverage artifacts and record run evidence
+        id: artifacts
+        if: always() && steps.freshness.outcome != 'skipped'
+        shell: bash
+        env:
+          DECISION: ${{ steps.freshness.outputs.refresh }}
+          RESTORE_OUTCOME: ${{ steps.restore.outcome }}
+          REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
+          INITIALIZE_STATE: ${{ github.event_name == 'workflow_dispatch' && inputs.initialize_state }}
+          JOB_TRACKER_CRON: ${{ github.event.schedule }}
+        run: |
+          flags=()
+          if [ "$REFRESH_OUTCOME" = success ]; then
+            flags+=(--require-report)
+          fi
+          python infra/data_radar_infra.py publishable --output-dir coverage-artifact \
+            --decision "$DECISION" --restore-outcome "$RESTORE_OUTCOME" \
+            --refresh-outcome "$REFRESH_OUTCOME" --initialize-state "$INITIALIZE_STATE" "${flags[@]}"
+      - name: Upload sanitized coverage artifacts
+        if: always() && steps.artifacts.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ github.event_name == 'schedule' && 'scheduled' || 'manual' }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: coverage-artifact/
+          retention-days: 14
+          if-no-files-found: error
