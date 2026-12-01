@@ -11,10 +11,6 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def data_engineering_title(title: str) -> bool:
-    return bool(re.search(r"\bdata[\s-]*engineer(?:s|ing)?\b", title, re.I))
-
-
 class TextParser(HTMLParser):
     def __init__(self):
         super().__init__()

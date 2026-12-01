@@ -10,8 +10,8 @@ from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 from .digest import description
-from .models import Job, data_engineering_title
-from .profile import classify, score
+from .eligibility import confirmed
+from .models import Job
 from .store import StateError
 
 
@@ -174,19 +174,19 @@ def snapshot(store):
         baseline_ids = {(r["company"], r["job_id"]) for r in store.db.execute(
             "SELECT company,job_id FROM outbox_jobs WHERE digest_id=?", (baseline["id"],))}
     latest = store.status()
-    documents, closed_ids = {}, set()
+    documents, closed_ids = {}, {}
     for row in store.db.execute("SELECT * FROM jobs"):
         identifier = document_id(row["company"], row["job_id"])
         if not row["active"]:
-            closed_ids.add(identifier)
+            closed_ids[identifier] = "absent_from_complete_inventory"
             continue
         if not row["eligible"]:
+            closed_ids[identifier] = "no_longer_confirmed"
             continue
         job = Job(**json.loads(row["data"]))
-        if not job.verified or job.tier != "confirmed" or data_engineering_title(job.title):
+        if not confirmed(job):
+            closed_ids[identifier] = "no_longer_confirmed"
             continue
-        score(job)
-        classify(job)
         found = datetime.fromisoformat(row["first_discovered"]).astimezone(
             timezone(timedelta(hours=5, minutes=30))).date().isoformat()
         documents[identifier] = {
@@ -198,6 +198,8 @@ def snapshot(store):
             "skills": job.matched_skills, "firstDiscovered": row["first_discovered"],
             "foundOn": found, "baseline": (job.company, job.job_id) in baseline_ids,
             "closed": False,
+            "employment": job.employment or "Full-time (official description)",
+            "updated": job.updated or "Unavailable", "verificationEvidence": job.evidence,
         }
     return documents, closed_ids, latest
 
@@ -220,10 +222,10 @@ def sync(store, remote=None, settings=None, dry_run=False, request_token=None):
                 remote.put("trackerJobs", identifier, record)
             writes += 1
         existing[identifier] = record
-    for identifier in closed_ids:
+    for identifier, reason in closed_ids.items():
         if identifier in existing and not existing[identifier].get("closed"):
             if not dry_run:
-                remote.put("trackerJobs", identifier, dict(existing[identifier], closed=True))
+                remote.put("trackerJobs", identifier, dict(existing[identifier], closed=True, archiveReason=reason))
             writes += 1
             existing[identifier] = dict(existing[identifier], closed=True)
     coverage = status["coverage"]

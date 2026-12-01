@@ -9,9 +9,9 @@ from job_tracker.sources import Http, SourceError, collect
 COMPANY = Company("GlobalLogic", ROOT + "?location=india", "globallogic")
 
 
-def job(identifier="IRC123", title="Software Engineer II"):
+def job(identifier="IRC123", title="Data Engineer II"):
     return Job(COMPANY.name, identifier, title + " " + identifier,
-               "https://www.globallogic.com/in/careers/software-engineer-" + identifier.lower() + "/",
+               "https://www.globallogic.com/in/careers/data-engineer-" + identifier.lower() + "/",
                "Bangalore, India", "", source_kind="globallogic")
 
 
@@ -42,8 +42,8 @@ def detail(value=None, employment="Full Time"):
             '<div class="career_banner_sub_head">Published on 1 December 2026</div>'
             + "".join(f'<div class="career_banner_details"><span>{key}</span><p>{text}</p></div>'
                       for key, text in metadata.items())
-            + '<h4>Description</h4><p>Build backend software services and APIs.</p>'
-            '<h4>Requirements</h4><p>3 years software experience. Python.</p>'
+            + '<h4>Description</h4><p>Build production data pipelines.</p>'
+            '<h4>Requirements</h4><p>3 years data engineering experience. Python.</p>'
             '<h4>Job responsibilities</h4><p>Implement services.</p>'
             '<h4>What we offer</h4><p>Company culture.</p>'
             '<form method="post" id="applynow-form">'
@@ -62,7 +62,7 @@ def client(pages):
 
 class GlobalLogicTests(unittest.TestCase):
     def test_native_pagination_and_exact_cached_application_preserve_title_rules(self):
-        second = job("IRC456", "Data Engineer")
+        second = job("IRC456", "Data Analyst")
         http = client({page_url(1): listing(last=2),
                        page_url(2): listing([second], current=2, last=2),
                        job().url: detail()})

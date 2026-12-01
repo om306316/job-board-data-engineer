@@ -75,11 +75,13 @@ def execute_run(store, args):
                 coverage.company, coverage.status, coverage.seen, coverage.eligible, coverage.needs_review,
                 ": " + "; ".join(coverage.errors[:2]) if coverage.errors else ""), file=sys.stderr)
     coverages.sort(key=lambda c: c.company)
-    digest_id = store.save_run(identifier, coverages)
+    site_only = args.command == "refresh-sync"
+    digest_id = store.save_run(identifier, coverages, prepare_digest=not site_only)
     status = store.status()
     atomic_write(store.directory / "latest-coverage.json", json.dumps(status, indent=2, ensure_ascii=False))
     atomic_write(store.directory / "latest-profile.json", json.dumps(profile, indent=2))
-    export_pending(store)
+    if not site_only:
+        export_pending(store)
     return {"run_id": identifier, "companies_checked": len(coverages),
             "complete": sum(c.status == "complete" for c in coverages),
             "incomplete": sum(c.status == "incomplete" for c in coverages),
@@ -110,7 +112,7 @@ def daily_sinks(store, config, dry_run):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Official-source India software job tracker.")
+    parser = argparse.ArgumentParser(description="Official-source India Data Engineer Job Radar.")
     parser.add_argument("--state-dir", default=".tracker", help="Persistent local state directory")
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("run", "claim", "daily", "worker", "refresh-sync"):

@@ -18,8 +18,8 @@ class CloudStateTests(unittest.TestCase):
             store = Store(root / "source")
             try:
                 run = store.start_run()
-                job = Job("Example", "one", "Software Engineer II", "https://example.com/one", "India",
-                          "Build APIs. " * 200, tier="confirmed", verified=True)
+                job = Job("Example", "one", "Data Engineer II", "https://example.com/one", "India",
+                          "Build APIs. " * 200, employment="Full-time", tier="confirmed", verified=True)
                 digest = store.save_run(run, [Coverage("Example", "complete", "official", 1, 1, jobs=[job])])
                 store.claim(digest)
                 store.resolve(digest, "accepted", "private@example.test")
@@ -117,8 +117,8 @@ class CloudStateTests(unittest.TestCase):
             root = Path(temp)
             store = Store(root / "original")
             try:
-                job = Job("Example","one","Software Engineer II","https://example.com/one","India",
-                          "3 years API software development",tier="confirmed",verified=True)
+                job = Job("Example","one","Data Engineer II","https://example.com/one","India",
+                          "3 years of data engineering experience",employment="Full-time",tier="confirmed",verified=True)
                 run = store.start_run()
                 digest = store.save_run(run,[Coverage("Example","complete","official",1,1,jobs=[job])])
                 store.claim(digest)

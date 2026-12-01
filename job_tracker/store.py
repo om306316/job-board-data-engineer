@@ -6,8 +6,8 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .digest import render
-from .eligibility import evaluate
-from .models import Coverage, Job, data_engineering_title, now
+from .eligibility import confirmed, evaluate
+from .models import Coverage, Job, now
 
 
 class StateError(RuntimeError):
@@ -113,7 +113,7 @@ class Store:
             self.db.execute("INSERT INTO runs VALUES (?,?,NULL,'running')", (identifier, now()))
         return identifier
 
-    def save_run(self, identifier, coverages, _reclassification=False):
+    def save_run(self, identifier, coverages, _reclassification=False, prepare_digest=True):
         timestamp = now()
         if _reclassification:
             row = self.db.execute("SELECT finished FROM runs WHERE id=?", (identifier,)).fetchone()
@@ -137,8 +137,13 @@ class Store:
                 seen = set()
                 for job in coverage.jobs:
                     seen.add(job.job_id)
-                    eligible = (job.verified and job.tier == "confirmed" and not job.rejection
-                                and not data_engineering_title(job.title))
+                    eligible = confirmed(job)
+                    if not job.verified and coverage.status != "complete" and not _reclassification:
+                        retained = self.db.execute("""UPDATE jobs SET last_checked=?
+                            WHERE company=? AND job_id=? AND active=1 AND eligible=1""",
+                                                   (timestamp, job.company, job.job_id))
+                        if retained.rowcount:
+                            continue
                     data = json.dumps(job.data(), ensure_ascii=False)
                     self.db.execute("""
                         INSERT INTO jobs(company,job_id,url,data,first_discovered,last_checked,
@@ -164,6 +169,8 @@ class Store:
             self.db.execute("UPDATE runs SET status=?,finished=? WHERE id=?",
                             ("complete" if all(c.status == "complete" for c in coverages)
                              else "incomplete", timestamp, identifier))
+            if not prepare_digest:
+                return None
             # Pending/definitely-rejected digests can be rebuilt. Accepted/uncertain
             # membership is never silently made eligible for resend.
             reusable = self.db.execute(
@@ -177,7 +184,7 @@ class Store:
                                         (job.company, job.job_id)).fetchone()[0]
                 if state == "unnotified":
                     available.append(job)
-            payload = render(available)
+            payload = render(available, discoveries=self.discoveries(available))
             if payload:
                 digest_id = str(uuid.uuid4())
                 payload["digest_id"] = digest_id
@@ -238,6 +245,11 @@ class Store:
         row = self.db.execute("SELECT * FROM outbox WHERE status='pending' ORDER BY created DESC LIMIT 1").fetchone()
         return dict(row) if row else None
 
+    def discoveries(self, jobs):
+        return {(j.company, j.job_id): self.db.execute(
+            "SELECT first_discovered FROM jobs WHERE company=? AND job_id=?", (j.company, j.job_id)
+        ).fetchone()[0] for j in jobs}
+
     def needs_review(self):
         latest = self.db.execute("SELECT id FROM runs ORDER BY started DESC LIMIT 1").fetchone()
         if not latest:
@@ -245,21 +257,23 @@ class Store:
         rows = self.db.execute("""SELECT j.data FROM jobs j JOIN runs r ON j.last_checked=r.finished
                                   WHERE r.id=? AND j.active=1""", (latest["id"],))
         return [data for data in (json.loads(row["data"]) for row in rows)
-                if data.get("verified") and data.get("tier") == "needs_review"
-                and not data_engineering_title(data["title"])]
+                if data.get("verified") and data.get("tier") == "needs_review"]
 
     def claim(self, identifier):
         with self.db:
             row = self.db.execute("SELECT * FROM outbox WHERE id=?", (identifier,)).fetchone()
             if not row or row["status"] != "pending":
                 raise StateError("Only a pending digest can be claimed")
-            members = self.db.execute("""SELECT j.data FROM jobs j JOIN outbox_jobs o
+            members = self.db.execute("""SELECT j.data,j.active,j.eligible,j.notification_status FROM jobs j JOIN outbox_jobs o
                                         ON j.company=o.company AND j.job_id=o.job_id
-                                        WHERE o.digest_id=?""", (identifier,))
-            if any(data_engineering_title(json.loads(item["data"])["title"]) for item in members):
-                raise StateError("Pending digest contains excluded Data Engineer titles; refresh before delivery")
+                                        WHERE o.digest_id=?""", (identifier,)).fetchall()
+            payload = json.loads(row["payload"])
+            if (not members or len(members) != payload.get("job_count") or any(
+                    not item["active"] or not item["eligible"] or item["notification_status"] != "pending"
+                    or not confirmed(Job(**json.loads(item["data"]))) for item in members)):
+                raise StateError("Pending digest is no longer verified and eligible; refresh before delivery")
             self._set_state(identifier, "sending")
-            return json.loads(row["payload"])
+            return payload
 
     def resolve(self, identifier, outcome, receipt=None):
         if outcome not in ("accepted", "not-accepted", "uncertain"):

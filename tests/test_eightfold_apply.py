@@ -16,7 +16,7 @@ BASE = "https://portal.careers.hsbc.com"
 DOMAIN = "hsbc.com"
 
 
-def position(pid=563774612728223, requisition="68999", title="Software Engineer II"):
+def position(pid=563774612728223, requisition="68999", title="Data Engineer II"):
     return {
         "id": pid, "name": title, "posting_name": title,
         "location": "Bangalore, Karnataka, India", "locations": ["Bangalore, Karnataka, India"],
@@ -29,7 +29,7 @@ def position(pid=563774612728223, requisition="68999", title="Software Engineer 
 def detail(row):
     value = copy.deepcopy(row)
     value.update({
-        "job_description": "<p>Required qualifications: 3 years of software development experience.</p>",
+        "job_description": "<p>Required qualifications: 3 years of data engineering experience.</p>",
         "apply_redirect_url": (
             "https://career2.successfactors.eu/careers?company=hsbcholdin"
             "&career_ns=job_application&src=Eightfold&career_job_req_id=" + row["display_job_id"]
@@ -51,11 +51,11 @@ def landing():
 def job_page(row, **overrides):
     posting = {
         "@context": "http://schema.org", "@type": "JobPosting",
-        "title": row["name"], "description": "Required qualifications: 3 years of software development experience.",
+        "title": row["name"], "description": "Required qualifications: 3 years of data engineering experience.",
         "employmentType": "FULL_TIME", "hiringOrganization": {"name": "HSBC", "sameAs": DOMAIN},
         "jobLocation": {"address": {"addressCountry": {"name": "IN"},
                                     "addressLocality": "Bengaluru", "addressRegion": "KA,IN"}},
-        "url": row["canonicalPositionUrl"] + "-software-engineer-ii-bangalore?domain=hsbc.com",
+        "url": row["canonicalPositionUrl"] + "-data-engineer-ii-bangalore?domain=hsbc.com",
         "datePosted": "2026-12-01T06:55:38", "validThrough": "2099-12-01T06:55:38",
     }
     posting.update(overrides)
@@ -134,7 +134,7 @@ class EightfoldApplyTests(unittest.TestCase):
         self.assertEqual(len(jobs), 1)
         job = jobs[0]
         self.assertEqual((job.job_id, job.title, job.country, job.employment),
-                         ("68999", "Software Engineer II", "IN", "Full Time"))
+                         ("68999", "Data Engineer II", "IN", "Full Time"))
         self.assertEqual(job.url, position()["canonicalPositionUrl"])
         self.assertEqual(job.arrangement, "Hybrid Worker")
         self.assertEqual(job.posted, "2026-12-01T06:55:38")
@@ -299,9 +299,9 @@ class EightfoldApplyTests(unittest.TestCase):
             self.assertFalse(jobs[0].verified)
 
     def test_unknown_experience_and_level_keep_otherwise_in_scope_inventory_incomplete(self):
-        row = position(title="Software Engineer")
+        row = position(title="Data Engineer")
         metadata = detail(row)
-        metadata["job_description"] = "<p>Build reliable backend services.</p>"
+        metadata["job_description"] = "<p>Build reliable data pipelines.</p>"
         http = fixture(row=row, metadata=metadata)
         jobs, _ = collect_inventory(OWNER, http)
         self.assertIsNone(jobs[0].minimum_experience)
@@ -313,10 +313,10 @@ class EightfoldApplyTests(unittest.TestCase):
     def test_collector_verifies_and_counts_financial_review_without_confirming_equivalence(self):
         for unknown_experience in (False, True):
             with self.subTest(unknown_experience=unknown_experience):
-                row = position(title="Software Engineer")
+                row = position(title="Data Engineer")
                 metadata = detail(row)
                 if unknown_experience:
-                    metadata["job_description"] = "<p>Build reliable backend services.</p>"
+                    metadata["job_description"] = "<p>Build reliable data pipelines.</p>"
                 http = fixture(row=row, metadata=metadata)
                 result, verification_calls = collector_result(http)
                 self.assertEqual(verification_calls, 1)
@@ -335,7 +335,7 @@ class EightfoldApplyTests(unittest.TestCase):
     def test_collector_still_blocks_missing_metadata_and_failed_acceptance_prescreens(self):
         for failure in ("employment", "country", "description", "expired"):
             with self.subTest(failure=failure):
-                row = position(title="Software Engineer")
+                row = position(title="Data Engineer")
                 metadata = detail(row)
                 overrides = {}
                 if failure == "employment":

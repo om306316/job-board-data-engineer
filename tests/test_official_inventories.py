@@ -25,9 +25,9 @@ def http_fixture(owner, responses=(), pages=()):
     return http
 
 
-def candidate(name="Goldman Sachs", title="Software Engineer II"):
+def candidate(name="Goldman Sachs", title="Data Engineer II"):
     return Job(name, "123", title, "https://higher.gs.com/roles/123_GS_MID_CAREER",
-               "Hyderabad, India", "3 years in software engineering. Build backend services and APIs.",
+               "Hyderabad, India", "3 years in data engineering. Build production data pipelines.",
                employment="Full-time", verified=True)
 
 
@@ -46,9 +46,9 @@ def flight_page(values, texts=None):
 
 
 def deshaw_value():
-    return {"id": 123, "displayName": "Software Engineer II", "jobUrl": "Software-Engineer-II-123",
+    return {"id": 123, "displayName": "Data Engineer II", "jobUrl": "Data-Engineer-II-123",
             "activeOnJobsListing": True, "validToDate": None, "datePosted": "2099-01-01",
-            "jobDescription": {"websiteDescription": "3 years of software development experience."},
+            "jobDescription": {"websiteDescription": "3 years of data engineering experience."},
             "jobMetadata": {"workStatus": "Regular FT", "isExploratory": False,
                             "jobLocations": [{"name": "Hyderabad"}]}}
 
@@ -72,14 +72,14 @@ def ibm_http(responses, details=(), landing="https://www.ibm.com/careers/search?
 
 def ibm_detail(requisition="123", years=3, employment="FULL_TIME", **changes):
     url = "https://careers.ibm.com/en_US/careers/JobDetail?jobId=" + requisition
-    title = "Software Engineer II - Confluent"
-    posting = {"@type": "JobPosting", "title": title, "description": "Build backend services and APIs.",
+    title = "Data Engineer II - Confluent"
+    posting = {"@type": "JobPosting", "title": title, "description": "Build production data pipelines.",
                "jobLocation": {"address": {"addressCountry": "India", "addressLocality": "Bangalore"}}}
     if employment:
         posting["employmentType"] = employment
     posting.update(changes)
     raw = '<h1>' + title + '</h1><h2>Required technical and professional expertise</h2><p>' + str(
-        years) + '+ years of software development experience.</p><a href="/en_US/careers/Login?jobId=' + (
+        years) + '+ years of data engineering experience.</p><a href="/en_US/careers/Login?jobId=' + (
         requisition) + '">Apply now</a><script type="application/ld+json">' + json.dumps(posting) + "</script>"
     return url, raw
 
@@ -89,10 +89,10 @@ class InventoryTests(unittest.TestCase):
         owner = Company("IBM", "https://www.ibm.com/careers/search", "ibm",
                         trusted_hosts=("www-api.ibm.com", "careers.ibm.com"))
         detail_url, raw = ibm_detail()
-        raw = raw.replace("Software Engineer II - Confluent", "Software Engineer II")
+        raw = raw.replace("Data Engineer II - Confluent", "Data Engineer II")
         http = http_fixture(owner, [ibm_results([
-            ibm_row("123", "Software Engineer II"),
-            ibm_row("456", "Software Engineer II - Confluent"),
+            ibm_row("123", "Data Engineer II"),
+            ibm_row("456", "Data Engineer II - Confluent"),
         ])], [(owner.career_url, "<h1>Search jobs</h1>"), (detail_url, raw)])
         result = collect(owner, http=http)
         self.assertEqual((result.status, result.seen, result.eligible), ("complete", 2, 1))
@@ -126,7 +126,7 @@ class InventoryTests(unittest.TestCase):
                 ibm_keyword(company("Confluent"), ibm_http([dict(ibm_results([]), **{key: value})]))
 
     def test_ibm_does_not_assign_generic_ibm_keyword_matches_to_confluent(self):
-        row = ibm_row("123", "Software Engineer II")
+        row = ibm_row("123", "Data Engineer II")
         http = ibm_http([ibm_results([row])])
         result = collect(company("Confluent"), http=http)
         self.assertEqual((result.status, result.seen, result.eligible), ("incomplete", 1, 0))
@@ -136,7 +136,7 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(http.get.call_count, 1)
 
     def test_ibm_uses_exact_fresh_details_and_preserves_qualifications_outside_jsonld(self):
-        row = ibm_row("123", "Software Engineer II - Confluent")
+        row = ibm_row("123", "Data Engineer II - Confluent")
         for years, eligible in ((3, 1), (8, 0)):
             with self.subTest(years=years):
                 http = ibm_http([ibm_results([row])], [ibm_detail(years=years)])
@@ -148,7 +148,7 @@ class InventoryTests(unittest.TestCase):
                 self.assertEqual(http.get.call_count, 2)
 
     def test_ibm_never_uses_search_summaries_or_regular_as_full_time_evidence(self):
-        row = ibm_row("123", "Software Engineer II - Confluent")
+        row = ibm_row("123", "Data Engineer II - Confluent")
         detail = ibm_detail()
         for page in ((detail[0], "<h1>JavaScript is disabled</h1>"), ibm_detail(employment=None)):
             with self.subTest(page=page):
@@ -187,33 +187,33 @@ class InventoryTests(unittest.TestCase):
         self.assertIn("employee referrals only", result.errors[0])
 
     def test_financial_ranks_require_an_explicit_mapping_not_years_alone(self):
-        for title in ("Software Engineer", "Analyst - Software Engineering", "Associate Software Engineer"):
+        for title in ("Data Engineer", "Analyst - Data Engineering", "Associate Data Engineer"):
             role = candidate(title=title)
             self.assertFalse(evaluate(role))
             self.assertEqual(role.tier, "needs_review")
             self.assertIn("rank", role.rejection)
         self.assertTrue(evaluate(candidate()))
-        other = candidate(name="Example", title="Software Engineer")
+        other = candidate(name="Example", title="Data Engineer")
         self.assertTrue(evaluate(other))
         for changes in ({"location": "London"}, {"employment": "Contract"},
-                        {"description": "7+ years in software engineering."}, {"verified": False}):
-            role = candidate(title="Software Engineer")
+                        {"description": "7+ years in data engineering."}, {"verified": False}):
+            role = candidate(title="Data Engineer")
             for key, value in changes.items():
                 setattr(role, key, value)
             self.assertFalse(evaluate(role))
             self.assertNotEqual(role.tier, "confirmed")
 
-    def test_years_in_software_engineering_is_not_mistaken_for_unknown(self):
+    def test_years_in_data_engineering_is_not_mistaken_for_unknown(self):
         role = candidate(title="Senior Data Platform Engineer")
-        role.description = "Core Qualifications: 7+ years in software engineering."
+        role.description = "Build ETL pipelines. Core Qualifications: 7+ years in data engineering."
         self.assertFalse(evaluate(role))
         self.assertEqual(role.minimum_experience, 7)
         self.assertIn("exceeds", role.rejection)
 
     def test_atlassian_employment_token_is_not_a_location(self):
         owner = company("Atlassian")
-        listing = '1 jobs <a href="/company/careers/details/123">Software Engineer II</a>'
-        detail = "<h1>Software Engineer II</h1><p>Engineering | Bengaluru, India | Full-Time</p>"
+        listing = '1 jobs <a href="/company/careers/details/123">Data Engineer II</a>'
+        detail = "<h1>Data Engineer II</h1><p>Engineering | Bengaluru, India | Full-Time</p>"
         http = http_fixture(owner, pages=[(owner.career_url, listing),
                                          ("https://www.atlassian.com/company/careers/details/123", detail)])
         rows, _ = atlassian(owner, http)
@@ -222,16 +222,16 @@ class InventoryTests(unittest.TestCase):
 
     def test_kula_flight_byte_lengths_public_membership_and_unknowns(self):
         owner = company("Acko")
-        row = {"id": 123, "account_id": 7, "title": "Software Engineer II", "listed": True,
+        row = {"id": 123, "account_id": 7, "title": "Data Engineer II", "listed": True,
                "on_career_page": True, "is_confidential": False, "kind": "internal_and_external",
                "launch_at": "2024-01-01T00:00:00Z", "end_at": None,
                "ats_job": {"job_description": "$2", "employment_type": "full_time",
                            "workplace": "office", "offices": [{"location": "Bengaluru, India"}]}}
         data = {"site": {"company_name": "ACKO"}, "container": {
             "accountName": "acko", "jobs": [row], "departments": [], "locations": []}}
-        description = "Build caf\u00e9 services. 3 years software experience."
+        description = "Build caf\u00e9 services. 3 years data engineering experience."
         raw = flight_page({"1": data}, {"2": description})
-        raw += '<a href="/acko/123-software-engineer-ii?jobs=true">Apply Now</a>'
+        raw += '<a href="/acko/123-data-engineer-ii?jobs=true">Apply Now</a>'
         http = http_fixture(owner, pages=[("https://careers.kula.ai/acko?jobs=true", raw)])
         rows, _ = kula(owner, http)
         self.assertIn("caf\u00e9", rows[0].description)
@@ -269,8 +269,8 @@ class InventoryTests(unittest.TestCase):
         def row(identifier, country="India"):
             return {"data": {"req_id": identifier, "slug": identifier, "country": country,
                              "country_code": "IN", "brand": "Susquehanna International Group, LLP",
-                             "title": "Software Engineer II", "full_location": "Mumbai, India",
-                             "description": "3 years software experience.", "employment_type": "FULL_TIME",
+                             "title": "Data Engineer II", "full_location": "Mumbai, India",
+                             "description": "3 years data engineering experience.", "employment_type": "FULL_TIME",
                              "searchable": True, "applyable": True, "internal": False}}
         first = {"totalCount": 2, "jobs": [row("123")]}
         second = {"totalCount": 2, "jobs": [row("124")]}
@@ -289,10 +289,10 @@ class InventoryTests(unittest.TestCase):
         facet = {"data": {"roleSearchFilters": [{
             "filterCategoryType": {"code": "LOCATION"}, "filters": [{"filter": "India", "count": 1}]}]}}
         role = {"roleId": "123_GS_MID_CAREER", "externalSource": {"sourceId": "123"},
-                "jobTitle": "Associate Software Engineer", "corporateTitle": "Associate",
+                "jobTitle": "Associate Data Engineer", "corporateTitle": "Associate",
                 "locations": [{"city": "Hyderabad", "country": "India"}], "jobType": None}
         search = {"data": {"roleSearch": {"totalCount": 1, "items": [role]}}}
-        detail = dict(role, descriptionHtml="3 years of software development experience.",
+        detail = dict(role, descriptionHtml="3 years of data engineering experience.",
                       status="POSTED", applyActive=True)
         http = http_fixture(owner, [facet, search, {"data": {"role": detail}}])
         rows, _ = goldman(owner, http)
@@ -329,11 +329,11 @@ class InventoryTests(unittest.TestCase):
     def test_goldman_review_candidates_reach_live_verification_without_becoming_confirmed(self):
         owner = company("Goldman Sachs")
         role = {"roleId": "123_GS_MID_CAREER", "externalSource": {"sourceId": "123"},
-                "jobTitle": "Associate Software Engineer", "corporateTitle": "Associate",
+                "jobTitle": "Associate Data Engineer", "corporateTitle": "Associate",
                 "locations": [{"city": "Hyderabad", "country": "India"}],
                 "jobType": {"description": "Full-time"}}
         target = "https://hdpc.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/LateralHiring/job/123/apply/email"
-        detail = dict(role, descriptionHtml="3 years software experience.", status="POSTED",
+        detail = dict(role, descriptionHtml="3 years data engineering experience.", status="POSTED",
                       applyActive=True, externalSource={"sourceId": "123", "externalApplicationUrl": target})
         facet = {"data": {"roleSearchFilters": [{
             "filterCategoryType": {"code": "LOCATION"}, "filters": [{"filter": "India", "count": 1}]}]}}
@@ -363,7 +363,7 @@ class InventoryTests(unittest.TestCase):
     def test_deshaw_generic_application_page_is_not_specific_acceptance(self):
         owner = company("D. E. Shaw")
         value = deshaw_value()
-        url = "https://www.deshawindia.com/careers/software-engineer-ii-123"
+        url = "https://www.deshawindia.com/careers/data-engineer-ii-123"
         apply = "https://www.apply.deshawindia.com/ApplicationPage1.html?entity=DESIS"
         raw = next_page({"jobData": value}) + '<a href="' + apply + '">Apply Now</a>'
         role = candidate("D. E. Shaw")
@@ -373,8 +373,8 @@ class InventoryTests(unittest.TestCase):
 
     def test_quadeye_missing_upstream_total_is_explicitly_incomplete(self):
         owner = company("Quadeye")
-        row = {"id": "123", "Posting_Title": "Software Engineer II", "Job_Type": "Full Time",
-               "Job_Description": "3 years software experience.", "Job_Location": ["Gurgaon", "New York"],
+        row = {"id": "123", "Posting_Title": "Data Engineer II", "Job_Type": "Full Time",
+               "Job_Description": "3 years data engineering experience.", "Job_Location": ["Gurgaon", "New York"],
                "Job_Opening_Status": "In-progress", "Publish": True, "Date_Closed": None}
         http = http_fixture(owner, [{"success": True, "data": [row], "cached": True}])
         rows, _ = quadeye(owner, http)
@@ -385,14 +385,14 @@ class InventoryTests(unittest.TestCase):
 
     def test_optiver_advances_actual_page_size_and_requires_official_job_id(self):
         owner = company("Optiver")
-        outside = {"title": "Software Engineer", "location": "London",
-                   "href": "/join-us/jobs/technology/london/software-engineer/"}
-        inside = {"title": "Software Engineer II", "location": "Mumbai",
-                  "href": "/join-us/jobs/technology/mumbai/software-engineer/"}
+        outside = {"title": "Data Engineer", "location": "London",
+                   "href": "/join-us/jobs/technology/london/data-engineer/"}
+        inside = {"title": "Data Engineer II", "location": "Mumbai",
+                  "href": "/join-us/jobs/technology/mumbai/data-engineer/"}
         pages = [{"totalCount": 2, "items": [outside]}, {"totalCount": 2, "items": [inside]}]
         posting = {"@type": "JobPosting", "title": inside["title"], "identifier": {"value": "123"},
                    "jobLocation": {"address": {"addressLocality": "Mumbai", "addressCountry": "India"}},
-                   "employmentType": "FULL_TIME", "description": "3 years software experience."}
+                   "employmentType": "FULL_TIME", "description": "3 years data engineering experience."}
         url = "https://www.optiver.com" + inside["href"]
         raw = '<script type="application/ld+json">' + json.dumps(posting) + "</script>"
         http = http_fixture(owner, pages, [(url, raw)])

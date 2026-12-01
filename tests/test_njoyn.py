@@ -11,10 +11,10 @@ from job_tracker.sources import Http, SourceError, collect
 ROOT = "https://cgi.njoyn.com/corp/xweb/xweb.asp"
 CGI = Company("CGI", ROOT + "?CLID=21001&page=joblisting&CountryID=IN&lang=1", "njoyn")
 ACTION = ROOT + "?NTKN=c&clid=21001&Page=joblisting"
-DESCRIPTION = "Build backend software services and APIs."
+DESCRIPTION = "Build production data pipelines."
 
 
-def job(identifier="J1126-123", title="Software Engineer II"):
+def job(identifier="J1126-123", title="Data Engineer II"):
     url = canonical(ROOT + "?NTKN=c&clid=21001&Page=JobDetails&Jobid=" + identifier
                     + "&BRID=1234&lang=1")
     return Job("CGI", identifier, title, url, "Bangalore, India", "", source_kind="njoyn")
@@ -46,7 +46,7 @@ def detail(value=None, employment="Full Time"):
             '<h2>Position Description:</h2><p>' + DESCRIPTION + '</p>'
             '<h2>Your future duties and responsibilities:</h2><p>Build APIs.</p>'
             '<h2>Required qualifications to be successful in this role:</h2>'
-            '<p>3 years software experience. Python.</p><h2>Skills:</h2>Java'
+            '<p>3 years data engineering experience. Python.</p><h2>Skills:</h2>Java'
             '<h2>What you can expect from us:</h2>Company culture.'
             '<form id="form1" method="post" action="' + html.escape(
                 ROOT + "?NTKN=c&page=login&BRID=1234&jobid=" + value.job_id)
@@ -63,7 +63,7 @@ def client(pages):
 
 class NjoynTests(unittest.TestCase):
     def test_published_listing_form_only_and_cached_exact_application(self):
-        second = job("J1126-456", "Data Engineer")
+        second = job("J1126-456", "Data Analyst")
         http = client({CGI.career_url: listing(total=2, pages=2),
                        ACTION: listing([second], total=2, page=2, pages=2),
                        job().url: detail()})
@@ -121,8 +121,8 @@ class NjoynTests(unittest.TestCase):
         self.assertFalse(verify(job(), client({}), (job().url, raw)))
         raw = detail().replace(
             '<h2>Required qualifications to be successful in this role:</h2>'
-            '<p>3 years software experience. Python.</p>', "")
-        raw = raw.replace(DESCRIPTION, DESCRIPTION + " Required: 3 years software experience.")
+            '<p>3 years data engineering experience. Python.</p>', "")
+        raw = raw.replace(DESCRIPTION, DESCRIPTION + " Required: 3 years data engineering experience.")
         value = job()
         self.assertTrue(verify(value, client({}), (value.url, raw)))
         self.assertEqual(value.minimum_experience, 3)

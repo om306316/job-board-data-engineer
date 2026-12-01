@@ -19,7 +19,7 @@ PS = Company("Publicis Sapient", "https://careers.publicissapient.com/", "public
              trusted_hosts=("sapient-publicisgroupe.icims.com",))
 TW = Company("Thoughtworks", "https://www.thoughtworks.com/en-in/careers", "thoughtworks")
 TW_ID = "62de561f-b140-49df-97ff-33c488077598"
-DESCRIPTION = "Build backend services and APIs. Required qualifications: 3 years software experience."
+DESCRIPTION = "Build production data pipelines. Required qualifications: 3 years data engineering experience."
 
 
 def fixture(owner, responses=(), pages=()):
@@ -31,13 +31,13 @@ def fixture(owner, responses=(), pages=()):
     return http
 
 
-def cap_row(number=123, title="Software Engineer II"):
+def cap_row(number=123, title="Data Engineer II"):
     return {"id": f"{number}-en_GB_SAPBTP", "_id": f"{number}-en_GB_SAPBTP",
             "ref": f"{number}-en_GB", "source_ref": f"en-in:{number}-en_GB",
             "country_code": "en-in", "country_name": "", "brand": "Capgemini",
             "location": "Bangalore", "title": title, "description": DESCRIPTION,
             "status": "1", "deleted_at": "", "contract_type": "Permanent",
-            "apply_job_url": f"https://careers.capgemini.com/job/Bangalore-Software-Engineer/{number}99/",
+            "apply_job_url": f"https://careers.capgemini.com/job/Bangalore-Data-Engineer/{number}99/",
             "indexed_at": "2026-12-01T11:16:06Z"}
 
 
@@ -60,12 +60,12 @@ def cap_detail(row=None, employment=None):
     return row["apply_job_url"], raw
 
 
-def ps_row(identifier="2026-144911", title="Software Engineer II"):
+def ps_row(identifier="2026-144911", title="Data Engineer II"):
     requisition = "-".join(identifier.split("-")[:2])
     return {"id": identifier, "jobId": requisition, "name": title,
             "typeOfEmployment": "Full-time", "countryName": "India",
             "displayLocation": "Gurgaon, Haryana, India", "releasedDate": "2026-07-22T06:23:00Z",
-            "jobDetailUrl": f"/job-details/{identifier}-software-engineer-ii-gurgaon",
+            "jobDetailUrl": f"/job-details/{identifier}-data-engineer-ii-gurgaon",
             "jobUrl": f'https://sapient-publicisgroupe.icims.com/jobs/{identifier.split("-")[1]}/job/login'}
 
 
@@ -83,8 +83,8 @@ def ps_detail(row=None, **changes):
              "description": "Job ID: " + row["jobId"] + " | Gurgaon, Haryana, India | Full-time",
              "countryName": "India", "typeOfEmployment": "Full-time",
              "releasedDate": row["releasedDate"],
-             "jobDescriptionSection": {"body": "<p>Build backend services and APIs.</p>"},
-             "qualificationDescriptionSection": {"body": "<p>3 years software experience.</p>"},
+             "jobDescriptionSection": {"body": "<p>Build production data pipelines.</p>"},
+             "qualificationDescriptionSection": {"body": "<p>3 years data engineering experience.</p>"},
              "additionalInformationSection": {"body": ""},
              "companyDetailsSection": {"body": "<p>Publicis Sapient</p>"},
              "primaryCta": {"ctaLabel": "Apply now", "ctaLinkUrl": row["jobUrl"]},
@@ -97,7 +97,7 @@ def ps_detail(row=None, **changes):
 
 
 def tw_row():
-    return {"country": "India", "sourceSystemId": TW_ID, "name": "Software Engineer II",
+    return {"country": "India", "sourceSystemId": TW_ID, "name": "Data Engineer II",
             "location": "Bangalore, Karnataka", "updatedAt": "26-11-2026", "locationType": "Hybrid"}
 
 
@@ -114,9 +114,9 @@ def tw_landing():
 
 def tw_detail():
     url = THOUGHTWORKS_SEARCH + "/" + TW_ID
-    return url, (f'<link rel="canonical" href="{url}"><h1>Software Engineer II</h1>'
-                 '<h2>Job responsibilities</h2><p>Build backend software services and APIs.</p>'
-                 '<h2>Job qualifications</h2><p>3 years software experience.</p>'
+    return url, (f'<link rel="canonical" href="{url}"><h1>Data Engineer II</h1>'
+                 '<h2>Job responsibilities</h2><p>Build production data pipelines.</p>'
+                 '<h2>Job qualifications</h2><p>3 years data engineering experience.</p>'
                  '<h2>Other things to know</h2><a href="#apply-job">Apply now</a>'
                  '<div class="cmp-job-application__iframe" data-country="India">'
                  f'<div id="ashby_embed" data-jid="{TW_ID}"></div></div>')
@@ -124,7 +124,7 @@ def tw_detail():
 
 class ServicesInventoriesTests(unittest.TestCase):
     def test_collect_verifies_review_candidates_without_clearing_real_failures(self):
-        row = ps_row(title="Software Engineer")
+        row = ps_row(title="Data Engineer")
         for changes, reviewed, rejection in (
                 ({}, 1, "Needs review: stated required experience unavailable"),
                 ({"typeOfEmployment": "Permanent"}, 0, "Full-time employment unavailable"),
@@ -256,7 +256,7 @@ class ServicesInventoriesTests(unittest.TestCase):
         self.assertEqual(http.get.call_count, 1)
         final, raw = cap_detail(row, "FULL_TIME")
         for bad in (raw.replace('"123-en_GB"', '"999-en_GB"'),
-                    raw.replace("<h1>Software Engineer II</h1>", "<h1>Other role</h1>"),
+                    raw.replace("<h1>Data Engineer II</h1>", "<h1>Other role</h1>"),
                     raw.replace("/apply/12399/", "/apply/999/"),
                     raw.replace('href="/talentcommunity/', 'href="http://careers.capgemini.com/talentcommunity/'),
                     raw.replace('href="/talentcommunity/', 'href="https://careers.capgemini.com:8443/talentcommunity/'),
@@ -410,7 +410,7 @@ class ServicesInventoriesTests(unittest.TestCase):
         final, raw = tw_detail()
         for bad in (raw.replace('data-jid="' + TW_ID, 'data-jid="wrong'),
                     raw.replace('data-country="India"', 'data-country="Australia"'),
-                    raw.replace("<h1>Software Engineer II</h1>", "<h1>Other title</h1>")):
+                    raw.replace("<h1>Data Engineer II</h1>", "<h1>Other title</h1>")):
             with self.subTest(raw=bad), self.assertRaises(SourceError):
                 verify_services(jobs[0], http, (final, bad))
 
@@ -421,7 +421,7 @@ class ServicesInventoriesTests(unittest.TestCase):
                  "https://careers.publicissapient.com/job-details/2026-999-other"),
                 (TW, TW_ID, "thoughtworks", THOUGHTWORKS_SEARCH + "/different")):
             http = fixture(owner)
-            job = Job(owner.name, identifier, "Software Engineer II", url, "India", DESCRIPTION,
+            job = Job(owner.name, identifier, "Data Engineer II", url, "India", DESCRIPTION,
                       source_kind=kind)
             with self.subTest(kind=kind), self.assertRaises(SourceError):
                 verify_services(job, http)
@@ -445,11 +445,11 @@ class ServicesInventoriesTests(unittest.TestCase):
 
     def test_existing_role_filter_excludes_nonsoftware_and_other_levels(self):
         rows = [ps_row("2026-" + str(i), title) for i, title in enumerate(
-            ("Principal Engineer", "Data Analyst", "Data Engineer", "Data Engineering",
-             "Software Engineer III", "Software Engineer II"), 1)]
+            ("Principal Engineer", "Data Analyst", "Data Analyst", "Data Entry",
+             "Data Engineer III", "Data Engineer II"), 1)]
         http = fixture(PS, [ps_page(rows)], [ps_detail(rows[-1])])
         jobs, _ = publicis_sapient(PS, http)
-        self.assertEqual([j.title for j in jobs], ["Software Engineer II"])
+        self.assertEqual([j.title for j in jobs], ["Data Engineer II"])
         self.assertEqual(http.seen_count, 6)
 
 

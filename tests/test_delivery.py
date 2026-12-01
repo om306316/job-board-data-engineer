@@ -18,8 +18,8 @@ class DeliveryTests(unittest.TestCase):
         self.temp.cleanup()
 
     def save(self, *ids):
-        jobs = [Job("Example", i, "Software Engineer II", "https://example.com/" + i,
-                    "India", "3 years. Build backend services.", employment="Full-time",
+        jobs = [Job("Example", i, "Data Engineer II", "https://example.com/" + i,
+                    "India", "3 years. Build production data pipelines.", employment="Full-time",
                     verified=True, tier="confirmed") for i in ids]
         run = self.store.start_run()
         return self.store.save_run(run, [Coverage("Example", "complete", "official",
@@ -61,11 +61,11 @@ class DeliveryTests(unittest.TestCase):
         result = deliver(self.store, self.config, dry_run=True,
                          transport=lambda *_: self.fail("unexpected send"))
         self.assertEqual(result["job_count"], 1)
-        self.assertTrue(result["subject"].endswith("1 Jobs"))
+        self.assertRegex(result["subject"], r"^New Data Engineer Job Openings in India - \d{4}-\d{2}-\d{2} - 1$")
         self.assertIsNotNone(self.store.pending())
         csvs = list(Path(self.temp.name).glob("deliveries/*/openings.csv"))
         self.assertEqual(len(csvs), 1)
-        self.assertIn("Software Engineer II", csvs[0].read_text(encoding="utf-8-sig"))
+        self.assertIn("Data Engineer II", csvs[0].read_text(encoding="utf-8-sig"))
 
     def test_transport_exception_is_not_marked_notified(self):
         self.save("old")

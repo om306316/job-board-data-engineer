@@ -20,10 +20,10 @@ from job_tracker.store import StateError, Store, run_lock
 
 
 def job(**kwargs):
-    defaults = dict(company="Example", job_id="123", title="Software Engineer II",
+    defaults = dict(company="Example", job_id="123", title="Data Engineer II",
                     url="https://example.com/jobs/123", location="Bengaluru, India",
-                    description="Full-time. 3-5 years of software development experience. "
-                                "Design backend services and APIs. Write unit tests and deploy to production.",
+                    description="Full-time. 3-5 years of data engineering experience. "
+                                "Design production data pipelines. Write unit tests and deploy to production.",
                     employment="Full-time", verified=True, tier="confirmed")
     defaults.update(kwargs)
     return Job(**defaults)
@@ -58,20 +58,20 @@ class EligibilityTests(unittest.TestCase):
         for name in ("Barclays", "HSBC", "Citi", "Wells Fargo", "BNP Paribas",
                      "Standard Chartered", "Fidelity Investments", "BlackRock"):
             with self.subTest(company=name):
-                uncertain = job(company=name, title="Associate Software Engineer")
+                uncertain = job(company=name, title="Associate Data Engineer")
                 self.assertFalse(evaluate(uncertain))
                 self.assertEqual(uncertain.tier, "needs_review")
-                self.assertTrue(evaluate(job(company=name, title="Software Engineer II")))
+                self.assertTrue(evaluate(job(company=name, title="Data Engineer II")))
 
     def test_explicit_level_and_other_india_location(self):
         self.assertTrue(evaluate(job(location="Lucknow, India")))
         self.assertTrue(evaluate(job(title="SDE2", location="India Remote")))
 
     def test_excluded_roles(self):
-        for title in ("Software Engineer I", "SDE1",
-                      "Graduate Software Engineer II", "Staff Backend Engineer", "Engineering Manager",
-                      "Principal Software Engineer", "Software Engineer Intern", "Lead Software Engineer",
-                      "Software Engineer II - Internships", "Software Engineer II - Graduates"):
+        for title in ("Data Engineer I", "SDE1",
+                      "Graduate Data Engineer II", "Staff Backend Engineer", "Engineering Manager",
+                      "Principal Data Engineer", "Data Engineer Intern", "Lead Data Engineer",
+                      "Data Engineer II - Internships", "Data Engineer II - Graduates"):
             with self.subTest(title=title):
                 self.assertFalse(evaluate(job(title=title)))
 
@@ -83,49 +83,49 @@ class EligibilityTests(unittest.TestCase):
         self.assertTrue(evaluate(job(location="Remote", country="IN")))
 
     def test_non_sde2_software_titles_with_required_minimum(self):
-        self.assertTrue(evaluate(job(title="Software Engineer")))
-        self.assertTrue(evaluate(job(title="Software Engineer", description="Full-time. 3-6 years experience.")))
-        mid = job(title="Backend Engineer", description="Full-time, mid-level role. "
-                  "3 to 6 years of experience. Own backend services and APIs, unit tests and production.")
+        self.assertTrue(evaluate(job(title="Data Engineer")))
+        self.assertTrue(evaluate(job(title="Data Engineer", description="Full-time. 3-6 years experience.")))
+        mid = job(title="ETL Engineer", description="Full-time, mid-level role. "
+                  "3 to 6 years of experience. Own production data pipelines, unit tests and production.")
         self.assertTrue(evaluate(mid))
         self.assertIn("3 to 6 years of experience", mid.experience)
 
     def test_senior_experience_and_review_tier(self):
-        for required in ("2+ years of experience", "3-5 years experience", "4 years of software experience",
+        for required in ("2+ years of experience", "3-5 years experience", "4 years of data engineering experience",
                          "Three or more years of relevant experience"):
-            candidate = job(title="Senior Software Engineer", required_qualifications=required)
+            candidate = job(title="Senior Data Engineer", required_qualifications=required)
             self.assertTrue(evaluate(candidate))
             self.assertEqual(candidate.tier, "confirmed")
-        self.assertFalse(evaluate(job(title="Senior Software Engineer",
+        self.assertFalse(evaluate(job(title="Senior Data Engineer",
                                       required_qualifications="5+ years experience")))
-        candidate = job(title="Senior Software Engineer", description="Build APIs and services.")
+        candidate = job(title="Senior Data Engineer", description="Build APIs and services.")
         self.assertFalse(evaluate(candidate))
         self.assertEqual(candidate.tier, "needs_review")
         self.assertIsNone(candidate.minimum_experience)
 
     def test_mandatory_experience_not_preferred_or_lower_specialty(self):
-        candidate = job(title="Senior Software Engineer", description=
-                        "Required Qualifications: 3+ years of experience. Preferred Qualifications: "
+        candidate = job(title="Senior Data Engineer", description=
+                        "Build data pipelines. Required Qualifications: 3+ years of experience. Preferred Qualifications: "
                         "8 years of experience.")
         self.assertTrue(evaluate(candidate))
         self.assertEqual(candidate.minimum_experience, 3)
-        self.assertFalse(evaluate(job(title="Senior Software Engineer", description=
+        self.assertFalse(evaluate(job(title="Senior Data Engineer", description=
                                      "Required Qualifications: 8 years of experience. "
-                                     "3 years of backend software development experience.")))
-        for requirement in ("Minimum 5 years", "3 years software development experience; "
+                                     "3 years of backend data engineering experience.")))
+        for requirement in ("Minimum 5 years", "3 years data engineering experience; "
                             "5 years of design or architecture experience",
                             "5+ years of Java development experience"):
             self.assertFalse(evaluate(job(required_qualifications=requirement)))
-        self.assertFalse(evaluate(job(required_qualifications="Five years of software development experience")))
+        self.assertFalse(evaluate(job(required_qualifications="Five years of data engineering experience")))
 
     def test_role_nature_specialties_levels_and_stack_mismatch(self):
         self.assertTrue(evaluate(job(title="Member of Technical Staff")))
-        self.assertTrue(evaluate(job(title="Software Engineer", description="3 years experience in Elixir.")))
-        for title in ("Software Account Executive", "Software Engineer III", "Embedded Software Engineer",
+        self.assertTrue(evaluate(job(title="Data Engineer", description="3 years experience in Elixir.")))
+        for title in ("Software Account Executive", "Data Engineer III", "Embedded Data Engineer",
                       "Senior Data Scientist", "Software Test Engineer", "Principal Member of Technical Staff",
-                      "MTS III Software Engineer", "Software Development Engineer in Test"):
+                      "MTS III Data Engineer", "Software Development Engineer in Test"):
             self.assertFalse(evaluate(job(title=title)), title)
-        candidate = job(description="3 years experience. Partner with hardware engineers to build backend APIs.")
+        candidate = job(description="3 years experience. Partner with hardware engineers. Build data pipelines.")
         self.assertTrue(evaluate(candidate))
         for description in (
             "3 years experience. We are looking for an embedded software engineer to develop AI kernels.",
@@ -137,7 +137,7 @@ class EligibilityTests(unittest.TestCase):
         ):
             self.assertFalse(evaluate(job(description=description)), description)
         self.assertTrue(evaluate(job(description=
-            "3 years experience. Build backend services. Preferred Qualifications: "
+            "3 years experience. Build production data pipelines. Preferred Qualifications: "
             "Experience with embedded software development.")))
         self.assertTrue(evaluate(job(description=
             "3 years experience. Experience with embedded software development or other C++ development.")))
@@ -148,7 +148,7 @@ class EligibilityTests(unittest.TestCase):
         self.assertFalse(evaluate(job(employment=None, description="3 years of experience")))
         self.assertFalse(evaluate(job(employment="Contract", description="Full-time. 3 years experience")))
         self.assertFalse(evaluate(job(verified=False)))
-        self.assertFalse(evaluate(job(description="Full-time. 8 years of software experience")))
+        self.assertFalse(evaluate(job(description="Full-time. 8 years of data engineering experience")))
         self.assertFalse(evaluate(job(description="Full-time. 0-2 years of experience")))
         self.assertFalse(evaluate(job(employment=None, description=
                                      "Benefits are available for full-time employees. Design APIs.")))
@@ -205,7 +205,7 @@ class SourceTests(unittest.TestCase):
 
     def test_workday_redacted_record_does_not_discard_public_candidates(self):
         company = replace(self.company, kind="workday", career_url="https://example.com/External")
-        row = {"title": "Software Engineer II", "externalPath": "/job/India/123"}
+        row = {"title": "Data Engineer II", "externalPath": "/job/India/123"}
         detail = {"jobReqId": "123", "title": row["title"],
                   "externalUrl": "https://example.com/job/India/123",
                   "jobDescription": job().description, "location": "India",
@@ -213,7 +213,7 @@ class SourceTests(unittest.TestCase):
         http = FakeHttp(company, [
             {"total": 2, "jobPostings": [row, {"bulletFields": ["R-456"]}]},
             {"jobPostingInfo": detail}, {"jobPostingInfo": detail}],
-            "<h1>Software Engineer II</h1>")
+            "<h1>Data Engineer II</h1>")
         result = collect(company, http=http)
         self.assertEqual(result.seen, 2)
         self.assertEqual(result.eligible, 1)
@@ -228,7 +228,7 @@ class SourceTests(unittest.TestCase):
     def test_greenhouse_empty_complete_and_unknown_metadata(self):
         result = collect(self.company, http=FakeHttp(self.company, [{"jobs": [], "meta": {"total": 0}}]))
         self.assertEqual(result.status, "complete")
-        row = {"id": 123, "company_name": "Example", "title": "Software Engineer II",
+        row = {"id": 123, "company_name": "Example", "title": "Data Engineer II",
                "absolute_url": "https://example.com/jobs/123", "location": {"name": "India"},
                "content": "Design APIs", "metadata": []}
         result = collect(self.company, http=FakeHttp(self.company, [{"jobs": [row]}]))
@@ -241,7 +241,7 @@ class SourceTests(unittest.TestCase):
         row = {"id_icims": "123", "title": "Software Development Engineer II",
                "job_path": "/en/jobs/123", "location": "IN, KA, Bengaluru", "country_code": "IND",
                "description": None, "basic_qualifications": "3+ years of non-internship professional "
-               "software development experience", "preferred_qualifications": None,
+               "data engineering experience", "preferred_qualifications": None,
                "job_schedule_type": "Full-Time"}
         http = FakeHttp(company, [{"hits": 2, "jobs": [row]},
                                  {"hits": 2, "jobs": [dict(row, id_icims="124", job_path="/en/jobs/124")]}])
@@ -252,7 +252,7 @@ class SourceTests(unittest.TestCase):
         self.assertIn("3+ years", jobs[0].description)
 
     def test_dedup_same_id_and_canonical_url(self):
-        row = {"id": 123, "company_name": "Example", "title": "Software Engineer II",
+        row = {"id": 123, "company_name": "Example", "title": "Data Engineer II",
                "absolute_url": "https://example.com/jobs/123", "location": {"name": "India"},
                "content": "Design APIs", "metadata": []}
         result = collect(self.company, http=FakeHttp(self.company, [{"jobs": [
@@ -260,18 +260,18 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(result.seen, 1)
 
     def test_application_requires_job_identity_title_and_apply(self):
-        http = FakeHttp(self.company, page="<h1>Software Engineer II</h1><form>Apply now 123</form>")
+        http = FakeHttp(self.company, page="<h1>Data Engineer II</h1><form>Apply now 123</form>")
         self.assertTrue(verify(job(), http))
-        for page in ("<h1>All careers</h1>Software Engineer II 123 Apply now",
-                     "<h1>Software Engineer II</h1>123",
-                     "<h1>Software Engineer II</h1><form>123 Position is closed</form>",
-                     "<h1>Software Engineer II</h1><form>124 Apply now</form>",
-                     "<h1>Software Engineer II</h1><form>1234 Apply now</form>"):
+        for page in ("<h1>All careers</h1>Data Engineer II 123 Apply now",
+                     "<h1>Data Engineer II</h1>123",
+                     "<h1>Data Engineer II</h1><form>123 Position is closed</form>",
+                     "<h1>Data Engineer II</h1><form>124 Apply now</form>",
+                     "<h1>Data Engineer II</h1><form>1234 Apply now</form>"):
             with self.subTest(page=page):
                 self.assertFalse(verify(job(), FakeHttp(self.company, page=page)))
 
     def test_failed_application_marks_coverage_incomplete(self):
-        row = {"id": 123, "company_name": "Example", "title": "Software Engineer II",
+        row = {"id": 123, "company_name": "Example", "title": "Data Engineer II",
                "absolute_url": "https://example.com/jobs/123", "location": {"name": "India"},
                "content": "Full-time. 3 years of experience.", "metadata": []}
         result = collect(self.company, http=FakeHttp(
@@ -292,7 +292,7 @@ class SourceTests(unittest.TestCase):
 
     def test_lever_pagination_and_repetition(self):
         def row(i):
-            return {"id": str(i), "text": "Software Engineer II",
+            return {"id": str(i), "text": "Data Engineer II",
                     "hostedUrl": "https://jobs.lever.co/example/" + str(i), "categories": {}}
         http = FakeHttp(self.company, [[row(i) for i in range(100)], [row(100)]])
         jobs, _ = lever(self.company, http, "example")
@@ -304,8 +304,8 @@ class SourceTests(unittest.TestCase):
 
     def test_workday_complete_pagination_and_early_end(self):
         company = Company("Example", "https://example.wd5.myworkdayjobs.com/External")
-        rows = [{"externalPath": "/job/123", "title": "Software Engineer II"}]
-        detail = {"jobPostingInfo": {"jobReqId": "123", "title": "Software Engineer II",
+        rows = [{"externalPath": "/job/123", "title": "Data Engineer II"}]
+        detail = {"jobPostingInfo": {"jobReqId": "123", "title": "Data Engineer II",
                   "location": "India", "timeType": "Full time", "jobDescription": "3 years experience",
                   "externalUrl": "https://example.wd5.myworkdayjobs.com/External/job/123"}}
         http = FakeHttp(company, [{"total": 1, "jobPostings": rows}, detail])
@@ -401,28 +401,28 @@ class SourceTests(unittest.TestCase):
         info = {"jobReqId": "123", "title": candidate.title, "canApply": True, "posted": True,
                 "jobDescription": candidate.description, "timeType": "Full-time", "location": "India",
                 "country": {"descriptor": "India"}}
-        http = FakeHttp(self.company, [{"jobPostingInfo": info}], "<h1>Software Engineer II</h1>")
+        http = FakeHttp(self.company, [{"jobPostingInfo": info}], "<h1>Data Engineer II</h1>")
         self.assertTrue(verify(candidate, http))
         for change in ({"canApply": False}, {"posted": False},
-                       {"jobDescription": "Full-time. 10 years of software experience."},
+                       {"jobDescription": "Full-time. 10 years of data engineering experience."},
                        {"jobReqId": "124"}, {"timeType": "Part-time"}):
             with self.subTest(change=change):
                 self.assertFalse(verify(job(source_kind="workday",
                                            verification_url="https://example.com/api/job/123"),
                                         FakeHttp(self.company, [{"jobPostingInfo": dict(info, **change)}],
-                                                 "<h1>Software Engineer II</h1>")))
+                                                 "<h1>Data Engineer II</h1>")))
 
     def test_eightfold_identity_dates_pagination_and_no_seniority_inference(self):
         company = replace(self.company, kind="eightfold", board="example.com")
-        row = {"id": 555, "displayJobId": "123", "name": "Software Engineer II"}
+        row = {"id": 555, "displayJobId": "123", "name": "Data Engineer II"}
         detail = dict(row, publicUrl="https://example.com/careers/job/555",
                       jobDescription=job().description, locations=["India"], postedTs=1793443200,
                       efcustomTextEmploymentType=["Full-Time"], workLocationOption="hybrid")
         http = FakeHttp(company, [{"data": {"count": 2, "sortBy": "timestamp", "positions": [row]}}, {"data": detail},
                                   {"data": {"count": 2, "sortBy": "timestamp", "positions": [
-                                      {"id": 556, "name": "Senior Software Engineer"}]}},
+                                      {"id": 556, "name": "Senior Data Engineer"}]}},
                                   {"data": dict(detail, id=556, displayJobId="124",
-                                                name="Senior Software Engineer")}],
+                                                name="Senior Data Engineer")}],
                         '<script>window._EF_GROUP_ID = "example.com";</script>')
         jobs, _ = eightfold(company, http)
         self.assertEqual(len(jobs), 2)
@@ -459,18 +459,18 @@ class SourceTests(unittest.TestCase):
 
     def test_microsoft_keyword_union_stops_on_rate_limit(self):
         company = replace(self.company, name="Microsoft", kind="eightfold", board="example.com")
-        row = {"id": 555, "displayJobId": "123", "name": "Software Engineer II"}
+        row = {"id": 555, "displayJobId": "123", "name": "Data Engineer II"}
         detail = dict(row, publicUrl="https://example.com/careers/job/555",
                       jobDescription=job().description, locations=["India"],
                       efcustomTextEmploymentType=["Full-Time"])
         page = '<script>window._EF_GROUP_ID = "example.com";</script>'
         search = {"data": {"count": 1, "sortBy": "timestamp", "positions": [row]}}
-        with patch("job_tracker.sources.SEARCH_TERMS", ("C#", ".NET")):
+        with patch("job_tracker.sources.SEARCH_TERMS", ("Data Engineer", "Data Platform")):
             http = FakeHttp(company, [search, {"data": detail}, search], page)
             jobs, _ = microsoft_queries(company, http)
             self.assertEqual(len(jobs), 1)
             self.assertEqual(http.enumerated, 1)
-            self.assertIn("query=C%23", http.calls[1][0])
+            self.assertIn("query=Data+Engineer", http.calls[1][0])
             self.assertEqual(sum(url == company.career_url for url, _ in http.calls), 1)
             self.assertEqual(sum("/search?" in url for url, _ in http.calls), 2)
             limited = collect(company, http=FakeHttp(
@@ -479,7 +479,7 @@ class SourceTests(unittest.TestCase):
             self.assertEqual(limited.failure_kind, "source_rate_limited")
 
     def test_employment_enrichment_and_verified_review_candidate(self):
-        row = {"id": 123, "title": "Senior Software Engineer", "company_name": "Example",
+        row = {"id": 123, "title": "Senior Data Engineer", "company_name": "Example",
                "absolute_url": "https://example.com/jobs/123", "location": {"name": "India"},
                "content": "Build APIs", "metadata": []}
         posting = {"@type": "JobPosting", "title": row["title"], "employmentType": "FULL_TIME",
@@ -495,7 +495,7 @@ class SourceTests(unittest.TestCase):
 
     def test_verified_eightfold_partial_results_survive_pagination_rate_limit(self):
         company = replace(self.company, kind="eightfold", board="example.com")
-        row = {"id": 555, "displayJobId": "123", "name": "Software Engineer II"}
+        row = {"id": 555, "displayJobId": "123", "name": "Data Engineer II"}
         detail = dict(row, publicUrl="https://example.com/careers/job/555",
                       jobDescription=job().description, locations=["India"],
                       efcustomTextEmploymentType=["Full-Time"],
@@ -528,7 +528,7 @@ class SourceTests(unittest.TestCase):
                   "efcustomTextEmploymentType": ["Full-Time"],
                   "positionUserActions": {"applyAction": {"status": "log_in"}}}
         page = '<code style="display: none;">{"error":"This job is closed"}</code>' \
-               '<p>Software Engineer II</p>'
+               '<p>Data Engineer II</p>'
         self.assertTrue(verify(candidate, FakeHttp(self.company, page=page),
                                fresh_metadata={"data": detail}))
         self.assertFalse(verify(candidate, FakeHttp(self.company, page="<p>This job is closed</p>"),
@@ -537,9 +537,9 @@ class SourceTests(unittest.TestCase):
                          "3 years experience")
 
     def test_ashby_preserves_actual_secondary_india_country(self):
-        row = {"id": "123", "title": "Software Engineer II",
+        row = {"id": "123", "title": "Data Engineer II",
                "jobUrl": "https://jobs.ashbyhq.com/example/123", "employmentType": "FullTime",
-               "descriptionHtml": "3 years of software experience", "location": "US-Remote",
+               "descriptionHtml": "3 years of data engineering experience", "location": "US-Remote",
                "address": {"postalAddress": {"addressCountry": "United States"}},
                "secondaryLocations": [{"location": "IN-Remote", "address": {
                    "postalAddress": {"addressCountry": "India"}}}]}
@@ -552,9 +552,9 @@ class SourceTests(unittest.TestCase):
         for primary in (None, {"postalAddress": None},
                         {"postalAddress": {"addressCountry": "United States"}}):
             with self.subTest(primary=primary):
-                row = {"id": "123", "title": "Software Engineer II",
+                row = {"id": "123", "title": "Data Engineer II",
                        "jobUrl": "https://jobs.ashbyhq.com/example/123",
-                       "employmentType": "FullTime", "descriptionHtml": "3 years of software experience",
+                       "employmentType": "FullTime", "descriptionHtml": "3 years of data engineering experience",
                        "location": "US-Remote", "address": primary,
                        "secondaryLocations": [{"location": "Bengaluru, India", "address": None}]}
                 jobs, _ = ashby(self.company, FakeHttp(self.company, [{"jobs": [row]}]), "example")
@@ -577,7 +577,7 @@ class SourceTests(unittest.TestCase):
         company = replace(self.company, kind="eightfold", board="example.com")
         http = FakeHttp(company, [
             {"data": {"count": 2, "sortBy": "timestamp",
-                      "positions": [{"id": 1, "name": "Senior Software Engineer"}]}},
+                      "positions": [{"id": 1, "name": "Senior Data Engineer"}]}},
             SourceError("HTTP 429", "source_rate_limited")],
             '<script>window._EF_GROUP_ID = "example.com";</script>')
         result = collect(company, http=http)
@@ -623,7 +623,7 @@ class SourceTests(unittest.TestCase):
                "location":{"name":"India"},"content":job().description,
                "metadata":[{"name":"Employment type","value":"Full-time"}]}
         widget = '<script src="https://boards.greenhouse.io/embed/job_board/js?for=example"></script>'
-        form = '<title>Job Application for Software Engineer II at Example</title><form><input value="123"></form>'
+        form = '<title>Job Application for Data Engineer II at Example</title><form><input value="123"></form>'
         http = PagesHttp(self.company, [{"jobs":[row]}, widget, form])
         result = collect(self.company, http=http)
         self.assertEqual(result.eligible, 1)
@@ -642,9 +642,9 @@ class SourceTests(unittest.TestCase):
         self.assertFalse(verify(candidate, FakeHttp(self.company,[detail],"<html>Public job shell</html>")))
 
     def test_greenhouse_redirected_employer_schema_requires_exact_url_id_and_title(self):
-        candidate = job(title="Software Engineer II & Platform", source_kind="greenhouse",
+        candidate = job(title="Data Engineer II & Platform", source_kind="greenhouse",
                         verification_url="https://job-boards.greenhouse.io/example/jobs/123")
-        url = "https://example.com/careers/software-engineer-123/"
+        url = "https://example.com/careers/data-engineer-123/"
         posting = {"@type": "JobPosting", "title": candidate.title.replace("&", "&amp;"), "url": url,
                    "directApply": True, "employmentType": "FULL_TIME"}
         raw = '<script type="application/ld+json">' + json.dumps(posting) + '</script>'
@@ -678,20 +678,20 @@ class SourceTests(unittest.TestCase):
         posting = {"@type": "JobPosting", "identifier": "123", "title": candidate.title}
         raw = ('<script type="application/ld+json">' + json.dumps(posting) + '</script>'
                '<a href="https://intuit.avature.net/externalCareers/JobApplication?pipelineId=123">Apply Now</a>')
-        self.assertTrue(verify(candidate, FakeHttp(company, page="<h1>Software Engineer II</h1>"),
+        self.assertTrue(verify(candidate, FakeHttp(company, page="<h1>Data Engineer II</h1>"),
                                cached_page=(candidate.url, raw)))
-        self.assertFalse(verify(candidate, FakeHttp(company, page="<h1>Software Engineer II</h1>"),
+        self.assertFalse(verify(candidate, FakeHttp(company, page="<h1>Data Engineer II</h1>"),
                                 cached_page=(candidate.url, raw.replace("pipelineId=123", "pipelineId=124"))))
 
     def test_google_total_checked_hydration_does_not_infer_employment_or_dates(self):
         company = next(c for c in COMPANIES if c.name == "Google")
         def page(identifier, number, trailing=True):
             row = [None] * (21 if trailing else 20)
-            row[0:2] = [identifier, "Software Engineer II"]
+            row[0:2] = [identifier, "Data Engineer II"]
             row[3] = [None, "Build software services"]
-            row[4] = row[19] = [None, "3 years of software development experience"]
+            row[4] = row[19] = [None, "3 years of data engineering experience"]
             row[9] = [["Bengaluru, India", [], "Bengaluru", "", "", "IN"]]
-            row[10] = [None, "Develop backend services"]
+            row[10] = [None, "Develop production data pipelines"]
             row[12] = [1796000000]
             if trailing:
                 row[20] = 2
@@ -699,7 +699,7 @@ class SourceTests(unittest.TestCase):
             next_link = ('<a href="' + company.career_url + '&amp;page=2"></a>') if number == 1 else ""
             return ("<script>AF_initDataCallback({key:'ds:1',hash:'1',data:" + json.dumps(data) +
                     ",sideChannel:{}});</script><a href=\"/about/careers/applications/jobs/results/" +
-                    identifier + "-software-engineer\"></a>" + next_link)
+                    identifier + "-data-engineer\"></a>" + next_link)
         result = collect(company, http=PagesHttp(company, [page("123", 1), page("124", 2, False)]))
         self.assertEqual((result.status, result.seen, result.eligible), ("incomplete", 2, 0))
         self.assertEqual(result.failure_kind, "source_metadata_unavailable")
@@ -727,8 +727,8 @@ class SourceTests(unittest.TestCase):
         initial = {"items": [{"locationsFacet": [{"Name": "India", "Id": 7, "TotalCount": 1}]}]}
         listed = {"items": [{"TotalJobsCount": 1, "SiteNumber": company.board, "SelectedLocationsFacet": "7",
                              "Offset": 0, "SortBy": "POSTING_DATES_DESC", "requisitionList": [
-                                 {"Id": "123", "Title": "Software Engineer II"}]}]}
-        detail = {"items": [{"Id": "123", "Title": "Software Engineer II", "PrimaryLocation": "India",
+                                 {"Id": "123", "Title": "Data Engineer II"}]}]}
+        detail = {"items": [{"Id": "123", "Title": "Data Engineer II", "PrimaryLocation": "India",
                               "PrimaryLocationCountry": "IN",
                               "ExternalDescriptionStr": job().description.replace("Full-time.", ""),
                               "JobSchedule": None}]}
@@ -743,7 +743,7 @@ class SourceTests(unittest.TestCase):
 
     def test_sharechat_terminal_count_published_capacity_and_no_created_posting_date(self):
         company = next(c for c in COMPANIES if c.name == "ShareChat")
-        row = {"requisitionId": 123, "requisitionTitle": "Software Engineer II",
+        row = {"requisitionId": 123, "requisitionTitle": "Data Engineer II",
                "officeLocationNames": ["Bangalore"], "employmentType": "Full-time",
                "yrsOfExpMin": 3, "yrsOfExpMax": 6, "createdDate": "2026-01-01",
                "approvedDate": "2026-02-01"}
@@ -783,7 +783,7 @@ class SourceTests(unittest.TestCase):
         company = replace(self.company, kind="portal")
         http = PagesHttp(company, [
             '<base href="https://example.com/careers/"><a href="jobs/results/123-engineer">Role</a>',
-            "<h1>Software Engineer II</h1>"])
+            "<h1>Data Engineer II</h1>"])
         result = collect(company, max_pages=2, http=http)
         self.assertEqual(http.calls[1][0], "https://example.com/careers/jobs/results/123-engineer")
         self.assertEqual(result.status, "incomplete")
@@ -795,11 +795,11 @@ class SourceTests(unittest.TestCase):
         def page(identifier, requisition=None):
             data = {"search": {"totalRecords": 2, "searchResults": [{
                 "id": requisition or "POST-" + identifier, "reqId": requisition,
-                "positionId": identifier, "postingTitle": "Software Engineer II",
+                "positionId": identifier, "postingTitle": "Data Engineer II",
                 "jobSummary": "Design backend APIs.", "standardWeeklyHours": 40,
                 "locations": [{"name": "Bengaluru", "countryID": "iso-country-IND"}]}]}}
             return '<script>window.state=JSON.parse(' + json.dumps(json.dumps(data)) + ');</script>' + \
-                   '<a href="/en-in/details/' + (requisition or identifier) + '/software-engineer">Role</a>'
+                   '<a href="/en-in/details/' + (requisition or identifier) + '/data-engineer">Role</a>'
         http = PagesHttp(company, [page("123"), page("124")])
         jobs, _ = apple(company, http)
         self.assertEqual([j.job_id for j in jobs], ["123", "124"])
@@ -819,8 +819,8 @@ class SourceTests(unittest.TestCase):
 
     def test_atlassian_count_agreement_and_role_specific_location(self):
         company = replace(self.company, kind="atlassian")
-        listing = '<p>1 jobs</p><a href="/company/careers/details/123">Software Engineer II</a>'
-        detail = '<script>window.countryCode="IN";</script><h1>Software Engineer II</h1>' + \
+        listing = '<p>1 jobs</p><a href="/company/careers/details/123">Data Engineer II</a>'
+        detail = '<script>window.countryCode="IN";</script><h1>Data Engineer II</h1>' + \
                  '<p>Engineering | San Francisco, United States | Remote, Remote</p>'
         jobs, _ = atlassian(company, PagesHttp(company, [listing, detail]))
         self.assertIn("United States", jobs[0].location)
@@ -837,11 +837,11 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(result.jobs, [])
 
     def test_current_structured_requirements_override_stale_feed_metadata(self):
-        base = {"@type": "JobPosting", "title": "Software Engineer II", "identifier": {"value": "123"},
+        base = {"@type": "JobPosting", "title": "Data Engineer II", "identifier": {"value": "123"},
                 "jobLocation": {"address": {"addressCountry": "IN", "addressLocality": "Pune"}}}
-        for changes in ({"description": "Full-time. 10 years of software experience."},
+        for changes in ({"description": "Full-time. 10 years of data engineering experience."},
                         {"description": job().description, "employmentType": "Contract"}):
-            page = '<h1>Software Engineer II</h1><form>123 Apply now</form><script type="application/ld+json">' + \
+            page = '<h1>Data Engineer II</h1><form>123 Apply now</form><script type="application/ld+json">' + \
                    json.dumps(dict(base, **changes)) + "</script>"
             self.assertFalse(verify(job(), FakeHttp(self.company, page=page)))
 
@@ -865,14 +865,14 @@ class SourceTests(unittest.TestCase):
             smartrecruiters(self.company, http, "Example")
 
     def test_expired_structured_deadline_is_not_accepting(self):
-        value = {"@type": "JobPosting", "title": "Software Engineer II",
+        value = {"@type": "JobPosting", "title": "Data Engineer II",
                  "identifier": {"value": "123"}, "validThrough": "2000-01-01T00:00:00Z"}
-        page = '<h1>Software Engineer II</h1><form>123 Apply now</form>' + \
+        page = '<h1>Data Engineer II</h1><form>123 Apply now</form>' + \
                '<script type="application/ld+json">' + json.dumps(value) + '</script>'
         self.assertFalse(verify(job(), FakeHttp(self.company, page=page)))
 
     def test_structured_metadata_has_no_synthetic_id_or_date(self):
-        value = {"title": "Software Engineer II", "identifier": {"value": "A123"},
+        value = {"title": "Data Engineer II", "identifier": {"value": "A123"},
                  "description": "Full-time", "jobLocation": {"address": {
                      "addressCountry": "IN", "addressLocality": "Pune"}}}
         result = structured_job(self.company, value, "https://example.com/job/123")
@@ -921,7 +921,7 @@ class StoreTests(unittest.TestCase):
     def test_pending_refresh_loses_eligibility_and_no_empty_email(self):
         self.save([job()])
         export_pending(self.store)
-        self.save([job(title="Senior Software Engineer", description="5 years experience")])
+        self.save([job(title="Senior Data Engineer", description="5 years experience")])
         self.assertIsNone(export_pending(self.store))
         self.assertFalse((Path(self.temp.name) / "pending-digest.html").exists())
         self.assertIsNone(render([]))
@@ -932,7 +932,7 @@ class StoreTests(unittest.TestCase):
             Coverage("Example", "complete", "https://example.com/careers",
                      scope="targeted_keyword_queries")])
         self.assertEqual(self.store.db.execute("SELECT active FROM jobs").fetchone()[0], 1)
-        self.assertIsNone(self.save([job(title="Senior Software Engineer", description="Build APIs.")]))
+        self.assertIsNone(self.save([job(title="Senior Data Engineer", description="Build APIs.")]))
         export_pending(self.store)
         review = json.loads((Path(self.temp.name) / "needs-review.json").read_text(encoding="utf-8"))
         self.assertEqual(len(review["jobs"]), 1)
@@ -1007,10 +1007,10 @@ class StoreTests(unittest.TestCase):
 
 class DigestTests(unittest.TestCase):
     def test_html_escaping_unknowns_subject_and_connector_contract(self):
-        candidate = job(title='Software Engineer II <script>alert("x")</script>',
+        candidate = job(title='Data Engineer II <script>alert("x")</script>',
                         description="Backend services <img src=x>", url="https://example.com/jobs/123?a=1&b=2")
         payload = render([candidate], "2026-11-30")
-        self.assertEqual(payload["subject"], "New SDE2 Job Openings in India \u2013 2026-11-30 \u2013 1")
+        self.assertEqual(payload["subject"], "New Data Engineer Job Openings in India - 2026-11-30 - 1")
         self.assertIn("&lt;script&gt;", payload["body"]["content"])
         self.assertNotIn("<script>", payload["body"]["content"])
         self.assertIn("a=1&amp;b=2", payload["body"]["content"])
@@ -1035,12 +1035,12 @@ class DigestTests(unittest.TestCase):
             url = "https://www.amazon.jobs/en/jobs/" + identifier + "/" + slug
             self.assertEqual(canonical(url + "?cmpid=example&ss=paid&utm_source=linkedin.com"), url)
         low, high = job(job_id="low", description="3 years experience in Elixir."), job(
-            job_id="high", description="3 years experience. C# .NET TypeScript REST APIs and billing.")
+            job_id="high", description="3 years experience. Databricks SQL PySpark and ETL.")
         evaluate(low)
         evaluate(high)
         payload = render([low, high])
         self.assertGreater(high.fit_score, low.fit_score)
-        self.assertIn("C#", high.matched_skills)
+        self.assertIn("Databricks", high.matched_skills)
         self.assertLess(payload["body"]["content"].index(">high<"), payload["body"]["content"].index(">low<"))
 
     def test_every_run_dispatches_all_monitored_companies(self):

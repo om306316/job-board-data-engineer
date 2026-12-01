@@ -9,16 +9,16 @@ from job_tracker.sources import Http, SourceError, collect
 
 USI = Company("Deloitte USI", "https://usijobs.deloitte.com/en_US/careersUSI/SearchJobs", "avature")
 BLOOMBERG = Company("Bloomberg", "https://bloomberg.avature.net/careers/SearchJobs", "avature")
-DESCRIPTION = "3 years of software development experience. Build backend services and APIs."
+DESCRIPTION = "3 years of data engineering experience. Build production data pipelines."
 
 
-def job(owner=USI, identifier="123", title="Software Engineer II"):
+def job(owner=USI, identifier="123", title="Data Engineer II"):
     base = owner.career_url.removesuffix("/SearchJobs")
-    return Job(owner.name, identifier, title, base + "/JobDetail/Software-Engineer/" + identifier,
+    return Job(owner.name, identifier, title, base + "/JobDetail/Data-Engineer/" + identifier,
                "Bengaluru, India", "", source_kind="avature")
 
 
-def listing(owner=USI, identifier="123", title="Software Engineer II", total=1, offset=0, next_url=""):
+def listing(owner=USI, identifier="123", title="Data Engineer II", total=1, offset=0, next_url=""):
     value = job(owner, identifier, title)
     return (f"{offset + 1}-{offset + 1} of {total} results"
             f'<article class="article--result" data-total="{total}">'
@@ -28,7 +28,7 @@ def listing(owner=USI, identifier="123", title="Software Engineer II", total=1, 
             (f'<a href="{next_url}">Next</a>' if next_url else ""))
 
 
-def usi_detail(identifier="123", title="Software Engineer II", employment="FULL_TIME",
+def usi_detail(identifier="123", title="Data Engineer II", employment="FULL_TIME",
                description=DESCRIPTION, application=None):
     schema = {"@type": "JobPosting", "identifier": {"value": identifier},
               "title": "Internal recruitment title, not the visible role title",
@@ -43,7 +43,7 @@ def usi_detail(identifier="123", title="Software Engineer II", employment="FULL_
             'Apply Now</a><script type="application/ld+json">' + json.dumps(schema) + "</script>")
 
 
-def bloomberg_detail(title="Software Engineer II", location="Bengaluru", identifier="123",
+def bloomberg_detail(title="Data Engineer II", location="Bengaluru", identifier="123",
                      description="Full-time. " + DESCRIPTION):
     return (f'<meta property="og:title" content="{title}">'
             f'<div class="article__content__view__field__value">{title}</div>'
@@ -68,7 +68,7 @@ class AvatureTests(unittest.TestCase):
         next_url = USI.career_url + "/?jobRecordsPerPage=1&jobOffset=1"
         client = http(USI, {
             USI.career_url: listing(total=2, next_url=next_url),
-            next_url: listing(identifier="456", title="Data Engineer", total=2, offset=1),
+            next_url: listing(identifier="456", title="Data Analyst", total=2, offset=1),
             job().url: usi_detail(),
         })
         result = collect(USI, http=client)
@@ -99,8 +99,8 @@ class AvatureTests(unittest.TestCase):
         self.assertTrue(verify(value, client, (value.url, bloomberg_detail())))
         self.assertEqual(value.country, "India")
         self.assertIsNone(value.posted)
-        spaced = bloomberg_detail().replace('content="Software Engineer II"',
-                                            'content=" Software  Engineer II "')
+        spaced = bloomberg_detail().replace('content="Data Engineer II"',
+                                            'content=" Data  Engineer II "')
         self.assertTrue(verify(job(BLOOMBERG), client, (value.url, spaced)))
         for raw in (bloomberg_detail(location="London"),
                     bloomberg_detail(title="Other title"),

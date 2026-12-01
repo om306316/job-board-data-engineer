@@ -8,14 +8,14 @@ from job_tracker.successfactors import detail, inventory, verify
 
 OWNER = Company("Example", "https://careers.example.com/search/?optionsFacetsDD_country=IN",
                 "successfactors")
-URL = "https://careers.example.com/job/Bengaluru-Software-Engineer-II/123/"
+URL = "https://careers.example.com/job/Bengaluru-Data-Engineer-II/123/"
 
 
 def listing(start=1, end=1, total=1, identifiers=("123",), next_link=""):
     return ('<span class="paginationLabel">Results <b>' + str(start) + ' - ' + str(end) +
             '</b> of <b>' + str(total) + '</b></span>' + "".join(
-                '<a class="jobTitle-link" href="/job/Bengaluru-Software-Engineer-II/' +
-                identifier + '/">Software Engineer II</a>' for identifier in identifiers) +
+                '<a class="jobTitle-link" href="/job/Bengaluru-Data-Engineer-II/' +
+                identifier + '/">Data Engineer II</a>' for identifier in identifiers) +
             ('<a href="' + next_link + '">Next</a>' if next_link else ""))
 
 
@@ -26,9 +26,9 @@ def posting(employment="", apply="123"):
             '<meta itemprop="addressLocality" content="Bengaluru">' +
             '<meta itemprop="addressCountry" content="IN"></span></span>' +
             '<meta itemprop="datePosted" content="Tue Dec 01 02:00:00 UTC 2026">' +
-            '<span itemprop="title">Software Engineer II</span>' +
-            '<span itemprop="description"><p>Build backend software APIs.</p>' +
-            '<p>3 years of software development experience.</p></span>' +
+            '<span itemprop="title">Data Engineer II</span>' +
+            '<span itemprop="description"><p>Build production data pipelines.</p>' +
+            '<p>3 years of data engineering experience.</p></span>' +
             ('<meta itemprop="employmentType" content="' + employment + '">' if employment else "") +
             '</div><a href="/talentcommunity/apply/' + apply + '/?locale=en_US">Apply now</a>')
 
@@ -43,8 +43,8 @@ def http(pages):
 
 class SuccessFactorsTests(unittest.TestCase):
     def test_microdata_uses_exact_job_scope_and_keeps_unknown_employment(self):
-        job = detail(OWNER, URL, "Software Engineer II", posting())
-        self.assertEqual((job.job_id, job.title, job.country), ("123", "Software Engineer II", "IN"))
+        job = detail(OWNER, URL, "Data Engineer II", posting())
+        self.assertEqual((job.job_id, job.title, job.country), ("123", "Data Engineer II", "IN"))
         self.assertIsNone(job.employment)
         self.assertEqual(job.posted, "2026-12-01T02:00:00+00:00")
         self.assertIn("3 years", job.description)
@@ -53,7 +53,7 @@ class SuccessFactorsTests(unittest.TestCase):
                                http([]), (URL, posting("FULL_TIME"))))
 
     def test_only_exact_live_posting_and_application_are_accepted(self):
-        job = detail(OWNER, URL, "Software Engineer II", posting("FULL_TIME"))
+        job = detail(OWNER, URL, "Data Engineer II", posting("FULL_TIME"))
         self.assertFalse(verify(job, http([]), (URL, posting("FULL_TIME", "999"))))
         self.assertFalse(verify(job, http([]), (OWNER.career_url, posting("FULL_TIME"))))
         with self.assertRaises(SourceError):
@@ -100,10 +100,10 @@ class SuccessFactorsTests(unittest.TestCase):
                 "sortDirection=desc", "sortDirection=asc")))]))
 
     def test_unknown_experience_candidate_reaches_collector_live_review(self):
-        title = "Software Engineer"
-        value = http([(OWNER.career_url, listing().replace("Software Engineer II", title)),
-                      (URL, posting("FULL_TIME").replace("Software Engineer II", title).replace(
-                          "3 years of software development experience.", ""))])
+        title = "Data Engineer"
+        value = http([(OWNER.career_url, listing().replace("Data Engineer II", title)),
+                      (URL, posting("FULL_TIME").replace("Data Engineer II", title).replace(
+                          "3 years of data engineering experience.", ""))])
         result = collect(OWNER, http=value)
         self.assertEqual((result.status, result.eligible, result.needs_review), ("complete", 0, 1))
         self.assertTrue(result.jobs[0].verified)

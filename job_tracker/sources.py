@@ -1472,7 +1472,8 @@ def collect(company: Company, timeout=20, max_pages=100, http=None) -> Coverage:
             complete, errors = True, []
         elif company.kind == "eightfold":
             jobs, source = microsoft_queries(company, http) if company.name == "Microsoft" else eightfold(company, http)
-            complete, errors = True, []
+            complete = company.name != "Microsoft"
+            errors = [] if complete else ["Targeted Data Engineering keyword searches are not a full India inventory"]
         elif company.kind == "eightfold_apply":
             from .eightfold_apply import collect_inventory
             jobs, source = collect_inventory(company, http)

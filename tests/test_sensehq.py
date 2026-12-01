@@ -9,10 +9,10 @@ from job_tracker.sources import Http, SourceError, collect
 
 
 LTTS = Company("LTTS", SEARCH + "?page=0&department=LTTS+India&maxExp=100", "sensehq")
-DESCRIPTION = "Build backend software services and APIs. Required: 3 years software experience."
+DESCRIPTION = "Build production data pipelines. Required: 3 years data engineering experience."
 
 
-def row(identifier=123, title="Software Engineer II"):
+def row(identifier=123, title="Data Engineer II"):
     return {"id": identifier, "organization_id": 5058, "department": "LTTS India",
             "title": title, "code": str(identifier + 1000), "job_status": "OPEN",
             "is_active": True, "is_deleted": False, "is_published": True,
@@ -50,7 +50,7 @@ def client(pages):
 
 
 def job():
-    return Job("LTTS", "123", "Software Engineer II", SEARCH + "/123",
+    return Job("LTTS", "123", "Data Engineer II", SEARCH + "/123",
                "Bangalore", "", source_kind="sensehq")
 
 
@@ -58,7 +58,7 @@ class SenseTests(unittest.TestCase):
     def test_scoped_pagination_application_cache_and_title_exclusion(self):
         next_url = LTTS.career_url.replace("page=0", "page=1")
         http = client({LTTS.career_url: listing([row()], total=2),
-                       next_url: listing([row(456, "Data Engineer")], total=2, page=1),
+                       next_url: listing([row(456, "Data Analyst")], total=2, page=1),
                        job().url: detail()})
         with patch("job_tracker.sensehq.PAGE_SIZE", 1):
             result = collect(LTTS, http=http)
@@ -82,7 +82,7 @@ class SenseTests(unittest.TestCase):
                     detail().replace('"preview": false', '"preview": true'),
                     detail().replace('<button type="button">', '<button disabled type="button">'),
                     detail().replace('<button type="button">', '<button aria-disabled="true">'),
-                    detail().replace("<p>Software Engineer II</p>", "<p>Other title</p>")):
+                    detail().replace("<p>Data Engineer II</p>", "<p>Other title</p>")):
             with self.subTest(raw=raw), self.assertRaises(SourceError):
                 verify(job(), client({}), (job().url, raw))
         with self.assertRaises(SourceError):
@@ -103,8 +103,8 @@ class SenseTests(unittest.TestCase):
         value = job()
         self.assertTrue(verify(value, client({}), (value.url, detail())))
         self.assertEqual(value.minimum_experience, 3)
-        unknown = row(title="Software Engineer")
-        unknown["description_external"] = "Build backend software services and APIs."
+        unknown = row(title="Data Engineer")
+        unknown["description_external"] = "Build production data pipelines."
         value = job()
         value.title = unknown["title"]
         self.assertTrue(verify(value, client({}), (value.url, detail(unknown))))
@@ -112,7 +112,7 @@ class SenseTests(unittest.TestCase):
         self.assertIsNone(value.minimum_experience)
         value = job()
         self.assertTrue(verify(value, client({}), (value.url, detail(
-            description_external="Build backend software APIs.", experience_start=3, experience_end=5))))
+            description_external="Build production data pipelines.", experience_start=3, experience_end=5))))
         self.assertEqual(value.minimum_experience, 3)
 
     def test_unknown_employment_and_foreign_country_are_not_promoted(self):
@@ -142,7 +142,7 @@ class SenseTests(unittest.TestCase):
 
     def test_listing_description_gaps_do_not_discard_later_verifiable_jobs(self):
         candidate = dict(row(), description_external=None)
-        excluded = dict(row(456, "Data Engineer"), description_external="")
+        excluded = dict(row(456, "Data Analyst"), description_external="")
         http = client({LTTS.career_url: listing([candidate, excluded]), job().url: detail()})
         result = collect(LTTS, http=http)
         self.assertEqual((result.status, result.seen, result.eligible), ("complete", 2, 1))

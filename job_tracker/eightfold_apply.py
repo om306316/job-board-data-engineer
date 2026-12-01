@@ -262,10 +262,7 @@ def collect_inventory(company, http):
                         _incomplete(http, "Required experience/level metadata unavailable: " + job.url,
                                     "source_metadata_unavailable")
                     # The collector skips rejections before running live verification.
-                    if job.rejection in (
-                            "Needs review: banking/trading rank has no explicit SDE2-equivalent mapping",
-                            "Needs review: stated required experience unavailable"):
-                        job.rejection = None
+                    job.rejection = None
         offset += len(rows)
     if len(seen) != total or offset != total:
         _incomplete(http, "Eightfold unique inventory count does not equal the last reported total")

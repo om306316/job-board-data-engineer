@@ -1,8 +1,9 @@
 import re
 from typing import Optional
 
-from .models import Job, data_engineering_title
+from .models import Job
 from .profile import classify, score
+from .qualifications import requirements, without_preferred
 
 
 INDIA = re.compile(
@@ -13,13 +14,27 @@ EXCLUDED = re.compile(
     r"\b(intern(?:ship)?s?|graduates?|new[- ]grads?|entry[- ]level|junior|fresher|"
     r"staff|principal|distinguished|lead|manager|director|"
     r"head|architect|apprentice)\b|\b(?:sde|engineer)\s*[- ]?(?:i|1)\b", re.I)
-SOFTWARE = re.compile(
-    r"\b(software|backend|back[- ]end|full[- ]?stack|platform|site reliability|devops|"
-    r"cloud|application|data engineer|machine learning|ai engineer|"
-    r"member (?:of )?technical staff|mts|sde(?:[- ]?(?:ii|2))?)\b", re.I)
-LEVEL2 = re.compile(
-    r"\bsde\s*[- ]?(?:ii|2)\b|\b(?:software|software dev(?:elopment)?|backend|"
-    r"full[- ]?stack|platform)\s+engineer\s*[- ,]?(?:ii|2)\b", re.I)
+DIRECT = re.compile(r"\bdata[\s-]+engineers?\b", re.I)
+ENGINEERING = re.compile(r"\b(?:engineers?|engineering|developers?|programmers?|"
+                         r"member of technical staff|mts|sde(?:[- ]?(?:ii|2))?)\b", re.I)
+LEVEL2 = re.compile(r"\b(?:engineer|developer|sde)\s*[- ,]?(?:ii|2)\b|\bintermediate\b", re.I)
+ROLE_OBJECT = (r"(?:\b(?:data|etl|elt|ingestion|streaming|batch|warehouse|lakehouse|transformation)"
+               r"[\s-]+(?:\w+[\s-]+){0,2}(?:pipelines?|workflows?|jobs?|processes?)\b|"
+               r"\b(?:etl|elt|xdm schemas?|data ingestion|data transformations?|"
+               r"data warehouses?|data marts?|lakehouses?)\b)")
+ACTION = (r"\b(?:build(?:ing)?|design(?:ing)?|develop(?:ing)?|maintain(?:ing)?|operat(?:e|ing)|"
+          r"implement(?:ing)?|orchestrat(?:e|ing)|optimi[sz](?:e|ing)|monitor(?:ing)?|own(?:ing)?|"
+          r"creat(?:e|ing)|automate|deploy|model|transform)\b")
+DUTY = re.compile(ACTION + r"[^.!?;]{0,85}?" + ROLE_OBJECT, re.I)
+MODEL_DUTY = re.compile(ACTION + r"[^.!?;]{0,65}\b(?:data models?|dimensional models?|"
+                        r"transformations?|analytics models?)\b", re.I)
+MODEL_OPS = re.compile(r"\b(?:orchestrat\w*|data quality|production|incremental|data tests?)\b", re.I)
+LEADERSHIP = re.compile(r"\b(?:manage|supervise|lead|hire)\s+(?:and\s+\w+\s+)?(?:a |the |our )?"
+                        r"(?:teams?|engineers|direct reports)|\bpeople management\b", re.I)
+UNRELATED = re.compile(r"\b(?:data analyst|bi analyst|business (?:intelligence )?analyst|"
+                       r"data scien(?:tist|ce)|machine learning|ml research|dba|database administrator|"
+                       r"data entry|help[- ]?desk|technical support|support engineer|dashboard developer|"
+                       r"front[- ]?end|ui developer)\b", re.I)
 NUMBER_WORDS = dict(zip(
     ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
      "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
@@ -31,7 +46,8 @@ YEARS = re.compile(
     r"\s*(?:years?|yrs?)(?:['\u2019])?(?:\s+(?:of|in))?\s+"
     r"(?:relevant\s+|related\s+|work\s+|professional\s+|hands[- ]on\s+|non-internship\s+)*"
     r"(?:experience|software|development|programming|(?:technical\s+)?engineering|"
-    r"building|design(?:ing)?|architecture|coding|working|"
+    r"building|design(?:ing)?|architecture|coding|working|data engineering|"
+    r"etl|elt|python|sql|pyspark|spark|databricks|azure|airflow|data pipelines?|"
     r"[A-Za-z0-9+#./ -]{1,70}\bexperience\b)", re.I)
 YEARS_BEFORE = re.compile(
     r"\b(?:minimum(?:\s+of)?|at least|(?:required\s+)?experience(?:\s+of)?)\s*[:=-]?\s*"
@@ -52,28 +68,26 @@ FINANCIAL_RANKS = frozenset((
 
 
 def potential_role(title):
-    masked = re.sub(r"\bmember (?:of )?technical staff\b", "software engineer", title, flags=re.I)
-    return bool(not data_engineering_title(title) and SOFTWARE.search(title) and re.search(
-        r"engineer|developer|\bsde|\bmts\b|technical staff", title, re.I)
-        and not EXCLUDED.search(masked) and not SPECIALTY.search(title))
+    masked = re.sub(r"\bmember (?:of )?technical staff\b", "engineer", title, flags=re.I)
+    # This is an inventory prefilter, not a confirmation based on the title.
+    return bool((ENGINEERING.search(title) or re.search(r"\b(?:etl|elt|pyspark|databricks|aep|"
+                r"customer data platform|data platform|data integration)\b", title, re.I))
+                and not (EXCLUDED.search(masked) or SPECIALTY.search(title) or UNRELATED.search(title)))
 
 
-def without_preferred(description):
-    parts = re.split(r"\b(?:preferred|desired|bonus)\s+(?:qualifications|requirements|skills|experience)\b"
-                     r"|\bnice[- ]to[- ]have\b", description, maxsplit=1, flags=re.I)
-    if len(parts) == 1:
-        return description
-    mandatory = re.search(r"\b(?:principal duties and responsibilities|key responsibilities|"
-                          r"(?:minimum|basic|required) qualifications)\b", parts[1], re.I)
-    return parts[0] + (" " + without_preferred(parts[1][mandatory.start():]) if mandatory else "")
+def pipeline_duty(description):
+    for sentence in re.split(r"[.!?;\n]", description):
+        if re.search(r"\b(?:our (?:company|clients|platform|products?|customers)|we (?:help|enable)|"
+                     r"about (?:us|the company)|partner(?:ing)? with|collaborat\w* with)\b", sentence, re.I):
+            continue
+        if DUTY.search(sentence) or (MODEL_DUTY.search(sentence) and MODEL_OPS.search(description)):
+            return True
+    return False
 
 
-def requirements(job):
-    if job.required_qualifications is not None:
-        return job.required_qualifications
-    content = without_preferred(job.description)
-    heading = re.search(r"\b(?:basic|required|minimum)\s+(?:qualifications|requirements)\b", content, re.I)
-    return content[heading.end():] if heading else content
+def confirmed(job):
+    """Recheck stored evidence without promoting a rejected row or a review candidate."""
+    return bool(job.verified and job.tier == "confirmed" and not job.rejection and evaluate(job))
 
 
 def experience(description: str) -> Optional[str]:
@@ -101,24 +115,33 @@ def evaluate(job: Job, require_verified=True) -> bool:
 
     masked_level = re.sub(r"member (?:of )?technical staff", "software engineer", job.level or "", flags=re.I)
     if not potential_role(job.title) or EXCLUDED.search(masked_level):
-        return reject("Not a software/backend/full-stack/platform engineering role")
+        return reject("Excluded role family, leadership or entry level")
     if OTHER_LEVEL.search(job.title) or (job.level and OTHER_LEVEL.search(job.level)):
-        return reject("Explicit different level; no verified SDE2 mapping")
+        return reject("Explicit different level; no verified intermediate-equivalent mapping")
     primary = without_preferred(job.description)
+    duties = pipeline_duty(primary)
+    direct = DIRECT.search(job.title) and not re.search(r"\b(?:software|backend|full[- ]?stack)\b", job.title, re.I)
+    if not direct and not duties:
+        return reject("No evidence of hands-on data pipeline or production transformation responsibilities")
+    if LEADERSHIP.search(primary):
+        return reject("People/team leadership responsibilities")
+    if not duties and re.search(r"\b(?:build|create|design|develop|maintain)\s+(?:\w+\s+){0,3}"
+                                r"(?:dashboards?|web applications?|backend (?:services|apis))\b", primary, re.I):
+        return reject("Responsibilities describe a different primary role")
     designation = (
         r"\b(?:as (?:an?|the)|we are (?:seeking|looking for|hiring)|"
         r"this (?:role|position) (?:is|requires))\s+"
         r"(?:(?:an?|experienced|passionate|skilled|senior|talented|motivated|and)\s+){0,8}"
         r"(?:embedded(?:\s+(?:linux|software|systems)){0,2}|firmware|hardware|asic|rtl|"
         r"qa|quality assurance|test automation)\s+(?:engineers?|developers?)\b")
-    duties = (
+    unrelated_duties = (
         r"\b(?:develop(?:ment|ing)?|design(?:ing)?|implement(?:ing|ation)?)"
         r"(?:\s+(?:and|of|a|the|low[- ]level|new|system|cpu|boot)){0,6}\s+firmware\b"
         r"(?!\s+(?:tools?|infrastructure|frameworks?|services?))|"
         r"\bexperience\s+(?:with|in|of)\s+embedded (?:software|linux|systems)\b"
         r"(?!\s+(?:development\s*,?\s*)?or\b)|"
         r"\b(?:performs?|conducts?|executes?)\b.{0,60}\b(?:pre[- ]|post[- ])?silicon verification\b")
-    if re.search(designation, primary, re.I) or re.search(duties, primary, re.I):
+    if re.search(designation, primary, re.I) or re.search(unrelated_duties, primary, re.I):
         return reject("Explicit unrelated primary specialty or mandatory embedded experience")
     if job.country and job.country.upper() not in ("IN", "IND", "INDIA"):
         return reject("Explicit country is outside India")
@@ -128,6 +151,7 @@ def evaluate(job: Job, require_verified=True) -> bool:
         return reject("Location names an outside-India country")
     if not INDIA.search(job.location) and (job.country or "").upper() not in ("IN", "IND", "INDIA"):
         return reject("India location unverified; remote alone is insufficient")
+    job.evidence.append("Hands-on data pipeline or transformation duties" if duties else "Explicit Data Engineer title")
     job.evidence.append("Official location: " + job.location)
     job.experience = experience(requirements(job))
     years = experience_matches(requirements(job))
@@ -149,14 +173,15 @@ def evaluate(job: Job, require_verified=True) -> bool:
         return reject("Full-time employment unavailable")
     job.evidence.append("Explicit full-time employment")
     level = LEVEL2.search(job.title)
-    metadata_level = re.search(r"\b(mid[- ]level|intermediate|sde\s*2|engineer\s*ii)\b",
+    metadata_level = re.search(r"\b(mid[- ]level|intermediate|(?:engineer|sde)\s*(?:ii|2))\b",
                                job.level or "", re.I)
     # Corporate banking/trading ranks are not portable software-engineering levels.
     rank_review = job.company in FINANCIAL_RANKS and (
         not (level or metadata_level) or re.search(
             r"\b(?:vice president|v\.?p\.?|a\.?v\.?p\.?)\b",
             job.title + " " + (job.level or ""), re.I))
-    review = bool(rank_review)
+    senior_ambiguous = SENIOR.search(job.title) and not duties
+    review = bool(rank_review or senior_ambiguous)
     if job.minimum_experience is not None:
         job.evidence.append("Stated required minimum: {} years (target up to 4)".format(job.minimum_experience))
     elif (level or metadata_level) and not SENIOR.search(job.title):
@@ -176,7 +201,9 @@ def evaluate(job: Job, require_verified=True) -> bool:
     job.tier = "needs_review" if review else "confirmed"
     classify(job)
     if review:
-        job.rejection = ("Needs review: banking/trading rank has no explicit SDE2-equivalent mapping"
-                         if rank_review else "Needs review: stated required experience unavailable")
+        job.rejection = ("Needs review: banking/trading rank lacks verified intermediate engineering equivalence"
+                         if rank_review else "Needs review: senior hands-on scope unavailable"
+                         if senior_ambiguous else "Needs review: stated required experience unavailable")
+        job.fit_reasons.append(job.rejection)
         return False
     return True

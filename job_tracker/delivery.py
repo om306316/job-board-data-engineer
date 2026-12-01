@@ -4,10 +4,10 @@ import html
 import json
 import os
 import subprocess
-from datetime import datetime
 from pathlib import Path
 
 from .digest import description, rank, render
+from .eligibility import confirmed
 from .models import Job, canonical, now
 from .store import StateError
 
@@ -53,13 +53,12 @@ def prepare(store, pending, config):
     jobs = [Job(**json.loads(row["data"])) for row in store.db.execute(
         """SELECT j.data FROM jobs j JOIN outbox_jobs o
            ON j.company=o.company AND j.job_id=o.job_id
-           WHERE o.digest_id=? AND j.eligible=1 AND j.notification_status='pending'""", (identifier,))]
-    if not jobs or len(jobs) != payload["job_count"]:
+           WHERE o.digest_id=? AND j.active=1 AND j.eligible=1 AND j.notification_status='pending'""", (identifier,))]
+    if not jobs or len(jobs) != payload.get("job_count") or not all(confirmed(j) for j in jobs):
         raise StateError("Pending digest membership changed; refresh sources before delivery")
     jobs.sort(key=rank)
-    payload = render(jobs)
-    date = datetime.strptime(payload["date"], "%Y-%m-%d").strftime("%d %b %Y")
-    subject = "New SDE2 Job Openings in India \u2013 {} \u2013 {} Jobs".format(date, len(jobs))
+    payload = render(jobs, discoveries=store.discoveries(jobs))
+    subject = payload["subject"]
     coverage = json.loads(pending["payload"])["coverage"]
     limited = ["{} ({})".format(c["company"], c["status"])
                for c in coverage if c["status"] != "complete"]

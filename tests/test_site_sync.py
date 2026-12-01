@@ -103,8 +103,8 @@ class SyncTests(unittest.TestCase):
         self.store.close()
         self.temp.cleanup()
     def save(self, ids, status="complete"):
-        jobs = [Job("Example", i, "Software Engineer II", "https://example.com/"+i, "India",
-                    "3 years API software development", employment="Full-time",
+        jobs = [Job("Example", i, "Data Engineer II", "https://example.com/"+i, "India",
+                    "3 years of data engineering experience", employment="Full-time",
                     tier="confirmed", verified=True, minimum_experience=3) for i in ids]
         run = self.store.start_run()
         return self.store.save_run(run, [Coverage("Example", status, "official", len(jobs),
