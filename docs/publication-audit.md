@@ -126,6 +126,31 @@ The observed first collection took about 90 minutes.
 This local audit authorized publication of this exact sanitized snapshot. It
 was published by fast-forward-only commit
 `83c30fb6008b4f66cb96f9eb31d0f494f9efb50f` on `tracker-state`, after the branch
-allowlist check. This does not prove a GitHub-hosted run or a scheduled run. The
-manual WIF/cloud refresh and owner sign-ins remain separate checks. The workflow
-is still disabled and no natural scheduled run has been observed.
+allowlist check.
+
+## First hosted manual refresh (2026-12-01 UTC)
+
+[GitHub Actions run 46744691401](https://github.com/om306316/job-board-data-engineer/actions/runs/46744691401)
+completed successfully in 60m43s on `main` commit
+`8e30d6c9e51d40322a9c20a466a9adc03c235a52`. Target verification, real WIF
+authentication, durable-history restore, Firestore sync, receipt creation,
+state persistence, coverage generation, sanitization and upload all succeeded.
+The run was **manual** (`workflow_dispatch`), not scheduled.
+
+The run recorded 73 complete, 158 incomplete and 34 failed outcomes from all
+265 sources; 50 confirmed results and 14 review candidates. Firestore retained
+the baseline and now has 89 confirmed job records. The refresh wrote 10 job
+documents plus tracker metadata; the second sync wrote zero. The workflow's
+fast-forward-only state commit is
+`f4072928d6e0f7d5eb062fb6842c62374f337b42`; its snapshot SHA-256 is
+`c1df68d37c089ff80a14c5c5df3576f5d3b29f253f8265ad11a2f34b069a16d7`.
+
+The restored state and all six actual uploaded artifacts were audited: 530
+coverage rows, 16,078 job rows, 16,079 URL rows, two runs and zero outbox rows;
+32,697 database/text values checked with zero private identity or credential
+findings. The 316,754-character public workflow log was also checked for
+candidate/owner identifiers, secrets and old-target references, with no findings.
+
+The refresh workflow and gate are now enabled. Both owners' actual Google
+sign-ins are still unverified, and no natural scheduled run has yet been
+observed; the manual run does not count as schedule evidence.

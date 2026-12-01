@@ -37,8 +37,11 @@ listeners. It does not collect jobs or launch a GitHub workflow. Until the first
 tracker sync writes `trackerMeta/status.lastRefreshed`, the page correctly shows
 the setup-pending message and no counts. The first local sync is complete; its
 audited snapshot is published to `tracker-state` at
-`83c30fb6008b4f66cb96f9eb31d0f494f9efb50f`. The first hosted manual refresh is
-still pending.
+`83c30fb6008b4f66cb96f9eb31d0f494f9efb50f`. The first hosted manual refresh
+succeeded in [run 46744691401](https://github.com/om306316/job-board-data-engineer/actions/runs/46744691401);
+the workflow and gate are enabled. Its state commit is
+`f4072928d6e0f7d5eb062fb6842c62374f337b42`. No natural scheduled run has yet
+been observed.
 
 Receipt rules (implemented in `job_tracker.cloud`): a success at or after 09:00
 IST suppresses the backup; a pre-09:00 success does not; manual dispatch always
@@ -190,6 +193,17 @@ Verified in the new production project:
   the committed rules; anonymous membership, capability and status reads are denied.
 - Exact WIF condition/mapping, the repository-scoped impersonation binding,
   the sync account's sole `roles/datastore.user` project role, and no user keys.
+- The hosted manual run completed in 60m43s. Pinned-target verification, actual
+  Google WIF authentication, history restore, Firestore refresh, idempotency,
+  state persistence, report sanitization and artifact upload all succeeded.
+- The run recorded 73 complete, 158 incomplete and 34 failed employer outcomes;
+  50 confirmed results and 14 review candidates. The site had 89 confirmed
+  records after refresh, with 10 job-document writes plus metadata and zero
+  writes on the repeat sync. Its `tracker-state` commit is recorded above.
+- The actual snapshot and six uploaded artifacts passed the local privacy audit;
+  the hosted run logs had no candidate/owner identity, credential or legacy-target
+  matches. Snapshot SHA-256:
+  `c1df68d37c089ff80a14c5c5df3576f5d3b29f253f8265ad11a2f34b069a16d7`.
 
 Separate acceptance checks (record actual evidence, never infer from deployment):
 
@@ -198,14 +212,11 @@ Separate acceptance checks (record actual evidence, never infer from deployment)
   was done: `actionlint` 1.7.12 (downloaded temporarily, not committed) exited 0
   on `refresh.yml`; it does not evaluate hosted behavior. A successful manual run
   verifies its executed path, not rare queueing or timeout behavior.
-- Actual Google STS exchange and service-account access from the pinned workflow,
-  rather than only local claim fixtures and deployed policy inspection.
 - Each real owner's Google login and shared controls. Two-owner nonempty tracking
   and concurrency are emulator-verified; production membership alone is not a login.
-- Real refresh duration, quota use, `tracker-state` growth, and the natural
-  schedule. **A manual run never proves a scheduled run occurred.**
-- That no private data remains in raw state/logs (it is treated as private; only
-  sanitized artifacts are intended to be shared).
+- Quota use, `tracker-state` growth and the natural schedule. **A manual run
+  never proves a scheduled run occurred.**
+- Continued privacy review of public state/artifacts/logs after future changes.
 
 ## 7. Routine operations
 

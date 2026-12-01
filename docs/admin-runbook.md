@@ -13,9 +13,13 @@ https://data-engineer-job-radar.web.app/; anonymous protected reads are denied.
 The first local baseline has synced 86 confirmed job records to Firestore and
 passed the prepublication snapshot/artifact audit; the sanitized snapshot is
 published to `tracker-state` at
-`83c30fb6008b4f66cb96f9eb31d0f494f9efb50f`. The first manual cloud refresh is
-next. Actual owner sign-in and a natural scheduled refresh remain separate
-acceptance checks. The workflow and its enable flag are still disabled. Every deployment
+`83c30fb6008b4f66cb96f9eb31d0f494f9efb50f`. The first hosted manual refresh
+([run 46744691401](https://github.com/om306316/job-board-data-engineer/actions/runs/46744691401))
+succeeded, including WIF authentication and state persistence; the latest
+`tracker-state` commit is
+`f4072928d6e0f7d5eb062fb6842c62374f337b42`. The workflow and refresh gate are
+enabled. Actual owner sign-in and a natural scheduled refresh remain separate
+acceptance checks. Every deployment
 command in this runbook is for a human administrator. The setup helper does not
 run `gcloud` or `firebase` or provision cloud resources, and
 `python infra/data_radar_infra.py plan` only prints commands. The helper makes

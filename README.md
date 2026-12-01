@@ -7,9 +7,9 @@ resume, account membership, database, mail configuration or Firebase credentials
 
 See [template provenance](docs/provenance.md) for the exact upstream revision.
 Installing the code alone performs no live collection or email delivery. The
-deployed workspace and first locally collected baseline are recorded below. The
-automated refresh workflow remains disabled until the audited snapshot is
-published and the first manual cloud refresh succeeds.
+deployed workspace, audited baseline and first hosted refresh are recorded below.
+The refresh workflow is enabled; its first manual cloud run succeeded. The first
+natural scheduled run has not yet been observed.
 
 [Open the deployed tracker](https://data-engineer-job-radar.web.app/) and continue
 with an approved Google account. Production Hosting, Google-only Auth configuration,
@@ -27,9 +27,9 @@ private in Firestore and never ship in this repository or frontend bundle.
 
 [Refresh operations](docs/operations.md) covers manual dispatch, the 09:00 IST
 primary and 09:47 IST recovery schedules, quota monitoring, failure recovery
-and reading the separate manual/scheduled evidence. The schedules are declared
-but the job cannot run without `DATA_RADAR_REFRESH_ENABLED=true` and matching
-target pins. An emulator run is not evidence that the schedule fired.
+and reading the separate manual/scheduled evidence. The production pins and
+refresh gate are configured. An emulator or manual run is not evidence that
+the schedule fired.
 
 [Matching and ranking](docs/matching.md) explains confirmed versus review-only
 openings, four-year stretches, stack gaps and the strong-fit gates.
