@@ -1,6 +1,7 @@
 import importlib.util
 import io
 import json
+import re
 import subprocess
 import tempfile
 import threading
@@ -259,6 +260,119 @@ class PlanTests(unittest.TestCase):
         self.assertIn("not approved", err)
         with patch("subprocess.run", side_effect=AssertionError("no process may start")):
             self.plan("posix")
+
+
+class WorkloadIdentityPolicyTests(unittest.TestCase):
+    """Evaluates the *rendered* provider policy against claim fixtures.
+
+    The evaluator understands only ``==``, ``in [...]`` and ``&&`` and rejects anything else, so
+    these tests prove the rendered text accepts the intended claims and rejects others under the
+    documented claim names. They do not stand in for Google's own evaluation.
+    """
+
+    WORKFLOW = "om306316/job-board-data-engineer/.github/workflows/refresh.yml@refs/heads/main"
+
+    @staticmethod
+    def claims(**changes):
+        # A normal (non-reusable-workflow) run: no job_workflow_ref / job_workflow_sha claims.
+        value = {
+            "iss": "https://token.actions.githubusercontent.com",
+            "aud": "https://github.com/om306316",
+            "sub": "repo:om306316/job-board-data-engineer:ref:refs/heads/main",
+            "actor": "github-actions[bot]", "actor_id": "41898282",
+            "repository": "om306316/job-board-data-engineer", "repository_id": "1479396801",
+            "repository_owner": "om306316", "repository_owner_id": "69048196",
+            "repository_visibility": "private", "ref": "refs/heads/main", "ref_type": "branch",
+            "sha": "0" * 40, "head_ref": "", "base_ref": "", "event_name": "schedule",
+            "workflow": "Refresh", "workflow_ref": WorkloadIdentityPolicyTests.WORKFLOW,
+            "workflow_sha": "0" * 40, "run_id": "1", "run_number": "1", "run_attempt": "1",
+            "runner_environment": "github-hosted"}
+        value.update(changes)
+        return {k: v for k, v in value.items() if v is not None}
+
+    def rendered(self, shell):
+        out = PlanTests.plan(self, shell)
+        line = next(l for l in out.splitlines() if "providers create-oidc" in l)
+        condition = re.search(r'--attribute-condition="([^"]+)"', line).group(1)
+        mapping = re.search(r"--attribute-mapping='([^']+)'", line).group(1)
+        return condition, mapping
+
+    @staticmethod
+    def evaluate(condition, claims):
+        for term in condition.split(" && "):
+            match = re.fullmatch(r"assertion\.(\w+) == '([^']*)'", term)
+            member = re.fullmatch(r"assertion\.(\w+) in \[((?:'[^']*'(?:,'[^']*')*))\]", term)
+            if match:
+                name, wanted = match.group(1), {match.group(2)}
+            elif member:
+                name, wanted = member.group(1), set(re.findall(r"'([^']*)'", member.group(2)))
+            else:
+                raise AssertionError("unsupported condition term: " + term)
+            if name not in claims or claims[name] not in wanted:
+                return False
+        return True
+
+    @staticmethod
+    def attributes(mapping, claims):
+        result = {}
+        for pair in mapping.split(","):
+            target, source = pair.split("=")
+            name = source.split("assertion.", 1)[1]
+            if name not in claims:
+                raise AssertionError("mapping needs a claim a normal run does not carry: " + name)
+            result[target] = claims[name]
+        return result
+
+    def test_rendered_policy_uses_workflow_ref_not_job_workflow_ref(self):
+        for shell in ("posix", "powershell"):
+            with self.subTest(shell=shell):
+                condition, mapping = self.rendered(shell)
+                self.assertIn("assertion.workflow_ref == '" + self.WORKFLOW + "'", condition)
+                self.assertIn("attribute.workflow_ref=assertion.workflow_ref", mapping)
+                self.assertNotIn("job_workflow", condition + mapping)
+                repository = json.loads((ROOT / "infra" / "target.json").read_text(encoding="utf-8"))["repository"]
+                self.assertEqual(condition, infra.wif_attribute_condition(repository))
+
+    def test_policy_accepts_normal_scheduled_and_manual_runs_without_job_workflow_ref(self):
+        for shell in ("posix", "powershell"):
+            condition, mapping = self.rendered(shell)
+            for event in ("schedule", "workflow_dispatch"):
+                with self.subTest(shell=shell, event=event):
+                    claims = self.claims(event_name=event)
+                    self.assertNotIn("job_workflow_ref", claims)
+                    self.assertTrue(self.evaluate(condition, claims))
+                    attributes = self.attributes(mapping, claims)
+                    self.assertEqual(attributes["attribute.repository_id"], "1479396801")
+                    self.assertEqual(attributes["attribute.workflow_ref"], self.WORKFLOW)
+
+    def test_policy_rejects_other_workflow_repository_owner_branch_and_event(self):
+        condition, _ = self.rendered("posix")
+        other_branch = "om306316/job-board-data-engineer/.github/workflows/refresh.yml@refs/heads/feature"
+        rejected = {
+            "different workflow file": self.claims(
+                workflow_ref=self.WORKFLOW.replace("refresh.yml", "other.yml")),
+            "different repository id": self.claims(repository_id="1479396802"),
+            "different owner id": self.claims(repository_owner_id="69048197"),
+            "same names, other repository": self.claims(
+                repository_id="1", workflow_ref=self.WORKFLOW.replace("job-board-data-engineer", "copy")),
+            "feature branch": self.claims(ref="refs/heads/feature", workflow_ref=other_branch),
+            "main ref, feature workflow ref": self.claims(workflow_ref=other_branch),
+            "tag ref": self.claims(ref="refs/tags/v1", ref_type="tag"),
+            "pull request event": self.claims(event_name="pull_request"),
+            "push event": self.claims(event_name="push"),
+            "dynamic dependabot event": self.claims(event_name="dynamic"),
+            "missing workflow_ref claim": self.claims(workflow_ref=None),
+            "missing repository id claim": self.claims(repository_id=None),
+        }
+        for name, claims in rejected.items():
+            with self.subTest(name):
+                self.assertFalse(self.evaluate(condition, claims))
+        self.assertTrue(self.evaluate(condition, self.claims()))
+
+    def test_principal_binds_only_the_pinned_numeric_repository(self):
+        out = PlanTests.plan(self, "posix")
+        self.assertIn("/attribute.repository_id/1479396801", out)
+        self.assertNotIn("attribute.workflow_ref/", out)
 
 
 class FakeRemote:
