@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from html import unescape
 from html.parser import HTMLParser
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, quote, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -152,7 +153,7 @@ class Http:
                         Http.workday_not_before = max(Http.workday_not_before, time.monotonic() + seconds)
                 self.wait_seconds += seconds
                 time.sleep(seconds)
-            except (URLError, TimeoutError, OSError) as exc:
+            except (URLError, TimeoutError, OSError, HTTPException) as exc:
                 if attempt == self.retries:
                     raise SourceError("{}: {}".format(url, exc), "portal_unavailable") from exc
                 self.wait_seconds += 2 ** attempt

@@ -60,6 +60,12 @@ a replaced pending manual dispatch must be re-triggered.
 | `1` (all sources failed or any other error) | job fails; no receipt; state is still persisted |
 | owner document missing/invalid | fails **before any Firestore write** |
 
+Truncated or malformed HTTP responses use the existing bounded transport retries;
+exhaustion becomes an explicit `portal_unavailable` source outcome rather than
+escaping the collection worker. This handling was added after the initial live
+baseline encountered `http.client.IncompleteRead`. The interrupted attempt was
+not published or represented as a successful collection.
+
 `coverage-report` runs only after a successful refresh, so a failed run never
 publishes a stale earlier run as if it were new. If the report step itself
 fails, the job turns red even though the receipt and state are already persisted.

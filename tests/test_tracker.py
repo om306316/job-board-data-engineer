@@ -3,8 +3,9 @@ import sqlite3
 import tempfile
 import unittest
 from dataclasses import replace
+from http.client import BadStatusLine, IncompleteRead
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
 
 from job_tracker.__main__ import connector_payload, export_pending, main
@@ -593,6 +594,33 @@ class SourceTests(unittest.TestCase):
                 http.get(self.company.career_url)
         self.assertEqual(request.call_count, 1)
         self.assertEqual(failure.exception.kind, "source_rate_limited")
+
+    def test_truncated_response_retries_without_using_partial_body(self):
+        http = Http(self.company, retries=1)
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.url = self.company.career_url
+        response.read.side_effect = [IncompleteRead(b"partial", 20), b'{"jobs": []}']
+        with patch.object(http.opener, "open", return_value=response), \
+                patch("job_tracker.sources.time.sleep"):
+            self.assertEqual(http.json(self.company.career_url), {"jobs": []})
+        self.assertEqual(http.request_count, 2)
+
+    def test_exhausted_http_protocol_errors_are_failed_coverage(self):
+        for error in (IncompleteRead(b"partial", 20), BadStatusLine("invalid status")):
+            with self.subTest(error=type(error).__name__):
+                http = Http(self.company, retries=2)
+                response = MagicMock()
+                response.__enter__.return_value = response
+                response.url = self.company.career_url
+                response.read.side_effect = error
+                with patch.object(http.opener, "open", return_value=response), \
+                        patch("job_tracker.sources.time.sleep"):
+                    result = collect(self.company, http=http)
+                self.assertEqual(http.request_count, 3)
+                self.assertEqual((result.status, result.failure_kind, result.eligible),
+                                 ("failed", "portal_unavailable", 0))
+                self.assertTrue(result.errors)
 
     def test_workday_pacing_and_cooldown_are_shared_between_tenants(self):
         first = Http(Company("One", "https://one.wd5.myworkdayjobs.com/External", "workday"), retries=0)
