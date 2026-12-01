@@ -75,8 +75,9 @@ def classify(job):
     platform = bool(skills & {"Databricks", "Azure Data Factory", "Airflow", "Delta Lake/lakehouse", "AEP"})
     pipeline = bool(skills & {"ETL/ELT", "Orchestration", "Data modeling", "Data quality", "Pipeline operations", "XDM"})
     gaps = mandatory_gaps(job)
-    job.fit = "strong" if (job.verified and job.tier == "confirmed" and compute and platform and pipeline
-                           and job.fit_score >= 45 and job.minimum_experience in (1, 2, 3) and not gaps) else "aligned"
+    strong_stack = compute and platform and pipeline and job.fit_score >= 45
+    job.fit = ("review" if job.tier == "needs_review" else "strong" if job.verified and job.tier == "confirmed"
+               and strong_stack and job.minimum_experience in (1, 2, 3) and not gaps else "aligned")
     job.fit_reasons = ["Posting mentions " + name for name in job.matched_skills[:4]]
     if "Microsoft Fabric" in skills:
         job.fit_reasons.append("Microsoft Fabric is listed; advanced features are not evidenced")
@@ -90,3 +91,5 @@ def classify(job):
         job.fit_reasons.append("Required but not evidenced by profile: " + ", ".join(gaps))
     if not skills:
         job.fit_reasons.append("No specific technology overlap evidenced")
+    elif job.fit == "aligned" and not strong_stack:
+        job.fit_reasons.append("Below the strong-fit gate for compute, platform and pipeline overlap")

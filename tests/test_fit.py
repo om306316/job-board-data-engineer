@@ -20,10 +20,11 @@ class FitTests(unittest.TestCase):
     def test_strong_requires_compute_platform_pipeline_score_and_experience(self):
         self.assertEqual(self.candidate().fit, "strong")
         for kwargs in ({"minimum_experience":4}, {"minimum_experience":None},
-                       {"verified":False}, {"tier":"needs_review"},
+                       {"verified":False},
                        {"description":"Java Python REST APIs SQL microservices Kubernetes CI/CD"},
                        {"required_qualifications":"Must know Snowflake and dbt."}):
             self.assertEqual(self.candidate(**kwargs).fit, "aligned")
+        self.assertEqual(self.candidate(tier="needs_review").fit, "review")
 
     def test_gaps_and_listed_tools_are_not_claimed_as_experience(self):
         gap = self.candidate(required_qualifications="3 years experience. Required: AWS, Snowflake and dbt.")

@@ -241,7 +241,7 @@ def collect_inventory(company, http):
             seen[pid] = identity
             requisitions.add(identifier)
             http.seen_count = len(seen)
-            if not potential_role(title) or OTHER_LEVEL.search(title):
+            if not potential_role(title, company.name) or OTHER_LEVEL.search(title):
                 continue
             job = Job(company.name, identifier, title, url, "; ".join(row["locations"]), "",
                       source_kind="eightfold_apply",

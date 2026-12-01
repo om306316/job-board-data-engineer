@@ -56,6 +56,15 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(deliver(self.store, self.config,
                                 transport=lambda *_: self.fail("unexpected send"))["job_count"], 0)
 
+    def test_pending_from_before_latest_cloud_run_cannot_be_sent(self):
+        identifier = self.save("old")
+        self.store.save_run(self.store.start_run(), [Coverage("Example","failed","official")], prepare_digest=False)
+        with self.assertRaisesRegex(StateError, "stale"):
+            deliver(self.store, self.config, transport=lambda *_: self.fail("unexpected send"))
+        with self.assertRaisesRegex(StateError, "stale"):
+            self.store.claim(identifier)
+        self.assertEqual(self.store.pending()["status"], "pending")
+
     def test_dry_run_creates_csv_without_claim_or_send(self):
         self.save("old")
         result = deliver(self.store, self.config, dry_run=True,

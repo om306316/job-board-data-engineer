@@ -69,10 +69,10 @@ class CloudStateTests(unittest.TestCase):
                 ("2026-12-01T04:00:00Z", False),
             ):
                 with self.subTest(completed=completed):
-                    record_success(receipt, "123", completed)
+                    record_success(receipt, "123", completed, current)
                     self.assertEqual(schedule_decision(receipt, "schedule", current)[0], refresh)
                     self.assertTrue(schedule_decision(receipt, "workflow_dispatch", current)[0])
-            record_success(receipt, "123", "2026-12-01T03:30:00Z")
+            record_success(receipt, "123", "2026-12-01T03:30:00Z", current)
             tomorrow = datetime(2026, 12, 2, 3, 30, tzinfo=timezone.utc)
             self.assertTrue(schedule_decision(receipt, "schedule", tomorrow)[0])
 
@@ -116,6 +116,8 @@ class CloudStateTests(unittest.TestCase):
                     schedule_decision(receipt, "workflow_dispatch", current)
             with self.assertRaises(StateError):
                 record_success(receipt, "not-a-run-id")
+            with self.assertRaisesRegex(StateError, "future"):
+                record_success(receipt, "123", "2026-12-01T04:17:01Z", current)
             with self.assertRaises(StateError):
                 schedule_decision(receipt, "push", current)
 

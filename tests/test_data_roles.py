@@ -41,6 +41,22 @@ class DataRoleTests(unittest.TestCase):
             role = candidate(title, duties="Build dashboards in SQL. Our company builds data pipelines.")
             self.assertFalse(evaluate(role), title)
             self.assertEqual(role.tier, "excluded")
+        self.assertFalse(evaluate(candidate("Software Engineer II", duties=
+            "Build checkout services. About us: We build data pipelines for retailers.")))
+        self.assertFalse(evaluate(candidate("Software Engineer II", duties=
+            "Develop mobile apps. Required qualifications: experience building data pipelines.")))
+
+    def test_complete_requirement_and_conflicting_type_remain_visible(self):
+        role = candidate("Data Engineer2")
+        role.required_qualifications = "At least 3-6 years of data engineering experience with large-scale ingestion."
+        self.assertTrue(evaluate(role))
+        self.assertEqual(role.experience, role.required_qualifications)
+        role.required_qualifications = "More than 4 years of engineering experience."
+        self.assertFalse(evaluate(role))
+        for employment in ("not full-time", "part_time"):
+            role = candidate()
+            role.employment = employment
+            self.assertFalse(evaluate(role))
 
     def test_senior_scope_and_stretch(self):
         role = candidate("Senior Data Engineer")
@@ -63,6 +79,14 @@ class DataRoleTests(unittest.TestCase):
         self.assertFalse(evaluate(role))
         self.assertEqual(role.tier, "needs_review")
         self.assertIsNone(render([role]))
+        for title in ("Analyst", "Associate", "Vice President"):
+            bank = candidate(title)
+            bank.company = "Goldman Sachs"
+            self.assertFalse(evaluate(bank))
+            self.assertEqual(bank.tier, "needs_review")
+            bank.description = "Prepare investment reports. 3 years of experience."
+            self.assertFalse(evaluate(bank))
+            self.assertEqual(bank.tier, "excluded")
 
     def test_eligible_only_in_snapshot_and_pending_membership(self):
         with tempfile.TemporaryDirectory() as directory:

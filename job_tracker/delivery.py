@@ -7,8 +7,7 @@ import subprocess
 from pathlib import Path
 
 from .digest import description, rank, render
-from .eligibility import confirmed
-from .models import Job, canonical, now
+from .models import canonical, now
 from .store import StateError
 
 
@@ -50,12 +49,7 @@ def configuration(directory):
 def prepare(store, pending, config):
     identifier = pending["id"]
     payload = json.loads(pending["payload"])
-    jobs = [Job(**json.loads(row["data"])) for row in store.db.execute(
-        """SELECT j.data FROM jobs j JOIN outbox_jobs o
-           ON j.company=o.company AND j.job_id=o.job_id
-           WHERE o.digest_id=? AND j.active=1 AND j.eligible=1 AND j.notification_status='pending'""", (identifier,))]
-    if not jobs or len(jobs) != payload.get("job_count") or not all(confirmed(j) for j in jobs):
-        raise StateError("Pending digest membership changed; refresh sources before delivery")
+    jobs = store.pending_members(identifier, payload)
     jobs.sort(key=rank)
     payload = render(jobs, discoveries=store.discoveries(jobs))
     subject = payload["subject"]

@@ -202,7 +202,7 @@ def inventory(company, http, url=None, first_page=None):
         http.discovery_failure_kind = "incomplete_enumeration"
         http.discovery_errors.append("SAP unique listing count does not equal the last reported total")
     for application_url, title in listings:
-        if not potential_role(title) or OTHER_LEVEL.search(title):
+        if not potential_role(title, company.name) or OTHER_LEVEL.search(title):
             continue
         try:
             final, raw = http.get(application_url)

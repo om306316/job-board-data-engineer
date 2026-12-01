@@ -13,9 +13,9 @@ INDIA = re.compile(
 EXCLUDED = re.compile(
     r"\b(intern(?:ship)?s?|graduates?|new[- ]grads?|entry[- ]level|junior|fresher|"
     r"staff|principal|distinguished|lead|manager|director|"
-    r"head|architect|apprentice)\b|\b(?:sde|engineer)\s*[- ]?(?:i|1)\b", re.I)
-DIRECT = re.compile(r"\bdata[\s-]+engineers?\b", re.I)
-ENGINEERING = re.compile(r"\b(?:engineers?|engineering|developers?|programmers?|"
+    r"head|architect|apprentice)\b|\b(?:sde|engineer|developer|level)\s*[- ]?(?:i|1)\b", re.I)
+DIRECT = re.compile(r"\bdata[\s-]+engineers?(?=\b|2\b)", re.I)
+ENGINEERING = re.compile(r"\b(?:engineers?(?:[1-9])?|engineering|developers?|programmers?|"
                          r"member of technical staff|mts|sde(?:[- ]?(?:ii|2))?)\b", re.I)
 LEVEL2 = re.compile(r"\b(?:engineer|developer|sde)\s*[- ,]?(?:ii|2)\b|\bintermediate\b", re.I)
 ROLE_OBJECT = (r"(?:\b(?:data|etl|elt|ingestion|streaming|batch|warehouse|lakehouse|transformation)"
@@ -57,7 +57,8 @@ SPECIALTY = re.compile(
     r"\b(?:hardware|asic|firmware|embedded|silicon|rtl|verification engineer|"
     r"research scientist|data scien(?:tist|ce)|quality assurance|qa(?:[- ]only)?|sdet|"
     r"software (?:test|quality)|test engineer|engineer in test|test automation)\b", re.I)
-OTHER_LEVEL = re.compile(r"\b(?:engineer|developer|sde|staff|mts)\s*[- ,]?(?:iii|iv|v|[3-9])\b", re.I)
+OTHER_LEVEL = re.compile(r"\b(?:engineer|developer|sde|staff|mts|level)\s*[- ,]?"
+                         r"(?:iii|iv|v|vi{1,3}|ix|x|[3-9]|\d{2,})\b", re.I)
 SENIOR = re.compile(r"\b(?:senior|sr\.?)\b", re.I)
 FINANCIAL_RANKS = frozenset((
     "Goldman Sachs", "JPMorgan Chase", "Morgan Stanley", "Deutsche Bank", "American Express",
@@ -67,20 +68,28 @@ FINANCIAL_RANKS = frozenset((
 ))
 
 
-def potential_role(title):
+def potential_role(title, company=None):
     masked = re.sub(r"\bmember (?:of )?technical staff\b", "engineer", title, flags=re.I)
     # This is an inventory prefilter, not a confirmation based on the title.
-    return bool((ENGINEERING.search(title) or re.search(r"\b(?:etl|elt|pyspark|databricks|aep|"
+    bank_title = company in FINANCIAL_RANKS and re.fullmatch(
+        r"(?:senior |assistant )?(?:analyst|associate|vice president|v\.?p\.?)", title.strip(), re.I)
+    return bool((bank_title or ENGINEERING.search(title) or re.search(r"\b(?:etl|elt|pyspark|databricks|aep|"
                 r"customer data platform|data platform|data integration)\b", title, re.I))
                 and not (EXCLUDED.search(masked) or SPECIALTY.search(title) or UNRELATED.search(title)))
 
 
 def pipeline_duty(description):
-    for sentence in re.split(r"[.!?;\n]", description):
-        if re.search(r"\b(?:our (?:company|clients|platform|products?|customers)|we (?:help|enable)|"
-                     r"about (?:us|the company)|partner(?:ing)? with|collaborat\w* with)\b", sentence, re.I):
+    sections = re.split(r"\b((?:key |job |primary )?responsibilities|what you(?:'ll| will) do|"
+                        r"your (?:role|duties)|(?:basic |minimum |required )?qualifications|"
+                        r"about (?:us|our company|the company)|who we are|benefits)\s*:?", description, flags=re.I)
+    content = sections[0] + ". " + ". ".join(body for heading, body in zip(sections[1::2], sections[2::2])
+                  if re.search(r"responsibilities|what you|your ", heading, re.I))
+    for sentence in re.split(r"[.!?;\n]", content):
+        if re.search(r"\b(?:our (?:company|clients|platform|products?|customers) (?:builds?|"
+                     r"develops?|offers?|enables?|helps?)|we (?:help|enable)|partner(?:ing)? with|"
+                     r"collaborat\w* with|experience (?:in |with )?(?:building|developing))\b", sentence, re.I):
             continue
-        if DUTY.search(sentence) or (MODEL_DUTY.search(sentence) and MODEL_OPS.search(description)):
+        if DUTY.search(sentence) or (MODEL_DUTY.search(sentence) and MODEL_OPS.search(content)):
             return True
     return False
 
@@ -91,8 +100,8 @@ def confirmed(job):
 
 
 def experience(description: str) -> Optional[str]:
-    matches = experience_matches(description)
-    return "; ".join(dict.fromkeys(m.group(0) for m in matches)) or None
+    clauses = re.split(r";|\n|(?<=[.!?])\s+", description)
+    return "; ".join(dict.fromkeys(s.strip() for s in clauses if experience_matches(s))) or None
 
 
 def experience_matches(description):
@@ -114,7 +123,7 @@ def evaluate(job: Job, require_verified=True) -> bool:
         return False
 
     masked_level = re.sub(r"member (?:of )?technical staff", "software engineer", job.level or "", flags=re.I)
-    if not potential_role(job.title) or EXCLUDED.search(masked_level):
+    if not potential_role(job.title, job.company) or EXCLUDED.search(masked_level):
         return reject("Excluded role family, leadership or entry level")
     if OTHER_LEVEL.search(job.title) or (job.level and OTHER_LEVEL.search(job.level)):
         return reject("Explicit different level; no verified intermediate-equivalent mapping")
@@ -153,17 +162,22 @@ def evaluate(job: Job, require_verified=True) -> bool:
         return reject("India location unverified; remote alone is insufficient")
     job.evidence.append("Hands-on data pipeline or transformation duties" if duties else "Explicit Data Engineer title")
     job.evidence.append("Official location: " + job.location)
-    job.experience = experience(requirements(job))
-    years = experience_matches(requirements(job))
+    mandatory = requirements(job)
+    job.experience = experience(mandatory)
+    years = experience_matches(mandatory)
     job.minimum_experience = max(
         (NUMBER_WORDS[m.group(1).lower()] if m.group(1).lower() in NUMBER_WORDS
          else int(m.group(1)) for m in years), default=None)
     if job.minimum_experience is not None and job.minimum_experience > 4:
         return reject("Required experience minimum exceeds 4 years")
+    if re.search(r"(?:\bmore than|\bover|>)\s*(?:4|four)\s*(?:years?|yrs?)\b", mandatory, re.I):
+        return reject("Required experience minimum exceeds 4 years")
     if job.minimum_experience == 0:
         return reject("Experience requirements indicate entry-level")
-    if re.search(r"\b(part[- ]time|contract(?:or)?|temporary|internship)\b",
-                 job.employment or "", re.I):
+    if (re.search(r"\b(part[-_ ]time|contract(?:or)?|temporary|internship|not full[-_ ]time)\b",
+                  job.employment or "", re.I) or re.search(
+            r"\b(?:not (?:a )?full[- ]time|full[- ]time contract|"
+            r"(?:job type|employment type)\s*[:=-]\s*(?:part[- ]time|contract|temporary))\b", primary, re.I)):
         return reject("Not full-time")
     fulltime = re.search(r"\bfull[\s_-]*time\b", job.employment or "", re.I)
     description_type = re.search(
@@ -175,7 +189,7 @@ def evaluate(job: Job, require_verified=True) -> bool:
     level = LEVEL2.search(job.title)
     metadata_level = re.search(r"\b(mid[- ]level|intermediate|(?:engineer|sde)\s*(?:ii|2))\b",
                                job.level or "", re.I)
-    # Corporate banking/trading ranks are not portable software-engineering levels.
+    # Corporate banking/trading ranks are not portable engineering levels.
     rank_review = job.company in FINANCIAL_RANKS and (
         not (level or metadata_level) or re.search(
             r"\b(?:vice president|v\.?p\.?|a\.?v\.?p\.?)\b",

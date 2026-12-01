@@ -5,7 +5,7 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
-from .digest import render
+from .digest import dated, local_date, render
 from .eligibility import confirmed, evaluate
 from .models import Coverage, Job, now
 
@@ -251,6 +251,22 @@ class Store:
             "SELECT first_discovered FROM jobs WHERE company=? AND job_id=?", (j.company, j.job_id)
         ).fetchone()[0] for j in jobs}
 
+    def pending_members(self, identifier, payload):
+        run = self.db.execute("SELECT id,finished FROM runs ORDER BY started DESC LIMIT 1").fetchone()
+        if not run or not run["finished"] or run["id"] != payload.get("run_id") or not (
+                dated(run["finished"]) and dated(run["finished"]).date().isoformat() == local_date()):
+            raise StateError("Pending digest is stale; refresh before delivery")
+        rows = self.db.execute("""SELECT j.data,j.company,j.job_id FROM jobs j JOIN outbox_jobs o
+                                 ON j.company=o.company AND j.job_id=o.job_id WHERE o.digest_id=?
+                                 AND j.active=1 AND j.eligible=1 AND j.notification_status='pending'
+                                 AND j.last_verified=?""", (identifier, run["finished"])).fetchall()
+        jobs = [Job(**json.loads(row["data"])) for row in rows]
+        if not jobs or len(jobs) != payload.get("job_count") or not all(
+                (job.company, job.job_id) == (row["company"], row["job_id"]) and confirmed(job)
+                for job, row in zip(jobs, rows)):
+            raise StateError("Pending digest is no longer verified and eligible; refresh before delivery")
+        return jobs
+
     def needs_review(self):
         latest = self.db.execute("SELECT id FROM runs ORDER BY started DESC LIMIT 1").fetchone()
         if not latest:
@@ -265,14 +281,9 @@ class Store:
             row = self.db.execute("SELECT * FROM outbox WHERE id=?", (identifier,)).fetchone()
             if not row or row["status"] != "pending":
                 raise StateError("Only a pending digest can be claimed")
-            members = self.db.execute("""SELECT j.data,j.active,j.eligible,j.notification_status FROM jobs j JOIN outbox_jobs o
-                                        ON j.company=o.company AND j.job_id=o.job_id
-                                        WHERE o.digest_id=?""", (identifier,)).fetchall()
             payload = json.loads(row["payload"])
-            if (not members or len(members) != payload.get("job_count") or any(
-                    not item["active"] or not item["eligible"] or item["notification_status"] != "pending"
-                    or not confirmed(Job(**json.loads(item["data"]))) for item in members)):
-                raise StateError("Pending digest is no longer verified and eligible; refresh before delivery")
+            jobs = self.pending_members(identifier, payload)
+            payload.update(render(jobs, discoveries=self.discoveries(jobs)))
             self._set_state(identifier, "sending")
             return payload
 
@@ -301,4 +312,4 @@ class Store:
                 coverage.append(item)
         return {"latest_run": dict(latest) if latest else None, "coverage": coverage,
                 "outbox": [dict(row) for row in self.db.execute(
-                    "SELECT id,created,status,receipt,error FROM outbox ORDER BY created")]}
+                    "SELECT id,created,status FROM outbox ORDER BY created")]}

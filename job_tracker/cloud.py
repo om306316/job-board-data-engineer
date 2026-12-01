@@ -66,11 +66,14 @@ def schedule_decision(receipt, event, current=None):
     return True, "No successful post-09:00 Asia/Kolkata refresh today"
 
 
-def record_success(receipt, run_id, completed=None):
+def record_success(receipt, run_id, completed=None, current=None):
     if not re.fullmatch(r"[1-9]\d*", str(run_id)):
         raise StateError("A valid successful GitHub run ID is required")
-    completed = completed or datetime.now(timezone.utc).isoformat()
+    current = current or datetime.now(timezone.utc)
+    completed = completed or current.isoformat()
     parsed = receipt_time(completed)
+    if parsed > current:
+        raise StateError("Successful-refresh receipt is in the future")
     receipt = Path(receipt)
     receipt.parent.mkdir(parents=True, exist_ok=True)
     value = {"version": 1, "github_run_id": str(run_id),

@@ -59,13 +59,13 @@ class Http:
     workday_lock = threading.Lock()
     workday_last_request = 0.0
     workday_not_before = 0.0
+    host_gate_lock = threading.Lock()
+    host_gates = {}
 
     def __init__(self, company: Company, timeout=20, retries=2):
         self.company = company
         self.timeout = timeout
         self.retries = retries
-        self.last_request = 0.0
-        self.lock = threading.Lock()
         self.opener = build_opener(RestrictedRedirect(self.allowed))
         self.request_count = 0
         self.wait_seconds = 0.0
@@ -99,8 +99,14 @@ class Http:
         for attempt in range(self.retries + 1):
             eightfold_source = self.company.kind in ("eightfold", "eightfold_apply")
             workday_source = self.company.kind == "workday"
-            with Http.eightfold_lock if eightfold_source else Http.workday_lock if workday_source else self.lock:
-                last = Http.eightfold_last_request if eightfold_source else Http.workday_last_request if workday_source else self.last_request
+            host = urlsplit(url).hostname
+            with Http.host_gate_lock:
+                if host not in Http.host_gates:
+                    Http.host_gates[host] = [threading.Lock(), 0.0]
+                gate = Http.host_gates[host]
+            with Http.eightfold_lock if eightfold_source else Http.workday_lock if workday_source else gate[0]:
+                last = (Http.eightfold_last_request if eightfold_source else
+                        Http.workday_last_request if workday_source else gate[1])
                 interval = 3.0 if eightfold_source else 2.0 if workday_source else .15
                 wait = max(0, interval - (time.monotonic() - last),
                            Http.workday_not_before - time.monotonic() if workday_source else 0)
@@ -111,7 +117,7 @@ class Http:
                 elif workday_source:
                     Http.workday_last_request = time.monotonic()
                 else:
-                    self.last_request = time.monotonic()
+                    gate[1] = time.monotonic()
             req = Request(url, data=body, headers={
                 "User-Agent": "IndiaJobTracker/1.0 (public careers read-only)",
                 "Accept": "application/json,text/html",
@@ -717,7 +723,7 @@ def workday_inventory(company, http, url):
                 http.discovery_errors.append(
                     "Workday requisition {} has no public title/application path".format(fields[0]))
                 continue
-            if potential_role(row["title"]) and not OTHER_LEVEL.search(row["title"]):
+            if potential_role(row["title"], company.name) and not OTHER_LEVEL.search(row["title"]):
                 summaries.append(path)
         offset += len(rows)
         if total > 20000:
@@ -782,7 +788,7 @@ def eightfold(company, http, query=""):
             seen.add(row["id"])
             http.query_seen = seen
             http.seen_count = len(seen)
-            if not potential_role(row["name"]) or OTHER_LEVEL.search(row["name"]):
+            if not potential_role(row["name"], company.name) or OTHER_LEVEL.search(row["name"]):
                 continue
             detail_url = base + "/api/pcsx/position_details?" + urlencode(
                 {"position_id": row["id"], "domain": company.board, "hl": "en"})
@@ -1030,7 +1036,7 @@ def smartrecruiters(company, http, board):
             ids.add(row["id"])
             if row.get("company", {}).get("identifier", "").lower() != board.lower():
                 raise SourceError("SmartRecruiters employer identity mismatch")
-            if not potential_role(row["name"]):
+            if not potential_role(row["name"], company.name):
                 continue
             detail = http.json(row["ref"])
             if detail.get("active") is not True or detail.get("visibility") != "PUBLIC":
@@ -1184,7 +1190,7 @@ def talentbrew(company, http):
             http.seen_count = len(seen)
             if not title:
                 raise SourceError("TalentBrew exact listing title unavailable")
-            if not potential_role(title):
+            if not potential_role(title, company.name):
                 continue
             url = urljoin(base, link)
             final, content = http.get(url)
@@ -1396,7 +1402,7 @@ def oracle(company, http):
                 raise SourceError("Oracle invalid/repeated requisition ID")
             seen.add(identifier)
             http.seen_count = len(seen)
-            if not potential_role(row["Title"]) or OTHER_LEVEL.search(row["Title"]):
+            if not potential_role(row["Title"], company.name) or OTHER_LEVEL.search(row["Title"]):
                 continue
             detail_url = api + "/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?" + urlencode({
                 "expand": "all", "onlyData": "true",

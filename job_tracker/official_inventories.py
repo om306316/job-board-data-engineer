@@ -354,7 +354,7 @@ def goldman(company, http):
                       "https://higher.gs.com/roles/" + role_id, "", "", source_kind="goldman",
                       verification_url=GOLDMAN_API)
             update_goldman(job, row)
-            if potential_role(job.title) and not OTHER_LEVEL.search(job.title):
+            if potential_role(job.title, company.name) and not OTHER_LEVEL.search(job.title):
                 detail = goldman_role(http, identifier)
                 if detail.get("roleId") != role_id:
                     raise SourceError("Goldman role identity changed")
@@ -473,7 +473,7 @@ def optiver(company, http):
                 raise SourceError("Optiver repeated/off-domain public detail")
             seen.add(url)
             http.seen_count = len(seen)
-            if not potential_role(row["title"]) or not INDIA.search(row["location"]):
+            if not potential_role(row["title"], company.name) or not INDIA.search(row["location"]):
                 continue
             final, raw = http.get(url)
             postings = [p for script in Page(raw).scripts for p in job_postings(script)]
