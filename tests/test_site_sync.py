@@ -11,7 +11,8 @@ from job_tracker.__main__ import daily_sinks, main
 
 class Remote:
     def __init__(self):
-        self.data = {"applications": {"keep": {"applied": True}}}
+        self.data = {"applications": {"keep": {"applied": True}},
+                     "privateConfig": {"owner": {"email": "owner@example.com"}}}
     def all(self, collection):
         return dict(self.data.get(collection, {}))
     def open_jobs(self):
@@ -118,16 +119,21 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(self.remote.data["applications"], {"keep": {"applied": True}})
         self.assertEqual(self.remote.data["openingDismissals"],
                          {"keep": {"dismissedAt": "2026-12-01T00:00:00Z"}})
-    def test_owner_bootstrap_and_refresh_preserve_separate_viewer_membership(self):
+    def test_refresh_requires_preseeded_owner_and_never_transfers_membership(self):
         viewers = {"emails": ["viewer@example.com"]}
         self.remote.data["privateConfig"] = {"viewers": viewers}
         self.save(["one"])
         settings = {"owner_email": "owner@example.com"}
+        with self.assertRaisesRegex(StateError, "administrator"):
+            sync(self.store, self.remote, settings=settings)
+        self.assertNotIn("trackerJobs", self.remote.data)
+        self.assertNotIn("trackerMeta", self.remote.data)
+        self.assertEqual(self.remote.data["privateConfig"], {"viewers": viewers})
+        actual = {"email": "another-owner@example.com"}
+        self.remote.put("privateConfig", "owner", actual)
         sync(self.store, self.remote, settings=settings)
-        self.assertEqual(self.remote.data["privateConfig"]["viewers"], viewers)
-        self.assertEqual(self.remote.data["privateConfig"]["owner"], {"email": "owner@example.com"})
         self.assertEqual(sync(self.store, self.remote, settings=settings)["writes"], 0)
-        self.assertEqual(self.remote.data["privateConfig"]["viewers"], viewers)
+        self.assertEqual(self.remote.data["privateConfig"], {"owner": actual, "viewers": viewers})
     def test_baseline_not_new_but_later_ids_are_new(self):
         digest = self.save(["baseline"])
         self.store.claim(digest); self.store.resolve(digest, "accepted", "verified receipt")
@@ -156,6 +162,18 @@ class SyncTests(unittest.TestCase):
         self.save([]); sync(self.store, self.remote)
         self.assertTrue(self.remote.data["trackerJobs"][document_id("Example", "one")]["closed"])
         self.assertEqual(self.remote.data["applications"]["keep"], {"applied":True})
+
+    def test_partial_unverified_row_retains_last_verified_job_without_changing_discovery(self):
+        self.save(["one"])
+        sync(self.store, self.remote)
+        before = self.store.db.execute("SELECT first_discovered,last_verified FROM jobs").fetchone()
+        bad = Job("Example","one","Data Engineer II","https://example.com/one","India","detail timed out")
+        self.store.save_run(self.store.start_run(), [Coverage(
+            "Example","incomplete","official",1,0,["detail timed out"],[bad])], prepare_digest=False)
+        self.assertEqual(tuple(before), tuple(self.store.db.execute(
+            "SELECT first_discovered,last_verified FROM jobs").fetchone()))
+        self.assertEqual(sync(self.store, self.remote)["job_writes"], 0)
+        self.assertFalse(self.remote.get("trackerJobs", document_id("Example","one"))["closed"])
     def test_open_only_reconciliation_keeps_closed_history_and_reopens_same_id(self):
         self.save(["one"])
         sync(self.store, self.remote)

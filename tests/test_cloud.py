@@ -13,7 +13,7 @@ from job_tracker.store import Store, StateError
 
 class CloudStateTests(unittest.TestCase):
     def test_chunked_snapshot_preserves_every_table_and_rejects_corruption_or_traversal(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with tempfile.TemporaryDirectory() as temp, patch("job_tracker.cloud.CHUNK_SIZE", 4096):
             root = Path(temp)
             store = Store(root / "source")
             try:
@@ -25,8 +25,7 @@ class CloudStateTests(unittest.TestCase):
                 store.resolve(digest, "accepted", "private@example.test")
                 legacy, chunks = root / "legacy.gz", root / "snapshot"
                 export_state(store.directory, legacy)
-                with patch("job_tracker.cloud.CHUNK_SIZE", 4096):
-                    export_state(store.directory, chunks, chunked=True)
+                export_state(store.directory, chunks, chunked=True)
                 manifest = json.loads((chunks / "manifest.json").read_text())
                 combined = b"".join((chunks / part["name"]).read_bytes() for part in manifest["parts"])
                 self.assertEqual(combined, gzip.decompress(legacy.read_bytes()))
@@ -77,6 +76,31 @@ class CloudStateTests(unittest.TestCase):
             tomorrow = datetime(2026, 12, 2, 3, 30, tzinfo=timezone.utc)
             self.assertTrue(schedule_decision(receipt, "schedule", tomorrow)[0])
 
+    def test_export_scrubs_employer_text_and_refuses_sensitive_application_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            store = Store(root / "state")
+            try:
+                job = Job("Example", "1", "Data Engineer II", "https://example.test/1",
+                          "India", "Build ETL pipelines; contact synthetic@example.test.", employment="Full-time",
+                          tier="confirmed", verified=True)
+                store.save_run(store.start_run(), [Coverage("Example","incomplete","official",1,1,
+                    ["service error: ?token=synthetic-secret"],[job])], prepare_digest=False)
+                self.assertIsNone(store.pending())
+                archive = root / "state.gz"
+                export_state(store.directory, archive)
+                data = gzip.decompress(archive.read_bytes())
+                self.assertNotIn(b"synthetic@", data)
+                self.assertNotIn(b"synthetic-secret", data)
+                self.assertIn(b"[address]", data)
+                with store.db:
+                    store.db.execute("UPDATE urls SET url='https://example.test/1?access_token=demo'")
+                with self.assertRaisesRegex(StateError, "Sensitive job identity"):
+                    export_state(store.directory, root / "refused.gz")
+                self.assertFalse((root / "refused.gz").exists())
+            finally:
+                store.close()
+
     def test_schedule_receipts_fail_explicitly_when_corrupt_or_future(self):
         with tempfile.TemporaryDirectory() as temp:
             receipt = Path(temp) / "refresh-success.json"
@@ -88,6 +112,8 @@ class CloudStateTests(unittest.TestCase):
                 receipt.write_text(raw, encoding="utf-8")
                 with self.subTest(raw=raw), self.assertRaises(StateError):
                     schedule_decision(receipt, "schedule", current)
+                with self.subTest(raw=raw), self.assertRaises(StateError):
+                    schedule_decision(receipt, "workflow_dispatch", current)
             with self.assertRaises(StateError):
                 record_success(receipt, "not-a-run-id")
             with self.assertRaises(StateError):

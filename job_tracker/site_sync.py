@@ -49,11 +49,9 @@ def config(directory):
     if not isinstance(data, dict):
         raise StateError("site-config.json must be an object")
     data["project_id"] = os.getenv("JOB_TRACKER_FIREBASE_PROJECT") or data.get("project_id")
-    data["owner_email"] = os.getenv("JOB_TRACKER_OWNER_EMAIL") or data.get("owner_email")
-    if (not isinstance(data["project_id"], str) or not re.fullmatch(r"[a-z][a-z0-9-]{4,28}[a-z0-9]", data["project_id"])
-            or not isinstance(data["owner_email"], str) or not re.fullmatch(r"[^@\s]+@[^@\s]+", data["owner_email"])):
-        raise StateError("Site not configured: set project_id/owner_email in private site-config.json")
-    return data
+    if not isinstance(data["project_id"], str) or not re.fullmatch(r"[a-z][a-z0-9-]{4,28}[a-z0-9]", data["project_id"]):
+        raise StateError("Site not configured: set JOB_TRACKER_FIREBASE_PROJECT or private project_id")
+    return {"project_id": data["project_id"]}
 
 
 class Firestore:
@@ -162,6 +160,8 @@ class Firestore:
         return records
 
     def put(self, collection, identifier, data):
+        if collection != "trackerJobs" and (collection, identifier) != ("trackerMeta", "status"):
+            raise StateError("Sync may write only tracker-owned job and status documents")
         self.request("PATCH", "/" + collection + "/" + identifier,
                      {"fields": {k: encode(v) for k, v in data.items()}})
 
@@ -212,6 +212,9 @@ def sync(store, remote=None, settings=None, dry_run=False, request_token=None):
         settings = settings or config(store.directory)
         remote = Firestore(settings)
     started_reads = getattr(remote, "read_count", 0)
+    owner = remote.get("privateConfig", "owner") or {}
+    if not isinstance(owner.get("email"), str) or not re.fullmatch(r"[^@\s]+@[^@\s]+", owner["email"]):
+        raise StateError("Workspace owner is not configured; an administrator must seed it before sync")
     previous = remote.get("trackerMeta", "status") or {}
     existing = remote.open_jobs() if previous.get("syncSchema") == 1 else remote.all("trackerJobs")
     job_reads = max(1, len(existing))
@@ -252,12 +255,6 @@ def sync(store, remote=None, settings=None, dry_run=False, request_token=None):
         if not dry_run:
             remote.put("trackerMeta", "status", metadata)
         writes += 1
-    if settings:
-        owner = {"email": settings["owner_email"]}
-        if remote.get("privateConfig", "owner") != owner:
-            if not dry_run:
-                remote.put("privateConfig", "owner", owner)
-            writes += 1
     return {"status": "dry_run" if dry_run else "synced", "jobs": len(documents),
             "writes": writes, "job_writes": job_writes, "job_reads": job_reads,
             "reads": getattr(remote, "read_count", 0) - started_reads}

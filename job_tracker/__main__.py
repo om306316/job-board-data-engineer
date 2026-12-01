@@ -10,6 +10,7 @@ from pathlib import Path
 from .companies import COMPANIES
 from .sources import Http, collect
 from .store import StateError, Store, run_lock
+from .privacy import public_fields, public_text
 
 
 def atomic_write(path, content):
@@ -73,12 +74,13 @@ def execute_run(store, args):
             coverages.append(coverage)
             print("{}: {} ({} listings, {} confirmed, {} needs review){}".format(
                 coverage.company, coverage.status, coverage.seen, coverage.eligible, coverage.needs_review,
-                ": " + "; ".join(coverage.errors[:2]) if coverage.errors else ""), file=sys.stderr)
+                ": " + "; ".join(public_text(e) for e in coverage.errors[:2]) if coverage.errors else ""), file=sys.stderr)
     coverages.sort(key=lambda c: c.company)
     site_only = args.command == "refresh-sync"
     digest_id = store.save_run(identifier, coverages, prepare_digest=not site_only)
     status = store.status()
-    atomic_write(store.directory / "latest-coverage.json", json.dumps(status, indent=2, ensure_ascii=False))
+    atomic_write(store.directory / "latest-coverage.json", json.dumps(public_fields(
+        {k: status[k] for k in ("latest_run", "coverage")}), indent=2, ensure_ascii=False))
     atomic_write(store.directory / "latest-profile.json", json.dumps(profile, indent=2))
     if not site_only:
         export_pending(store)
@@ -172,6 +174,8 @@ def main(argv=None):
             if args.command == "refresh-sync":
                 from .site_sync import sync
                 result = execute_run(store, args)
+                if result["failed"] and result["failed"] == result["companies_checked"]:
+                    raise StateError("All sources failed; retaining state without recording refresh success")
                 result["site"] = sync(store)
                 result["idempotency_check"] = sync(store)
                 if result["idempotency_check"]["writes"] != 0:
@@ -187,8 +191,6 @@ def main(argv=None):
                 result = execute_run(store, args)
                 result["sinks"] = daily_sinks(store, config, args.dry_run)
                 export_pending(store)
-                atomic_write(store.directory / "latest-coverage.json",
-                             json.dumps(store.status(), indent=2, ensure_ascii=False))
                 print(json.dumps(result, indent=2))
                 if any(sink.get("status") == "failed" for sink in result["sinks"].values()):
                     return 1
@@ -225,7 +227,7 @@ def main(argv=None):
                 export_pending(store)
                 print(json.dumps({"digest_id": args.digest_id, "outcome": args.outcome}))
     except (StateError, sqlite3.Error, OSError) as exc:
-        print("Tracker error: " + str(exc), file=sys.stderr)
+        print("Tracker error: " + public_text(str(exc)), file=sys.stderr)
         return 1
     finally:
         if store is not None:

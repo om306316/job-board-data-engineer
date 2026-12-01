@@ -12,6 +12,7 @@ from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 
 from .store import StateError, run_lock
+from .privacy import public_fields, public_text
 
 
 CHUNK_SIZE = 8 * 1024 * 1024
@@ -32,30 +33,34 @@ def receipt_time(value):
 
 
 def schedule_decision(receipt, event, current=None):
-    if event == "workflow_dispatch":
-        return True, "Manual refresh requested"
-    if event != "schedule":
+    if event not in ("schedule", "workflow_dispatch"):
         raise StateError("Unsupported refresh trigger")
     current = current or datetime.now(timezone.utc)
     if current.tzinfo is None:
         raise StateError("Schedule decision requires a timezone-aware clock")
     local = current.astimezone(IST)
-    if local.time() < time(9):
-        return False, "Waiting for 09:00 Asia/Kolkata"
     receipt = Path(receipt)
     if not receipt.exists():
+        if event == "workflow_dispatch":
+            return True, "Manual refresh requested"
+        if local.time() < time(9):
+            return False, "Waiting for 09:00 Asia/Kolkata"
         return True, "No durable successful-refresh receipt"
     try:
         value = json.loads(receipt.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise StateError("Cannot read successful-refresh receipt") from exc
-    if (not isinstance(value, dict) or value.get("version") != 1
+    if (not isinstance(value, dict) or type(value.get("version")) is not int or value["version"] != 1
             or not re.fullmatch(r"[1-9]\d*", str(value.get("github_run_id", "")))):
         raise StateError("Invalid successful-refresh receipt schema")
     completed = receipt_time(value.get("completed_at"))
-    if completed > current + timedelta(minutes=5):
+    if completed > current:
         raise StateError("Successful-refresh receipt is in the future")
     completed = completed.astimezone(IST)
+    if event == "workflow_dispatch":
+        return True, "Manual refresh requested"
+    if local.time() < time(9):
+        return False, "Waiting for 09:00 Asia/Kolkata"
     if completed.date() == local.date() and completed.time() >= time(9):
         return False, "A post-09:00 Asia/Kolkata refresh already succeeded today"
     return True, "No successful post-09:00 Asia/Kolkata refresh today"
@@ -76,6 +81,48 @@ def record_success(receipt, run_id, completed=None):
         staged.replace(receipt)
 
 
+def validate_database(database):
+    required = {
+        "runs": ("id", "started", "finished", "status"),
+        "coverage": ("company", "run_id", "seen", "source", "scope"),
+        "jobs": ("company", "job_id", "data", "first_discovered", "last_verified", "notification_status"),
+        "urls": ("company", "job_id", "url"), "outbox": ("id", "payload", "status", "receipt"),
+        "outbox_jobs": ("digest_id", "company", "job_id"),
+    }
+    if database.execute("PRAGMA quick_check").fetchone()[0] != "ok" or database.execute(
+            "PRAGMA foreign_key_check").fetchone():
+        raise StateError("Cloud state integrity check failed")
+    for table, columns in required.items():
+        stored = {r[1] for r in database.execute("PRAGMA table_info(" + table + ")")}
+        if not set(columns) <= stored:
+            raise StateError("Incomplete cloud state: " + table)
+    if not database.execute("SELECT 1 FROM jobs LIMIT 1").fetchone():
+        raise StateError("Cloud state is missing jobs")
+
+
+def sanitize_export(database):
+    """Keep deduplication identities intact; never publish an identity that embeds a secret."""
+    database.execute("UPDATE outbox SET payload='{}',receipt=NULL,error=NULL")
+    for table, columns in (("jobs", ("company", "job_id", "url")),
+                           ("urls", ("company", "job_id", "url"))):
+        for values in database.execute("SELECT " + ",".join(columns) + " FROM " + table):
+            if any(public_text(v) != v for v in values):
+                raise StateError("Sensitive job identity or URL; cloud export refused")
+    for rowid, data in database.execute("SELECT rowid,data FROM jobs"):
+        job = json.loads(data)
+        if any(isinstance(job.get(k), str) and public_text(job[k]) != job[k] for k in ("url", "verification_url")):
+            raise StateError("Sensitive verification URL; cloud export refused")
+        # These values are JSON strings or arrays of strings, not identity/hash inputs.
+        cleaned = public_fields(job)
+        if cleaned != job:
+            database.execute("UPDATE jobs SET data=? WHERE rowid=?", (json.dumps(cleaned, ensure_ascii=False), rowid))
+    for rowid, source, errors in database.execute("SELECT rowid,source,errors FROM coverage"):
+        clean_source, clean_errors = public_text(source), [public_text(e) for e in json.loads(errors)]
+        if clean_source != source or clean_errors != json.loads(errors):
+            database.execute("UPDATE coverage SET source=?,errors=? WHERE rowid=?",
+                             (clean_source, json.dumps(clean_errors), rowid))
+
+
 def export_state(directory, output, chunked=False):
     directory, output = Path(directory), Path(output)
     source = directory / "tracker.sqlite3"
@@ -88,7 +135,8 @@ def export_state(directory, output, chunked=False):
             original, copied = sqlite3.connect(str(source)), sqlite3.connect(str(clean))
             try:
                 original.backup(copied)
-                copied.execute("UPDATE outbox SET payload='{}',receipt=NULL,error=NULL")
+                validate_database(copied)
+                sanitize_export(copied)
                 copied.commit()
                 copied.execute("PRAGMA journal_mode=DELETE")
                 copied.execute("VACUUM")
@@ -120,6 +168,9 @@ def export_state(directory, output, chunked=False):
                 manifest.write_text(json.dumps({"version": 1, "size": total,
                     "sha256": digest.hexdigest(), "parts": parts}, indent=2) + "\n", encoding="utf-8")
                 manifest.replace(output / "manifest.json")
+                for stale in output.glob("part-*.bin"):
+                    if re.fullmatch(r"part-\d{3}\.bin", stale.name) and stale.name not in {p["name"] for p in parts}:
+                        stale.unlink()
                 return
             compressed = Path(temp) / "state.gz"
             with clean.open("rb") as reader, compressed.open("wb") as target:
@@ -142,7 +193,8 @@ def restore_chunks(source, writer):
     total, digest = 0, hashlib.sha256()
     for index, part in enumerate(manifest["parts"]):
         if (not isinstance(part, dict) or part.get("name") != "part-{:03d}.bin".format(index)
-                or type(part.get("size")) is not int or not 0 < part["size"] <= CHUNK_SIZE):
+                or type(part.get("size")) is not int or not 0 < part["size"] <= CHUNK_SIZE
+                or (index < len(manifest["parts"]) - 1 and part["size"] != CHUNK_SIZE)):
             raise StateError("Invalid cloud snapshot part")
         try:
             with (source / part["name"]).open("rb") as reader:
@@ -184,10 +236,7 @@ def restore_state(source, directory):
                             writer.write(chunk)
             database = sqlite3.connect(str(restored))
             try:
-                if database.execute("PRAGMA quick_check").fetchone()[0] != "ok":
-                    raise StateError("Cloud state integrity check failed")
-                if database.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 0:
-                    raise StateError("Cloud state is missing jobs")
+                validate_database(database)
             finally:
                 database.close()
             restored.replace(target)
