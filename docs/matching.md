@@ -16,8 +16,9 @@ Senior roles additionally need hands-on scope, an in-window mandatory minimum an
 no people-leadership duties. Bank/trading corporate ranks alone do not prove level.
 
 The largest mandatory minimum across applicable requirements governs. A range uses
-its lower endpoint; the original requirement stays visible. One to three years is
-within this profile's stated experience; four is a **stretch**. Five or more, entry
+its lower endpoint. If one sentence states both a required minimum and a preferred
+specialty duration, only the required part counts; the whole sentence stays visible.
+One to three years is within this profile's stated experience; four is a **stretch**. Five or more, entry
 levels and explicit higher grades without verified equivalence are excluded. Explicit
 II/intermediate evidence can qualify a role with no stated years, but it does not
 become a strong fit. Otherwise insufficient experience/level evidence goes to private
@@ -40,7 +41,8 @@ minimum, score of at least 45, a compute signal (SQL, Python or Spark), a platfo
 signal (Databricks, ADF, Airflow, Delta Lake/lakehouse or AEP), and a pipeline signal
 (ETL/ELT, orchestration, modeling, quality, operations or XDM). Required AWS, GCP,
 Kafka, Snowflake, dbt or advanced Fabric features not evidenced in the profile
-produce caveats and prevent a strong label. AEP/AJO/XDM are not universal gates.
+produce caveats and prevent a strong label. "Azure or AWS" offers a supported choice;
+"Python or SQL with Kafka required" still has a Kafka gap. AEP/AJO/XDM are not universal gates.
 Other eligible roles are **aligned**, including stack mismatches; no role is eligible
 merely because it scores highly. This is a conservative keyword heuristic, not a
 complete qualification assessment or an interpretation of all possible job prose.

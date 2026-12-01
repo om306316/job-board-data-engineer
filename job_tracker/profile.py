@@ -38,6 +38,8 @@ GAP_SKILLS = (
     ("Kafka", r"\bkafka\b"), ("Snowflake", r"\bsnowflake\b"), ("dbt", r"\bdbt\b"),
     ("advanced Fabric features", r"\b(?:onelake|direct lake|fabric real[- ]time intelligence)\b"),
 )
+STACK_TERM = re.compile("|".join([pattern for _, pattern, _ in SKILLS] +
+                                 [pattern for _, pattern in GAP_SKILLS]), re.I)
 
 
 def score(job):
@@ -45,6 +47,18 @@ def score(job):
     hits = [(n, w) for n, pattern, w in SKILLS if re.search(pattern, content, re.I)]
     job.matched_skills = [n for n, _ in sorted(hits, key=lambda hit: -hit[1])]
     job.fit_score = min(100, sum(w for _, w in hits))
+
+
+def skill_items(clause):
+    for item in re.split(r",|\band\b", clause, flags=re.I):
+        start = 0
+        for join in re.finditer(r"\b(?:with|alongside|plus)\b", item, re.I):
+            # "SQL or Python with Kafka" adds a requirement; "Azure or experience with AWS" does not.
+            last_option = re.split(r"\bor\b", item[start:join.start()], flags=re.I)[-1]
+            if STACK_TERM.search(last_option):
+                yield item[start:join.start()]
+                start = join.end()
+        yield item[start:]
 
 
 def mandatory_gaps(job):
@@ -55,7 +69,7 @@ def mandatory_gaps(job):
     for clause in re.split(r"[.;\n]", text):
         if not (headed or re.search(r"\b(?:must|required|mandatory|proficien\w*|experience (?:with|in))\b", clause, re.I)):
             continue
-        for item in re.split(r",|\band\b", clause, flags=re.I):
+        for item in skill_items(clause):
             # "SQL and AWS or GCP" still has an unsupported cloud requirement;
             # "SQL and Azure or AWS" offers a supported alternative.
             if re.search(r"\bor\b", item, re.I) and any(

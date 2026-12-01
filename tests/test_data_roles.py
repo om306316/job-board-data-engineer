@@ -58,6 +58,33 @@ class DataRoleTests(unittest.TestCase):
             role.employment = employment
             self.assertFalse(evaluate(role))
 
+    def test_mixed_preference_does_not_replace_overall_minimum_or_original_wording(self):
+        for statement, minimum, eligible in (
+            ("Minimum 5 years of data engineering experience required, with 2 years of Databricks preferred.", 5, False),
+            ("Minimum 3 years of data engineering experience required, with 5 years of Databricks preferred.", 3, True),
+            ("Five years of Databricks experience optional, but at least three years of data engineering required.", 3, True),
+            ("Preferred: 5 years of Databricks, but at least three years of data engineering experience.", 3, True),
+        ):
+            for structured in (True, False):
+                with self.subTest(statement=statement, structured=structured):
+                    role = candidate()
+                    role.description = "Build and operate production ETL pipelines in India."
+                    if structured:
+                        role.required_qualifications = statement
+                    else:
+                        role.description += " " + statement
+                    self.assertEqual(evaluate(role), eligible)
+                    self.assertEqual(role.minimum_experience, minimum)
+                    self.assertEqual(role.experience, statement)
+                    self.assertEqual(role.tier, "confirmed" if eligible else "excluded")
+
+    def test_leading_preference_does_not_make_its_duration_mandatory(self):
+        role = candidate()
+        role.required_qualifications = "Preferred: Databricks, with 5 years of data engineering experience."
+        self.assertTrue(evaluate(role))
+        self.assertIsNone(role.minimum_experience)
+        self.assertIsNone(role.experience)
+
     def test_senior_scope_and_stretch(self):
         role = candidate("Senior Data Engineer")
         role.required_qualifications = "4-8 years of data engineering experience. Preferred Qualifications: 9 years in Spark."

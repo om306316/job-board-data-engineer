@@ -1,5 +1,6 @@
 import unittest
 from job_tracker.models import Job
+from job_tracker.eligibility import evaluate
 from job_tracker.profile import score, classify
 from job_tracker.digest import render
 
@@ -50,3 +51,17 @@ class FitTests(unittest.TestCase):
         self.assertLess(body.index("<td>1</td>"), body.index("<h3>Strong fits"))
         self.assertLess(body.index("<td>2</td>"), body.index("<h3>Other openings"))
         self.assertNotIn("Backend/full-stack:", body)
+
+    def test_alternatives_do_not_hide_an_independent_required_skill(self):
+        for requirement, fit, gap in (
+            ("Python or SQL with Kafka required.", "aligned", "Kafka"),
+            ("Kafka required with Python or SQL.", "aligned", "Kafka"),
+            ("Azure Data Factory or AWS required.", "strong", None),
+            ("Azure or experience with AWS required.", "strong", None),
+        ):
+            with self.subTest(requirement=requirement):
+                role = self.candidate(required_qualifications="3 years of data engineering experience. " + requirement)
+                self.assertTrue(evaluate(role))
+                self.assertEqual(role.fit, fit)
+                reasons = [r for r in role.fit_reasons if r.startswith("Required but not evidenced by profile:")]
+                self.assertEqual(reasons, ["Required but not evidenced by profile: " + gap] if gap else [])

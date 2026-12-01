@@ -1,9 +1,8 @@
 import re
-from typing import Optional
 
 from .models import Job
 from .profile import classify, score
-from .qualifications import requirements, without_preferred
+from .qualifications import requirement_clauses, without_preferred
 
 
 INDIA = re.compile(
@@ -99,11 +98,6 @@ def confirmed(job):
     return bool(job.verified and job.tier == "confirmed" and not job.rejection and evaluate(job))
 
 
-def experience(description: str) -> Optional[str]:
-    clauses = re.split(r";|\n|(?<=[.!?])\s+", description)
-    return "; ".join(dict.fromkeys(s.strip() for s in clauses if experience_matches(s))) or None
-
-
 def experience_matches(description):
     return list(YEARS.finditer(description)) + list(YEARS_BEFORE.finditer(description))
 
@@ -162,15 +156,16 @@ def evaluate(job: Job, require_verified=True) -> bool:
         return reject("India location unverified; remote alone is insufficient")
     job.evidence.append("Hands-on data pipeline or transformation duties" if duties else "Explicit Data Engineer title")
     job.evidence.append("Official location: " + job.location)
-    mandatory = requirements(job)
-    job.experience = experience(mandatory)
-    years = experience_matches(mandatory)
+    clauses = list(requirement_clauses(job))
+    years = [(original, match) for original, part in clauses for match in experience_matches(part)]
+    job.experience = "; ".join(dict.fromkeys(original for original, _ in years)) or None
     job.minimum_experience = max(
         (NUMBER_WORDS[m.group(1).lower()] if m.group(1).lower() in NUMBER_WORDS
-         else int(m.group(1)) for m in years), default=None)
+         else int(m.group(1)) for _, m in years), default=None)
     if job.minimum_experience is not None and job.minimum_experience > 4:
         return reject("Required experience minimum exceeds 4 years")
-    if re.search(r"(?:\bmore than|\bover|>)\s*(?:4|four)\s*(?:years?|yrs?)\b", mandatory, re.I):
+    if any(re.search(r"(?:\bmore than|\bover|>)\s*(?:4|four)\s*(?:years?|yrs?)\b", part, re.I)
+           for _, part in clauses):
         return reject("Required experience minimum exceeds 4 years")
     if job.minimum_experience == 0:
         return reject("Experience requirements indicate entry-level")
