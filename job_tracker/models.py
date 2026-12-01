@@ -116,3 +116,5 @@ class Coverage:
     failure_kind: Optional[str] = None
     needs_review: int = 0
     scope: str = "full_inventory"
+    attempted_at: Optional[str] = None
+    inventory_count: Optional[int] = None

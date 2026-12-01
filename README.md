@@ -9,6 +9,26 @@ See [template provenance](docs/provenance.md) for the exact upstream revision.
 No live coverage, deployment, scheduled run or email delivery is implied by installing
 the code. The refresh workflow starts disabled; never target another tracker.
 
+[Matching and ranking](docs/matching.md) explains confirmed versus review-only
+openings, four-year stretches, stack gaps and the strong-fit gates.
+
+## Employer coverage
+
+Run `python -m job_tracker coverage-report --state-dir .tracker --output-dir .tracker/reports`
+after a collection. It reads the latest completed observation without contacting any portal,
+Firebase or email provider. An interrupted or missing latest run is an error, not a successful
+zero-results report. `coverage.json` contains count-only company/board outcomes and full
+diagnostic blockers; `coverage.md` summarizes employers and sources separately. Missing
+outcomes fail the report command after writing the gaps. A failed/incomplete employer does
+not prove historical openings closed. First discoveries are a subset of current verified
+matches; older retained matches are not fresh confirmations. Unknown inventory totals are
+unavailable, not zero. Some requested names share a board and others require multiple boards;
+use unique sources for totals.
+
+For an explicitly **unobserved** registry reconciliation, use `coverage-report --catalog-only
+--output-dir .tracker/roster`. This does not read or create a database and must not be used
+as evidence that collectors worked.
+
 ## Local checks
 
 Run `python -m unittest discover -s tests -q` from the repository root. The suite

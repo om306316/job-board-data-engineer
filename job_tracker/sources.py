@@ -570,7 +570,7 @@ def lever(company, http, board):
             if urlsplit(row["hostedUrl"]).path.strip("/").split("/")[0].lower() != board.lower():
                 raise SourceError("Lever tenant URL mismatch")
             description = (row.get("descriptionPlain") or "") + " " + " ".join(
-                text(item.get("content", "")) for item in row.get("lists", [])) + " " + (
+                text((item.get("text") or "") + ": " + (item.get("content") or "")) for item in row.get("lists", [])) + " " + (
                     row.get("additionalPlain") or "")
             locations = categories.get("allLocations") or [categories.get("location", "")]
             jobs.append(Job(company.name, row["id"], row["text"], canonical(row["hostedUrl"]),
@@ -997,9 +997,9 @@ def amazon(company, http):
             if not path:
                 raise SourceError("Amazon result missing official detail URL")
             jobs.append(Job(company.name, identifier, row["title"], canonical(urljoin(base, path)),
-                            row.get("location") or "", text(" ".join(
-                                row.get(field) or "" for field in
-                                ("description", "basic_qualifications", "preferred_qualifications"))),
+                            row.get("location") or "", text((row.get("description") or "") +
+                                " Basic Qualifications: " + (row.get("basic_qualifications") or "") +
+                                " Preferred Qualifications: " + (row.get("preferred_qualifications") or "")),
                             employment=row.get("job_schedule_type"), posted=row.get("posted_date"),
                             updated=row.get("updated_time"), country=row.get("country_code"),
                             required_qualifications=text(row.get("basic_qualifications"))
@@ -1533,6 +1533,11 @@ def collect(company: Company, timeout=20, max_pages=100, http=None) -> Coverage:
             complete, errors = True, []
         else:
             jobs, source, complete, errors = portal(company, http, max_pages)
+            if not complete:
+                coverage.scope = "generic_discovery"
+        # A page bound, keyword union or interrupted search is not an inventory total.
+        if complete and not getattr(http, "discovery_errors", []):
+            coverage.inventory_count = getattr(http, "enumerated", len(jobs))
         errors.extend(getattr(http, "discovery_errors", []))
         if getattr(http, "discovery_errors", []):
             complete = False

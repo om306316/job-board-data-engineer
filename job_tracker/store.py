@@ -89,7 +89,8 @@ class Store:
             self.db.commit()
         columns = {row["name"] for row in self.db.execute("PRAGMA table_info(coverage)")}
         for name, definition in (("needs_review", "INTEGER NOT NULL DEFAULT 0"),
-                                 ("scope", "TEXT NOT NULL DEFAULT 'full_inventory'")):
+                                 ("scope", "TEXT NOT NULL DEFAULT 'full_inventory'"),
+                                 ("attempted_at", "TEXT"), ("inventory_count", "INTEGER")):
             if name not in columns:
                 self.db.execute("ALTER TABLE coverage ADD COLUMN " + name + " " + definition)
         if "notified_at" not in {row["name"] for row in self.db.execute("PRAGMA table_info(jobs)")}:
@@ -129,11 +130,11 @@ class Store:
                                     (coverage.eligible, coverage.needs_review, identifier, coverage.company))
                 else:
                     self.db.execute("""INSERT INTO coverage
-                                (run_id,company,status,source,seen,eligible,errors,failure_kind,needs_review,scope)
-                                VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                                (run_id,company,status,source,seen,eligible,errors,failure_kind,needs_review,scope,
+                                 attempted_at,inventory_count) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
                                 (identifier, coverage.company, coverage.status, coverage.source,
                                  coverage.seen, coverage.eligible, json.dumps(coverage.errors), coverage.failure_kind,
-                                 coverage.needs_review, coverage.scope))
+                                 coverage.needs_review, coverage.scope, coverage.attempted_at, coverage.inventory_count))
                 seen = set()
                 for job in coverage.jobs:
                     seen.add(job.job_id)

@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from .companies import COMPANIES
+from .models import now
 from .sources import Http, collect
 from .store import StateError, Store, run_lock
 from .privacy import public_fields, public_text
@@ -55,9 +56,11 @@ def export_pending(store):
 
 
 def measured_collect(company, timeout, max_pages):
+    attempted = now()
     started = time.monotonic()
     http = Http(company, timeout)
     coverage = collect(company, timeout, max_pages, http=http)
+    coverage.attempted_at = attempted
     return coverage, {"company": company.name, "seconds": round(time.monotonic() - started, 3),
                       "http_attempts": http.request_count, "wait_seconds": round(http.wait_seconds, 3)}
 
@@ -131,6 +134,10 @@ def main(argv=None):
     sync_parser = commands.add_parser("sync", help="Sync the persisted confirmed snapshot, never send email")
     sync_parser.add_argument("--dry-run", action="store_true")
     commands.add_parser("status")
+    report = commands.add_parser("coverage-report", help="Write read-only per-employer/source reports; no collection or email")
+    report.add_argument("--state-dir", default=argparse.SUPPRESS)
+    report.add_argument("--output-dir", required=True, type=Path)
+    report.add_argument("--catalog-only", action="store_true", help="Report configured mappings only, with no claimed observations")
     commands.add_parser("export", help="Export pending digest, never send it")
     resolve = commands.add_parser("resolve", help="Record actual connector outcome, never send")
     resolve.add_argument("digest_id")
@@ -144,6 +151,14 @@ def main(argv=None):
         parser.error("worker polling must be at least 30 seconds to conserve free-plan reads")
     store = None
     try:
+        if args.command == "coverage-report":
+            from .coverage_report import build_report, markdown
+            report = build_report(None if args.catalog_only else args.state_dir)
+            atomic_write(args.output_dir / "coverage.json", json.dumps(report, ensure_ascii=False, indent=2))
+            atomic_write(args.output_dir / "coverage.md", markdown(report))
+            if not args.catalog_only and report["configured_sources"] != report["observed_sources"]:
+                raise StateError("Coverage report written, but not every configured source returned an outcome")
+            return 0
         if args.command == "worker":
             from .site_sync import Firestore, config, sync
             remote = Firestore(config(args.state_dir))
