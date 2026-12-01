@@ -4,9 +4,15 @@ Status: **nothing described here has been provisioned or run.** The target
 Firebase project, workload identity pool, sync service account and approvals are
 all `null` in [`infra/target.json`](../infra/target.json). The refresh workflow
 is disabled and fails closed until every gate below is satisfied. Every command
-in this runbook is for a human administrator; no tool in this repository calls
-`gcloud`, `firebase` or any cloud API, and `python infra/data_radar_infra.py plan`
-only prints commands.
+in this runbook is for a human administrator. Nothing in this repository runs
+`gcloud` or `firebase` or creates cloud resources, and
+`python infra/data_radar_infra.py plan` only prints commands. The helper makes
+two kinds of network call, and only these: `verify-workflow` reads the GitHub
+repository API (and runs in the workflow), and the administrator-run
+`owner-status` / `bootstrap-owner` call the Firestore REST API with the
+administrator's own credentials, pinned to the approved project (they read
+`privateConfig/owner`; only `bootstrap-owner --apply` writes, create-only, and it
+is refused in CI; see section 6).
 
 Target repository: `om306316/job-board-data-engineer` (repository ID
 `1479396801`, owner ID `69048196`, default branch `main`, workflow
@@ -102,9 +108,18 @@ The `plan` output creates:
   assertion.repository_id == '1479396801' &&
   assertion.repository_owner_id == '69048196' &&
   assertion.ref == 'refs/heads/main' &&
-  assertion.job_workflow_ref == 'om306316/job-board-data-engineer/.github/workflows/refresh.yml@refs/heads/main' &&
+  assertion.workflow_ref == 'om306316/job-board-data-engineer/.github/workflows/refresh.yml@refs/heads/main' &&
   assertion.event_name in ['schedule','workflow_dispatch']
   ```
+
+  The attribute mapping reads only claims a normal job carries (`sub`,
+  `repository_id`, `repository_owner_id`, `ref`, `workflow_ref`, `event_name`).
+  `refresh.yml` is a normal job, not a reusable workflow, and GitHub documents
+  `job_workflow_ref` only for jobs that use a reusable workflow, so the policy
+  deliberately does not depend on it. `workflow_ref` is the ref path of the
+  workflow file that is running. It pins the exact file on `main` only as
+  strongly as write access to that file on `main` is controlled (branch
+  protection / CODEOWNERS for `.github/workflows/`);
 
 - one `roles/iam.workloadIdentityUser` binding on the service account for
   `principalSet://…/attribute.repository_id/1479396801` (numeric ID, so a
@@ -142,8 +157,11 @@ administrator run must confirm each:
   Google sign-in, Workload Identity Federation, STS and IAM at no charge, but
   this has not been demonstrated for this project;
 - the default Cloud Storage bucket needs billing and is not used here;
-- the `job_workflow_ref` OIDC claim is documented but unobserved for this
-  repository; a failed first authentication is a safe failure, not a data risk.
+- the real token claim values and Google's evaluation of this provider are
+  unobserved: `tests/test_infra.py` evaluates the rendered condition only against
+  documented-claim fixtures, not against a real token or Google STS. If the
+  first authentication fails because a claim differs, that is a safe failure,
+  not a data risk; correct the condition from the observed claim and re-audit.
 
 If any of these blocks the plan, stop and report; do not enable billing.
 

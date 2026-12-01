@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Setup-only guards for the isolated Data Engineer Job Radar deployment.
 
-Nothing here creates cloud resources. ``plan`` only prints commands for a human
-administrator. ``bootstrap-owner --apply`` is the single command that writes, and it
-only creates ``privateConfig/owner`` when that document is absent. The refresh
-workflow uses ``verify-workflow``, ``check-state-tree``, ``scrub-stream`` and
-``publishable``; none of them need cloud credentials.
+Nothing here creates cloud resources or runs gcloud/firebase. ``plan`` only prints
+commands for a human administrator. ``verify-workflow`` makes one read-only GitHub
+repository API call. ``owner-status`` and ``bootstrap-owner`` call the Firestore REST
+API with the administrator's own credentials; ``bootstrap-owner --apply`` is the
+single command that writes, and it only creates ``privateConfig/owner`` when that
+document is absent. The refresh workflow uses ``verify-workflow``,
+``check-state-tree``, ``scrub-stream`` and ``publishable``; none need cloud
+credentials.
 """
 import argparse
 import getpass
@@ -278,6 +281,24 @@ def posix_quote(value):
     return "'" + value.replace("'", "'\\''") + "'"
 
 
+WIF_ATTRIBUTE_MAPPING = (
+    "google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,"
+    "attribute.repository_owner_id=assertion.repository_owner_id,"
+    "attribute.ref=assertion.ref,attribute.workflow_ref=assertion.workflow_ref,"
+    "attribute.event_name=assertion.event_name")
+
+
+def wif_attribute_condition(repo):
+    # workflow_ref names this (non-reusable) workflow file; job_workflow_ref is documented
+    # only for jobs that call a reusable workflow, so the policy must not depend on it.
+    return ("assertion.repository_id == '{id}' && assertion.repository_owner_id == '{owner}' "
+            "&& assertion.ref == 'refs/heads/{branch}' && assertion.workflow_ref == "
+            "'{name}/{path}@refs/heads/{branch}' && assertion.event_name in "
+            "['schedule','workflow_dispatch']").format(
+                id=repo["id"], owner=repo["owner_id"], branch=repo["default_branch"],
+                name=repo["full_name"], path=repo["workflow_path"])
+
+
 def render_plan(target, shell, values=None):
     values = values or {}
     pins = firebase_pins({"firebase": dict(target["firebase"], **{
@@ -285,16 +306,8 @@ def render_plan(target, shell, values=None):
     repo = target["repository"]
     project, number, pool = pins["project_id"], pins["project_number"], pins["wif_pool"]
     provider, sa, email = pins["wif_provider"], pins["sync_account"], pins["sync_email"]
-    cond = ("assertion.repository_id == '{id}' && assertion.repository_owner_id == '{owner}' "
-            "&& assertion.ref == 'refs/heads/{branch}' && assertion.job_workflow_ref == "
-            "'{name}/{path}@refs/heads/{branch}' && assertion.event_name in "
-            "['schedule','workflow_dispatch']").format(
-                id=repo["id"], owner=repo["owner_id"], branch=repo["default_branch"],
-                name=repo["full_name"], path=repo["workflow_path"])
-    mapping = ("google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,"
-               "attribute.repository_owner_id=assertion.repository_owner_id,"
-               "attribute.ref=assertion.ref,attribute.job_workflow_ref=assertion.job_workflow_ref,"
-               "attribute.event_name=assertion.event_name")
+    cond = wif_attribute_condition(repo)
+    mapping = WIF_ATTRIBUTE_MAPPING
     principal = ("principalSet://iam.googleapis.com/projects/{}/locations/global/"
                  "workloadIdentityPools/{}/attribute.repository_id/{}").format(number, pool, repo["id"])
     q = (lambda text: posix_quote(text)) if shell == "posix" else (lambda text: "'" + text.replace("'", "''") + "'")

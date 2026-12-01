@@ -144,8 +144,11 @@ Verified locally (offline, deterministic):
   (`tests/test_workflow.py`).
 - Helper behavior: pin/identity checks, state allowlist, scrubbing, scheduled vs
   manual evidence, owner bootstrap dry-run/create-only/conflict/race handling
-  against a local fake and a local HTTP stub, bundle/config checks
-  (`tests/test_infra.py`).
+  against a local fake and a local HTTP stub, bundle/config checks, and the
+  rendered WIF attribute condition/mapping against realistic normal-run claim
+  fixtures (no `job_workflow_ref`) that accept only the intended schedule/manual
+  run and reject other workflow/repository/owner/branch/event
+  (`tests/test_infra.py`; a local evaluator, not Google's).
 - Backend contract (read-only inspection of the backend branch): `refresh-sync`
   creates no outbox, fails with exit 1 when all sources fail, runs sync twice and
   fails if the second writes anything; `coverage-report` writes
@@ -155,11 +158,15 @@ Verified locally (offline, deterministic):
 Not verified (needs the real environment):
 
 - GitHub Actions evaluation of the workflow (`if` expressions, `vars`, OIDC
-  claims, concurrency queueing, `always()` after a timeout); no `actionlint`
-  or hosted run was performed.
+  claims, concurrency queueing, `always()` after a timeout). Only a static lint
+  was done: `actionlint` 1.7.12 (downloaded temporarily, not committed) exited 0
+  on `refresh.yml`; it does not evaluate hosted behavior, and no hosted run was
+  performed.
 - Any Google/Firebase behavior: project creation on Spark, the Firestore location
-  creation, Google sign-in, authorized domains, WIF trust and
-  `job_workflow_ref`, IAM propagation, rules deploy, Hosting deploy, real
+  creation, Google sign-in, authorized domains, WIF trust (the rendered
+  `workflow_ref` condition is only checked locally against claim fixtures in
+  `tests/test_infra.py`, not by Google STS, and real token claims are
+  unobserved), IAM propagation, rules deploy, Hosting deploy, real
   Firestore read/write counts.
 - A real run duration, real quota use, `tracker-state` growth, and any scheduled
   run. **Scheduling is configured but not yet observed.**
