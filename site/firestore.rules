@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verifiedGoogle() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function owner() {
+      return verifiedGoogle()
+        && request.auth.token.email == get(/databases/$(database)/documents/privateConfig/owner).data.email;
+    }
+    function reader() {
+      return owner() || (verifiedGoogle()
+        && exists(/databases/$(database)/documents/privateConfig/viewers)
+        && get(/databases/$(database)/documents/privateConfig/viewers).data.emails is list
+        && request.auth.token.email in get(/databases/$(database)/documents/privateConfig/viewers).data.emails);
+    }
+    match /privateConfig/owner {
+      allow get: if reader();
+      allow list, write: if false;
+    }
+    match /trackerJobs/{job} {
+      allow read: if reader();
+      allow write: if false;
+    }
+    match /trackerMeta/{doc} {
+      allow read: if reader();
+      allow write: if false;
+    }
+    match /applications/{job} {
+      allow read: if reader();
+      allow create, update: if owner()
+        && exists(/databases/$(database)/documents/trackerJobs/$(job))
+        && request.resource.data.keys().hasOnly(['applied', 'appliedAt', 'rejectionReceived', 'rejectedAt', 'method'])
+        && request.resource.data.keys().hasAll(['applied', 'appliedAt', 'rejectionReceived', 'rejectedAt'])
+        && (!('method' in request.resource.data) || request.resource.data.method in ['direct', 'referral', 'both'])
+        && request.resource.data.applied is bool
+        && request.resource.data.rejectionReceived is bool
+        && (request.resource.data.applied
+          ? (resource != null && resource.data.applied
+             ? request.resource.data.appliedAt == resource.data.appliedAt
+             : request.resource.data.appliedAt == request.time)
+          : request.resource.data.appliedAt == null)
+        && (request.resource.data.rejectionReceived
+          ? (request.resource.data.applied && (resource != null && resource.data.rejectionReceived
+             ? request.resource.data.rejectedAt == resource.data.rejectedAt
+             : request.resource.data.rejectedAt == request.time))
+          : request.resource.data.rejectedAt == null);
+      allow delete: if false;
+    }
+    match /openingDismissals/{job} {
+      allow read: if reader();
+      allow create, update: if owner()
+        && exists(/databases/$(database)/documents/trackerJobs/$(job))
+        && request.resource.data.keys().hasOnly(['dismissedAt'])
+        && request.resource.data.dismissedAt == request.time;
+      allow delete: if owner();
+    }
+    match /refreshRequests/current {
+      allow read: if reader();
+      allow create, update: if owner()
+        && request.resource.data.keys().hasOnly(['requestedAt'])
+        && request.resource.data.requestedAt == request.time;
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
