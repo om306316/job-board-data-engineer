@@ -11,7 +11,7 @@ const REFRESH_WORKFLOW_URL = "https://github.com/om306316/job-board-data-enginee
 type Job = {
   id: string; company: string; jobId: string; title: string; applyUrl: string;
   location: string; experience: string; posted: string; arrangement: string;
-  description: string; fit: string; fitReasons: string[];
+  description: string; tier: string; fit: string; fitReasons: string[]; minimumExperience?: number | null;
   fitScore: number; skills: string[]; foundOn: string; firstDiscovered?: string; baseline: boolean; closed: boolean;
   archiveReason: string; employment: string; updated: string; evidence: string[];
 };
@@ -21,7 +21,9 @@ const list = (value: unknown) => Array.isArray(value) ? value.filter((item): ite
 const toJob = (data: Record<string, unknown>, id: string): Job => ({
   id, company: text(data.company), jobId: text(data.jobId) || id, title: text(data.title), applyUrl: text(data.applyUrl),
   location: text(data.location), experience: text(data.experience), posted: text(data.posted), arrangement: text(data.arrangement),
-  description: text(data.description), fit: text(data.fit), fitReasons: list(data.fitReasons),
+  description: text(data.description), tier: text(data.tier), fit: text(data.fit), fitReasons: list(data.fitReasons),
+  minimumExperience: typeof data.minimumExperience === "number" && Number.isInteger(data.minimumExperience)
+    ? data.minimumExperience : data.minimumExperience === undefined ? undefined : null,
   fitScore: Number(data.fitScore) || 0, skills: list(data.skills), foundOn: text(data.foundOn),
   firstDiscovered: text(data.firstDiscovered) || undefined, baseline: data.baseline === true, closed: data.closed === true,
   archiveReason: text(data.archiveReason), employment: text(data.employment), updated: text(data.updated),
@@ -285,7 +287,7 @@ function App() {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next; localStorage.setItem("opening-theme", next);
   }
-  const open = jobs.filter(j => !j.closed && !applications[j.id]?.applied && !dismissed.has(j.id));
+  const open = jobs.filter(j => !j.closed && fitOf(j) !== "unconfirmed" && !applications[j.id]?.applied && !dismissed.has(j.id));
   const applied = jobs.filter(j => applications[j.id]?.applied);
   const directApplied = applied.filter(j => methodOf(applications[j.id]) !== "referral");
   const referralApplied = applied.filter(j => methodOf(applications[j.id]) !== "direct");
@@ -384,7 +386,7 @@ function App() {
               const application = applications[job.id];
               const date = openingDate(job, day);
               const fit = fitOf(job);
-              const fitText = fit === "strong" ? "Strong fit" : fit === "stretch" ? "Stretch" : "Aligned";
+              const fitText = { strong: "Strong fit", stretch: "Stretch", aligned: "Aligned", unconfirmed: "Not confirmed" }[fit];
               const status = postedStatus(job.posted, day);
               const evidence = [...job.evidence, ...job.fitReasons];
               return <article role="row" data-job-id={job.jobId} key={job.id} className={`job-row ${tab !== "jobs" ? "applied-grid" : ""} ${application?.rejectionReceived ? "rejected" : ""} ${leaving.has(job.id) ? "leaving" : ""}`} style={{ "--row-delay": `${index * 28}ms`, animation: index < 8 ? undefined : "none" } as React.CSSProperties}>

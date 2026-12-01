@@ -167,12 +167,6 @@ class Firestore:
 
 
 def snapshot(store):
-    baseline = store.db.execute(
-        "SELECT id FROM outbox WHERE status='accepted' ORDER BY created LIMIT 1").fetchone()
-    baseline_ids = set()
-    if baseline:
-        baseline_ids = {(r["company"], r["job_id"]) for r in store.db.execute(
-            "SELECT company,job_id FROM outbox_jobs WHERE digest_id=?", (baseline["id"],))}
     latest = store.status()
     documents, closed_ids = {}, {}
     for row in store.db.execute("SELECT * FROM jobs"):
@@ -194,9 +188,10 @@ def snapshot(store):
             "applyUrl": job.url, "location": job.location,
             "experience": job.experience or "Unavailable", "posted": job.posted or "Unavailable",
             "arrangement": job.arrangement or "Unavailable", "description": description(job),
+            "tier": job.tier, "minimumExperience": job.minimum_experience,
             "fit": job.fit, "fitReasons": job.fit_reasons, "fitScore": job.fit_score,
             "skills": job.matched_skills, "firstDiscovered": row["first_discovered"],
-            "foundOn": found, "baseline": (job.company, job.job_id) in baseline_ids,
+            "foundOn": found, "baseline": bool(row["baseline"]),
             "closed": False,
             "employment": job.employment or "Full-time (official description)",
             "updated": job.updated or "Unavailable", "verificationEvidence": job.evidence,

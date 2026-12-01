@@ -105,7 +105,7 @@ measured yet.
 | Firestore stored data | Usage tab | 1 GiB | above 500 MiB |
 | Firestore egress | Usage tab | 10 GiB/month | above 5 GiB |
 | Hosting transfer | Hosting → Usage | about 360 MB/day (10 GB/month) data transfer on Spark; 10 GB stored (a non-Blaze project cannot deploy once over the storage cap, so delete old releases) | above 50%; any failed deploy |
-| `tracker-state` growth | `git count-objects -vH` on a clone; branch size in the repository insights | export is gzip → 8 MiB parts, 256 MiB hard cap (`MAX_STATE_SIZE`); a changed database usually changes most parts, so each day can add roughly one compressed snapshot to history | track bytes/commit; plan before total growth approaches repository size guidance |
+| `tracker-state` growth | `git count-objects -vH` on a clone; branch size in the repository insights | the workflow splits the sanitized SQLite snapshot into checksummed 8 MiB parts with a 256 MiB cap (`MAX_STATE_SIZE`); the separate non-chunked export uses gzip | track bytes/commit; plan before total growth approaches repository size guidance |
 | Run health | Actions tab; step summary | the 90-minute job limit | consecutive failures, or two consecutive runs without a `tracker-state` commit |
 
 Why `tracker-state` growth matters: history is append-only (no force-push or
@@ -149,11 +149,18 @@ Verified locally (offline, deterministic):
   fixtures (no `job_workflow_ref`) that accept only the intended schedule/manual
   run and reject other workflow/repository/owner/branch/event
   (`tests/test_infra.py`; a local evaluator, not Google's).
-- Backend contract (read-only inspection of the backend branch): `refresh-sync`
-  creates no outbox, fails with exit 1 when all sources fail, runs sync twice and
-  fails if the second writes anything; `coverage-report` writes
-  `coverage.json`/`coverage.md` and fails when source outcomes are missing; sync
-  never writes the owner.
+- The integrated `refresh-sync` creates no outbox, fails with exit 1 when all
+  sources fail, runs sync twice and fails if the second writes anything.
+  `coverage-report` writes `coverage.json` and `coverage.md` and fails when
+  source outcomes are missing. Ordinary sync never writes the owner.
+- The browser suite uses the real publisher and Auth/Firestore emulators on a
+  demo project. A fresh site-only run marked its confirmed openings as the
+  first scan without creating an email reservation. A second runner restored
+  the checksummed snapshot, kept the original first-discovery and baseline
+  fields, added one new job and left a direct/referral application unchanged.
+  Repeating each sync caused zero writes. Structured locations, fit labels
+  and display of the original required/preferred wording were checked in the UI;
+  review candidates did not appear as confirmed openings.
 
 Not verified (needs the real environment):
 

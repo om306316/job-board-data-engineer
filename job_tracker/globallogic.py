@@ -53,6 +53,9 @@ class GlobalLogicPage(Page):
                 if self.block:
                     raise SourceError("Nested GlobalLogic native metadata")
                 self.block = (self.depth, kind, [])
+        if (self.block and self.block[1] == "career_banner_details" and self.block[2][:1] == ["Location"]
+                and (tag in ("p", "li", "br") or "job_location" in classes)):
+            self.block[2].append("\n")
         if tag == "form" and attrs.get("id") == "applynow-form":
             if self.application_seen or attrs.get("method", "").casefold() != "post":
                 raise SourceError("Ambiguous GlobalLogic native application form")
@@ -74,8 +77,11 @@ class GlobalLogicPage(Page):
             self.card_field[1].append(value)
         if self.current_parts is not None:
             self.current_parts.append(value)
-        if self.block is not None and value.strip():
-            self.block[2].append(" ".join(value.split()))
+        if self.block is not None:
+            if self.block[1] == "career_banner_details" and self.block[2][:1] == ["Location"]:
+                self.block[2].append(re.sub(r"\s+", " ", value))
+            elif value.strip():
+                self.block[2].append(" ".join(value.split()))
         super().handle_data(value)
 
     def handle_endtag(self, tag):
@@ -102,7 +108,11 @@ class GlobalLogicPage(Page):
                 if kind == "career_banner_details":
                     if len(parts) < 2 or parts[0] in self.metadata:
                         raise SourceError("GlobalLogic native field unavailable or duplicated")
-                    self.metadata[parts[0]] = " ".join(parts[1:])
+                    if parts[0] == "Location":
+                        self.metadata["Location"] = "; ".join(" ".join(line.split()) for line in
+                                                              "".join(parts[1:]).splitlines() if line.strip())
+                    else:
+                        self.metadata[parts[0]] = " ".join(parts[1:])
                 else:
                     if kind in self.banner:
                         raise SourceError("GlobalLogic native banner duplicated")
@@ -225,7 +235,7 @@ def inventory(company, http):
             http.seen_count = len(seen)
             if potential_role(card["title"]) and not OTHER_LEVEL.search(card["title"]):
                 jobs.append(Job(company.name, identifier, card["title"], target,
-                                ", ".join(card["locations"]), "", source_kind="globallogic",
+                                "; ".join(card["locations"]), "", source_kind="globallogic",
                                 rejection=UNVERIFIED))
         if page_number == last:
             if page.next_urls:

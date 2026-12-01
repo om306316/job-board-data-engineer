@@ -103,13 +103,13 @@ class SyncTests(unittest.TestCase):
     def tearDown(self):
         self.store.close()
         self.temp.cleanup()
-    def save(self, ids, status="complete"):
+    def save(self, ids, status="complete", prepare_digest=True):
         jobs = [Job("Example", i, "Data Engineer II", "https://example.com/"+i, "India",
                     "3 years of data engineering experience", employment="Full-time",
                     tier="confirmed", verified=True, minimum_experience=3) for i in ids]
         run = self.store.start_run()
         return self.store.save_run(run, [Coverage("Example", status, "official", len(jobs),
-                                                  len(jobs), jobs=jobs)])
+                                                  len(jobs), jobs=jobs)], prepare_digest=prepare_digest)
     def test_sync_idempotent_and_user_fields_never_touched(self):
         dismissals = {"keep": {"dismissedAt": "2026-12-01T00:00:00Z"}}
         self.remote.data["openingDismissals"] = dismissals
@@ -142,6 +142,20 @@ class SyncTests(unittest.TestCase):
         docs = self.remote.data["trackerJobs"]
         self.assertTrue(docs[document_id("Example", "baseline")]["baseline"])
         self.assertFalse(docs[document_id("Example", "new")]["baseline"])
+    def test_site_only_first_scan_is_durable_without_notification_membership(self):
+        self.assertIsNone(self.save(["one"], prepare_digest=False))
+        sync(self.store, self.remote)
+        first = self.remote.get("trackerJobs", document_id("Example", "one"))
+        self.assertTrue(first["baseline"])
+        self.store.close()
+        self.store = Store(self.temp.name)
+        self.save(["one", "two"], prepare_digest=False)
+        self.assertEqual(sync(self.store, self.remote)["job_writes"], 1)
+        self.assertEqual(sync(self.store, self.remote)["writes"], 0)
+        self.assertEqual(self.remote.get("trackerJobs", document_id("Example", "one")), first)
+        self.assertFalse(self.remote.get("trackerJobs", document_id("Example", "two"))["baseline"])
+        self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM outbox_jobs").fetchone()[0], 0)
+        self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM outbox").fetchone()[0], 0)
     def test_rechecking_unchanged_jobs_only_updates_run_metadata(self):
         self.save(["one"]); sync(self.store, self.remote)
         self.save(["one"])

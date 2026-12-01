@@ -9,6 +9,18 @@ See [template provenance](docs/provenance.md) for the exact upstream revision.
 No live coverage, deployment, scheduled run or email delivery is implied by installing
 the code. The refresh workflow starts disabled; never target another tracker.
 
+[Administrator setup and deployment](docs/admin-runbook.md) covers the new Spark
+project, verified Google owner, optional viewers, Firestore, Hosting, keyless
+workflow identity and a new `tracker-state` branch. Decide repository/state
+visibility and approve the owner **before** provisioning or publishing. No
+production project or memberships are configured here.
+
+[Refresh operations](docs/operations.md) covers manual dispatch, the 09:00 IST
+primary and 09:47 IST recovery schedules, quota monitoring, failure recovery
+and reading the separate manual/scheduled evidence. The schedules are declared
+but the job cannot run without `DATA_RADAR_REFRESH_ENABLED=true` and matching
+target pins. An emulator run is not evidence that the schedule fired.
+
 [Matching and ranking](docs/matching.md) explains confirmed versus review-only
 openings, four-year stretches, stack gaps and the strong-fit gates.
 
@@ -34,7 +46,10 @@ as evidence that collectors worked.
 Run `python -m unittest discover -s tests -q` from the repository root. The suite
 uses synthetic records and temporary databases. From `site`, use `npm ci`,
 `npm run build`, `npx playwright install chromium`, then `npm run test:emulators`
-with Java 21+ available. The Auth and Firestore emulator fixtures use a demo project;
+with Java 21+ and Python on `PATH` (`PYTHON` can point to its executable).
+The browser suite uses the actual backend to sync synthetic jobs to the emulator,
+restore a second runner's state, and check first-scan membership, application history
+and zero writes on an unchanged sync. The Auth and Firestore fixtures use a demo project;
 never supply production credentials or seed a real project with test membership.
 
 Runtime state and configuration belong in the ignored `.tracker` directory.

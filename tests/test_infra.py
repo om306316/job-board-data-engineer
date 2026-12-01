@@ -528,11 +528,14 @@ class WebConfigTests(unittest.TestCase):
             bundle = Path(temp) / "dist"
             bundle.mkdir()
             (bundle / "config.json").write_text(self.config(temp, apiKey="AIza" + "C" * 35).read_text())
-            (bundle / "app.js").write_text("console.log('ok')")
+            (bundle / "app.js").write_text('post({grant_type:"refresh_token",refresh_token:token})')
             self.assertEqual(infra.verify_bundle(bundle, target), PROJECT)
-            (bundle / "app.js").write_text("-----BEGIN PRIVATE KEY-----")
-            with self.assertRaises(infra.GuardError):
-                infra.verify_bundle(bundle, target)
+            for value in ("-----BEGIN PRIVATE KEY-----", 'const data={"refresh_token":"fixture-value"}',
+                          'const data={refresh_token:`fixture-value`}', '"?refresh_token=fixture-value"',
+                          '"1//' + "X" * 24 + '"'):
+                (bundle / "app.js").write_text(value)
+                with self.subTest(value=value), self.assertRaises(infra.GuardError):
+                    infra.verify_bundle(bundle, target)
 
 
 if __name__ == "__main__":

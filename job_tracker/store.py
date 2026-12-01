@@ -95,6 +95,8 @@ class Store:
                 self.db.execute("ALTER TABLE coverage ADD COLUMN " + name + " " + definition)
         if "notified_at" not in {row["name"] for row in self.db.execute("PRAGMA table_info(jobs)")}:
             self.db.execute("ALTER TABLE jobs ADD COLUMN notified_at TEXT")
+        if "baseline" not in {row["name"] for row in self.db.execute("PRAGMA table_info(jobs)")}:
+            self.db.execute("ALTER TABLE jobs ADD COLUMN baseline INTEGER NOT NULL DEFAULT 0")
         self.db.commit()
 
     def close(self):
@@ -123,6 +125,8 @@ class Store:
             timestamp = row["finished"]
         current = []
         with self.db:
+            first_scan = not _reclassification and not self.db.execute(
+                "SELECT 1 FROM runs WHERE status IN ('complete','incomplete') LIMIT 1").fetchone()
             for coverage in coverages:
                 if _reclassification:
                     self.db.execute("""UPDATE coverage SET eligible=?,needs_review=?
@@ -148,14 +152,14 @@ class Store:
                     data = json.dumps(job.data(), ensure_ascii=False)
                     self.db.execute("""
                         INSERT INTO jobs(company,job_id,url,data,first_discovered,last_checked,
-                                         last_verified,active,eligible)
-                        VALUES (?,?,?,?,?,?,?,1,?)
+                                         last_verified,active,eligible,baseline)
+                        VALUES (?,?,?,?,?,?,?,1,?,?)
                         ON CONFLICT(company,job_id) DO UPDATE SET
                             url=excluded.url,data=excluded.data,last_checked=excluded.last_checked,
                             last_verified=COALESCE(excluded.last_verified,jobs.last_verified),
                             active=1,eligible=excluded.eligible
                     """, (job.company, job.job_id, job.url, data, timestamp, timestamp,
-                          timestamp if job.verified else None, int(eligible)))
+                          timestamp if job.verified else None, int(eligible), int(first_scan and eligible)))
                     self.db.execute("INSERT OR IGNORE INTO urls VALUES (?,?,?)",
                                     (job.company, job.job_id, job.url))
                     if eligible:

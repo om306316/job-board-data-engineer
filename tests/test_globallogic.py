@@ -84,6 +84,16 @@ class GlobalLogicTests(unittest.TestCase):
         self.assertIsNone(result.jobs[0].employment)
         self.assertFalse(verify(job(), client({}), (job().url, detail(employment="Permanent"))))
 
+    def test_exact_individual_locations_from_native_elements_not_blind_comma_splitting(self):
+        separate = detail().replace("<p>India - Bangalore</p>",
+                                    "<p>Bengaluru, India</p><p><strong>Pune</strong>, India</p>")
+        result = collect(COMPANY, http=client({page_url(1): listing(), job().url: separate}))
+        self.assertEqual(result.jobs[0].location, "Bengaluru, India; Pune, India")
+        listing_only = client({})
+        listing_only.get.side_effect = [(page_url(1), listing(country="Pune, India")
+                                         .replace(">Bangalore<", ">Bengaluru, India<")), SourceError("Offline")]
+        self.assertEqual(inventory(COMPANY, listing_only)[0][0].location, "Bengaluru, India; Pune, India")
+
     def test_exact_native_title_requisition_and_enabled_form_are_required(self):
         for before, after in (
                 ('name="mailIRC" value="IRC123"', 'name="mailIRC" value="IRC999"'),

@@ -1,27 +1,20 @@
 import { test, expect } from "@playwright/test";
 import { discoveredDay, indiaDay, newestFirst, officialDate, openingDate, postedStatus } from "../src/dates";
-import { emptyFilters, experienceText, fitOf, jobLocations, matchesJobFilters, minimumYears } from "../src/filters";
+import { emptyFilters, experienceText, fitOf, jobLocations, matchesJobFilters } from "../src/filters";
 
 test("fit relies on the backend, never on title keywords, and a four-year minimum is a stretch", () => {
-  expect(fitOf({ fit: "strong", experience: "2-4 years" })).toBe("strong");
-  expect(fitOf({ fit: "strong", experience: "3+ years of experience" })).toBe("strong");
-  expect(fitOf({ fit: "strong", experience: "Unavailable" })).toBe("strong");
-  expect(fitOf({ fit: "strong", experience: "4+ years" })).toBe("stretch");
-  expect(fitOf({ fit: "strong", experience: "4-6 years of Spark" })).toBe("stretch");
-  expect(fitOf({ fit: "stretch", experience: "3 years" })).toBe("stretch");
-  expect(fitOf({ fit: "aligned", experience: "1 year" })).toBe("aligned");
-  expect(fitOf({ fit: "aligned", experience: "4 years" })).toBe("stretch");
-  expect(fitOf({ fit: "aligned", experience: "Unavailable", fitReasons: ["Stretch: 4 years required versus approximately 3 stated"] })).toBe("stretch");
-  expect(fitOf({ fit: "aligned", experience: "2 years", fitReasons: ["Posting mentions Python"] })).toBe("aligned");
-  expect(fitOf({ fit: "unexpected", experience: "1 year" })).toBe("aligned");
-  expect(fitOf({})).toBe("aligned");
+  expect(fitOf({ fit: "strong", minimumExperience: 3 })).toBe("strong");
+  expect(fitOf({ fit: "strong", minimumExperience: 4 })).toBe("stretch");
+  expect(fitOf({ fit: "strong", minimumExperience: null })).toBe("aligned");
+  expect(fitOf({ fit: "aligned", fitReasons: ["Stretch: 4 years required versus approximately 3 stated"] })).toBe("stretch");
+  expect(fitOf({ fit: "strong", minimumExperience: 5 })).toBe("unconfirmed");
+  expect(fitOf({ tier: "needs_review", fit: "aligned" })).toBe("unconfirmed");
+  expect(fitOf({ fit: "review" })).toBe("unconfirmed");
+  expect(fitOf({ fit: "unexpected" })).toBe("unconfirmed");
+  expect(fitOf({})).toBe("unconfirmed");
 });
 
-test("years of experience are parsed conservatively and absent years display as unavailable", () => {
-  expect(minimumYears("1-4 years")).toBe(1);
-  expect(minimumYears("Minimum 4 yrs")).toBe(4);
-  expect(minimumYears("Senior level")).toBeUndefined();
-  expect(minimumYears("Unavailable")).toBeUndefined();
+test("original requirement is displayed without reinterpreting years or filling missing evidence", () => {
   for (const value of [undefined, "", "  ", "Unavailable"]) expect(experienceText(value)).toBe("Experience unavailable");
   expect(experienceText(" 2-4 years ")).toBe("2-4 years");
 });

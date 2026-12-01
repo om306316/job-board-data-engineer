@@ -45,7 +45,12 @@ SECRET_PATTERNS = tuple(re.compile(p) for p in (
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----", r"\"private_key\"", r"client_secret",
     r"refresh_token", r"ya29\.[0-9A-Za-z_-]{20,}", r"AIza[0-9A-Za-z_-]{35}",
     r"gh[pousr]_[0-9A-Za-z]{30,}", r"github_pat_[0-9A-Za-z_]{20,}"))
-BUNDLE_SECRET_PATTERNS = tuple(p for p in SECRET_PATTERNS if "AIza" not in p.pattern)
+# Firebase Auth's compiled client names the refresh_token grant and passes runtime
+# variables through that field. Reject embedded values, not the SDK's protocol name.
+BUNDLE_SECRET_PATTERNS = tuple(p for p in SECRET_PATTERNS if "AIza" not in p.pattern and
+                               p.pattern != "refresh_token") + (
+    re.compile(r"""\brefresh_token\b["']?\s*[:=]\s*["'`][^"'`\s]+|[?&]refresh_token=[^&"'`\s]+""", re.I),
+    re.compile(r"\b1//[0-9A-Za-z_-]{20,}"),)
 WEB_CONFIG_KEYS = frozenset(("apiKey", "authDomain", "projectId", "appId",
                              "messagingSenderId", "measurementId"))
 MAX_INPUT = 10 * 1024 * 1024

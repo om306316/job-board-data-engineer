@@ -1,5 +1,6 @@
 import { test, expect, type Route } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 const project = "demo-data-engineer-job-radar";
 // Fixtures discovered on a past day, so they only land in "New openings for today" when a test says so.
@@ -21,6 +22,47 @@ async function savedMethod(id: string) {
   const response = await fetch(`${base}/applications/${id}`,{headers:{Authorization:"Bearer owner"}});
   return response.ok ? (await response.json()).fields.method?.stringValue : undefined;
 }
+test("the restored site-only backend snapshot drives baseline, exact locations, eligibility and fit", async ({page}, testInfo) => {
+  await fetch(`http://127.0.0.1:8080/emulator/v1/projects/${project}/databases/(default)/documents`, {method:"DELETE"});
+  await put("privateConfig","owner",{email:"owner@example.com"});
+  const root = path.resolve("..");
+  const run = (phase: string) => JSON.parse(execFileSync(process.env.PYTHON || "python",
+    [path.resolve("tests","sync_fixture.py"), phase, testInfo.outputPath("state")],
+    {cwd:root,env:{...process.env,PYTHONPATH:root},encoding:"utf8"}));
+  expect(run("first")).toEqual({jobWrites:2,repeatWrites:0,outbox:0});
+  await page.clock.setFixedTime(new Date("2026-12-01T04:15:00Z"));
+  await page.route("**/config.json", route=>route.fulfill({json:{apiKey:"demo-key",authDomain:`${project}.firebaseapp.com`,projectId:project,emulator:true}}));
+  await page.goto("/");
+  await page.getByRole("button",{name:/Continue with Google/}).click();
+  await expect(page.locator(".new-section")).toContainText("First scan: newly discovered today, not all newly posted.");
+  await expect(page.locator(".new-section .first-scan")).toHaveCount(2);
+  await expect(page.locator('[data-job-id="review"]')).toHaveCount(0);
+  const three = page.locator('[data-job-id="three"]');
+  await expect(three.locator(".fit")).toHaveText("✦ Strong fit");
+  await expect(page.locator('[data-job-id="four"] .fit')).toHaveText("Stretch");
+  await expect(three.locator(".location p")).toHaveText("Minimum 3 years of data engineering experience required, with 5 years of Databricks preferred.");
+  await page.getByRole("combobox",{name:"Location",exact:true}).selectOption("Pune, India");
+  await expect(three.locator(".location strong")).toHaveText("Bengaluru, India; Pune, India");
+  await page.getByLabel("Application status for three").selectOption("both");
+  await expect(three).toHaveCount(0);
+  const savedDocs = await (await fetch(`${base}/applications`,{headers:{Authorization:"Bearer owner"}})).json();
+  expect(savedDocs.documents).toHaveLength(1);
+  const savedId = savedDocs.documents[0].name.split("/").pop();
+  const history = await application(savedId);
+  expect(run("second")).toEqual({jobWrites:1,repeatWrites:0,outbox:0});
+  // Deliberately malformed legacy/admin record: the real publisher never emits review candidates.
+  await put("trackerJobs","not-confirmed",{jobId:"invalid",title:"Not confirmed",closed:false,tier:"needs_review",fit:"aligned"});
+  await page.clock.setFixedTime(new Date("2026-12-02T04:15:00Z"));
+  await page.reload();
+  await expect(page.locator(".new-section .job-row")).toHaveCount(1);
+  await expect(page.locator('.new-section [data-job-id="new"]')).toBeVisible();
+  await expect(page.locator(".new-section .first-scan")).toHaveCount(0);
+  await expect(page.locator('[data-job-id="invalid"]')).toHaveCount(0);
+  await expect(page.locator(".job-row")).toHaveCount(2);
+  await page.getByRole("button",{name:/^Referral applied 1/}).click();
+  await expect(three).toBeVisible();
+  expect(await application(savedId)).toEqual(history);
+});
 test("open-only loading preserves closed direct/referral history and same-ID reopening", async ({page}) => {
   await fetch(`http://127.0.0.1:8080/emulator/v1/projects/${project}/databases/(default)/documents`, {method:"DELETE"});
   await put("privateConfig","owner",{email:"owner@example.com"});
@@ -136,7 +178,7 @@ test("Data Engineering openings stay visible, stretch and unavailable experience
   };
   for (const [id,title,extra] of [
     ["strong","Data Engineer II",{fit:"strong",experience:"2-4 years"}],
-    ["stretch","Senior Data Engineer",{fit:"strong",experience:"4+ years"}],
+    ["stretch","Senior Data Engineer",{fit:"strong",minimumExperience:4,experience:"4+ years"}],
     ["unknown-years","Data Platform Engineer",{experience:"Unavailable"}],
     ["adjacent","Analytics Engineer",{employment:"Full-time",updated:"2026-11-20",
       verificationEvidence:["Builds Spark ETL pipelines on Azure"]}],

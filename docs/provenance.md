@@ -14,6 +14,14 @@ deployment evidence. The original operational README was not copied.
 | Email examples and past deliveries appear beside cloud setup. | GitHub Actions invokes `refresh-sync` (site only) and requires an unchanged second sync. Outlook is an optional local transport, not cloud email. |
 | Historical roster and baseline counts refer to earlier expansions. | The pinned fixture names 249 requested employers and retains 75 earlier source entries. The catalog defines 265 source entries across 32 reader kinds, including generic discovery; configured does not mean completely monitored. |
 
-The imported job is guarded off and has no automatic trigger. Separate private
-membership, independent history and approved infrastructure are required before
-production. Never use another tracker's state as bootstrap data.
+During the initial import the workflow had no automatic trigger. The integrated
+copy declares manual dispatch and two schedules (09:00 and 09:47 Asia/Kolkata),
+but the job remains disabled by default. It checks the numeric target repository
+and owner, `main`, explicit enablement, publication approval when public, and the
+isolated Firebase/WIF pins. No existing Firebase project, accounts, workflow
+receipt, or state snapshot was imported. First-scan membership is recorded in
+this workspace's SQLite history, independently of any email delivery.
+
+See the [administrator runbook](admin-runbook.md) and [cloud operations guide](operations.md)
+before deployment. The live portals, deployed site, Google sign-in, and scheduled
+workflow are not verified by local tests.

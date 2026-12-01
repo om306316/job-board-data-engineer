@@ -3,9 +3,9 @@
 Status: **nothing described here has been provisioned or run.** The target
 Firebase project, workload identity pool, sync service account and approvals are
 all `null` in [`infra/target.json`](../infra/target.json). The refresh workflow
-is disabled and fails closed until every gate below is satisfied. Every command
-in this runbook is for a human administrator. Nothing in this repository runs
-`gcloud` or `firebase` or creates cloud resources, and
+is disabled and fails closed until every gate below is satisfied. Every deployment
+command in this runbook is for a human administrator. The setup helper does not
+run `gcloud` or `firebase` or provision cloud resources, and
 `python infra/data_radar_infra.py plan` only prints commands. The helper makes
 two kinds of network call, and only these: `verify-workflow` reads the GitHub
 repository API (and runs in the workflow), and the administrator-run
