@@ -1,0 +1,56 @@
+# Publication approval and audit
+
+This record backs `publication.public_state_approval` and
+`publication.audit_reference` in `infra/target.json`.
+
+## Decision
+
+On 2026-12-01 the repository owner approved keeping
+`om306316/job-board-data-engineer` **public**, including the tracker data and the
+`tracker-state` history, as was done for the previous site. Approval for any other
+repository, project or tracker does not apply here.
+
+The approval does not extend to private data. These must never be published:
+the resume; the candidate's name, contact details or employment history; owner or
+viewer addresses; credentials or tokens; mail payloads or receipts; and
+user-owned application, referral, rejection or dismissal records.
+
+## Prepublication audit (2026-12-01)
+
+Scope: every blob and commit message added to `main` after the README-only
+commit `0f410091602204fde7380d68e0ddc5495430d3c0`, up to the commit that adds this
+record, including historical versions of every tracked path. No binary blobs.
+
+| Check | Result |
+|---|---|
+| Resume address, phone, profile URL and full name, compared against the private source without printing them | none in any blob or commit message |
+| Resume prose (all seven-word word sequences) | none reproduced |
+| Employer names next to the resume's employment dates | none; Tech Mahindra appears only as a requested target employer |
+| Candidate profile | non-identifying skill terms and an experience window only (`job_tracker/profile.py`) |
+| Addresses | synthetic `example.com`/`example.test` fixtures, GitHub noreply trailers and npm package metadata only |
+| Credential patterns (Google API keys, private keys, service-account JSON, GitHub/Slack/AWS tokens, OAuth tokens, refresh-token values, client secrets, passwords) | only deliberate detector fixtures in `tests/test_infra.py` |
+| Risky files (`.tracker`, databases, PDFs, `config.json`, `.firebaserc`, `.env`, keys) | none tracked |
+| Previous tracker identifiers (Firebase project, Hosting domain, workload identity, owner) | none; `docs/provenance.md` cites only the public upstream repository |
+| Commit identity | unpublished commits were re-attributed to the account's GitHub noreply address before publishing; no personal or corporate address is in published commit metadata |
+| Emulator sign-in placeholder in `site/src/main.tsx` | reachable only in a Vite development build with `emulator: true` |
+
+### Public tracker-state contents
+
+The workflow's `check-state-tree` allowlists only `README.md`,
+`refresh-success.json`, `snapshot/manifest.json` and `snapshot/part-NNN.bin`.
+The snapshot is the sanitized SQLite export from `job_tracker/cloud.py`
+(`sanitize_export`): its tables are `runs`, `coverage`, `jobs`, `urls`, `outbox`
+and `outbox_jobs`. Outbox payloads, receipts and errors are blanked; job and
+coverage URLs and errors are scrubbed, or the export is refused. Membership,
+applications, referrals, rejections and dismissals live only in Firestore and are
+not in the snapshot. `refresh-success.json` holds only a run ID and timestamp.
+`tests/test_cloud.py` checks that synthetic recipient addresses and payloads do not
+survive export.
+
+## Still required after the first manual run
+
+This audit covers the code that produces public state, not any real snapshot.
+After the first manual run, review the `tracker-state` commit and the uploaded
+coverage artifact against the runbook's audit checklist (section 10) and record the
+result here. Firebase pins and the owner remain unset and are not part of this
+approval.

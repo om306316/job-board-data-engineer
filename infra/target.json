@@ -17,7 +17,7 @@
     "sync_account": null
   },
   "publication": {
-    "public_state_approval": null,
-    "audit_reference": null
+    "public_state_approval": "Owner approved public repository and tracker-state on 2026-12-01",
+    "audit_reference": "docs/publication-audit.md"
   }
 }

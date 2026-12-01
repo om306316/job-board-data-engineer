@@ -40,6 +40,7 @@ def write_target(directory, approved=True, publication=None):
     target = json.loads((ROOT / "infra" / "target.json").read_text(encoding="utf-8"))
     if approved:
         target["firebase"].update(PINS)
+    target["publication"] = {"public_state_approval": None, "audit_reference": None}
     target["publication"].update(publication or {})
     path = Path(directory) / "target.json"
     path.write_text(json.dumps(target), encoding="utf-8")
@@ -55,7 +56,7 @@ def run(argv, env=None, fetch=None, stdin=""):
 
 
 class TargetPinTests(unittest.TestCase):
-    def test_committed_target_is_dedicated_and_unapproved(self):
+    def test_committed_target_is_dedicated_and_unpinned(self):
         target = json.loads((ROOT / "infra" / "target.json").read_text(encoding="utf-8"))
         self.assertEqual(target["repository"], {
             "full_name": "om306316/job-board-data-engineer", "id": "1479396801", "owner_id": "69048196",
@@ -63,7 +64,8 @@ class TargetPinTests(unittest.TestCase):
         self.assertEqual(target["firebase"]["region"], "asia-south1")
         self.assertTrue(all(target["firebase"][k] is None for k in (
             "project_id", "project_number", "wif_pool", "wif_provider", "sync_account")))
-        self.assertTrue(all(v is None for v in target["publication"].values()))
+        self.assertTrue(target["publication"]["public_state_approval"])
+        self.assertTrue((ROOT / target["publication"]["audit_reference"]).is_file())
         with self.assertRaisesRegex(infra.GuardError, "not approved"):
             infra.firebase_pins(infra.load_target())
 

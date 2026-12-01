@@ -11,9 +11,10 @@ the code. The refresh workflow starts disabled; never target another tracker.
 
 [Administrator setup and deployment](docs/admin-runbook.md) covers the new Spark
 project, verified Google owner, optional viewers, Firestore, Hosting, keyless
-workflow identity and a new `tracker-state` branch. Decide repository/state
-visibility and approve the owner **before** provisioning or publishing. No
-production project or memberships are configured here.
+workflow identity and a new `tracker-state` branch. The repository and its
+`tracker-state` history are public by owner decision, recorded with its audit in
+[publication audit](docs/publication-audit.md). Approve the owner **before**
+provisioning. No production project or memberships are configured here.
 
 [Refresh operations](docs/operations.md) covers manual dispatch, the 09:00 IST
 primary and 09:47 IST recovery schedules, quota monitoring, failure recovery

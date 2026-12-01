@@ -49,6 +49,10 @@ Enablement order is deliberate: set `DATA_RADAR_REFRESH_ENABLED` **last**.
      repository, the `tracker-state` branch and workflow artifacts, recorded as
      `publication.public_state_approval` and `publication.audit_reference` in a
      reviewed commit. Approval given for any other repository does not apply.
+
+   Decision recorded 2026-12-01: public, with approval and the prepublication
+   audit in [publication-audit.md](publication-audit.md). The post-first-run
+   review in section 10 is still required.
 3. **Billing.** The project stays on the Spark plan. Do not enable billing,
    Blaze, paid Cloud Functions or Cloud Scheduler. Anything below that appears
    to need billing is a blocker to report, not a prompt to upgrade.
