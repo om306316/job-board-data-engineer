@@ -234,7 +234,10 @@ python infra/data_radar_infra.py owner-status --project PROJECT                 
 
 ## 7. `tracker-state` branch and repository settings (administrator only)
 
-Not done by this work: these are repository settings and publication steps.
+Steps 1 and 2 were done at publication on 2026-12-01: `tracker-state` holds only
+its README, and ruleset `tracker-state append-only` blocks deletion and
+non-fast-forward updates with no bypass. Check with
+`gh api repos/om306316/job-board-data-engineer/rules/branches/tracker-state`.
 
 1. After approvals, create the durable history branch containing only a README:
    `git switch --orphan tracker-state`, add `README.md` (no state), commit, then
@@ -266,7 +269,10 @@ seeded and `owner-status` passes; `tracker-state` exists with its ruleset; pins
 committed on `main`; the backend `refresh-sync`/`coverage-report` commands are
 merged on `main`.
 
-1. Set `DATA_RADAR_REFRESH_ENABLED=true`. This also enables the schedules
+1. Set `DATA_RADAR_REFRESH_ENABLED=true`, then re-enable the workflow, which was
+   also disabled on GitHub at publication:
+   `gh workflow enable refresh.yml --repo om306316/job-board-data-engineer`.
+   This also enables the schedules
    (`30 3 * * *` and `17 4 * * *` UTC = 09:00 and 09:47 Asia/Kolkata), so do it
    when you are ready for them, and preferably outside 03:00–05:50 UTC.
 2. Run **Actions → Refresh → Run workflow** with `initialize_state=true` once to

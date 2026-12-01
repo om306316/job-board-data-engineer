@@ -47,6 +47,14 @@ not in the snapshot. `refresh-success.json` holds only a run ID and timestamp.
 `tests/test_cloud.py` checks that synthetic recipient addresses and payloads do not
 survive export.
 
+## Initial tracker-state (2026-12-01)
+
+`tracker-state` was created as a parentless commit containing only `README.md`
+(no snapshot or receipt), attributed to the GitHub noreply address, and passed
+`check-state-tree` before it was pushed. Ruleset `tracker-state append-only` blocks
+deletion and non-fast-forward updates. The refresh workflow was also disabled on
+GitHub at publication; the repository-variable kill switch remains unset.
+
 ## Still required after the first manual run
 
 This audit covers the code that produces public state, not any real snapshot.
