@@ -13,7 +13,7 @@ before(async () => {
     const db = context.firestore();
     await setDoc(doc(db,"privateConfig","owner"), {email:"owner@example.com"});
     await setDoc(doc(db,"privateConfig","viewers"), {emails:["viewer@example.com"]});
-    await setDoc(doc(db,"trackerJobs","one"), {title:"Software Engineer"});
+    await setDoc(doc(db,"trackerJobs","one"), {title:"Data Engineer"});
   });
 });
 after(async () => env?.cleanup());
@@ -119,4 +119,51 @@ test("exact verified Google viewer can read workspace but cannot edit, refresh o
     ["privateConfig","viewers",{emails:["other@example.com"]}],
     ["privateConfig","owner",{email:"viewer@example.com"}],
   ]) await assertFails(setDoc(doc(db,collectionName,id),data));
+  await assertFails(deleteDoc(doc(db,"applications","one")));
+  await assertFails(deleteDoc(doc(db,"refreshRequests","current")));
+});
+test("application records cannot be deleted by anyone, including the owner", async () => {
+  const ref = doc(owner(),"applications","delete-check");
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(),"trackerJobs","delete-check"), {title:"Data Engineer"});
+    await setDoc(doc(context.firestore(),"applications","delete-check"), {
+      applied:true,appliedAt:new Date("2025-01-01T00:00:00Z"),rejectionReceived:false,rejectedAt:null,
+    });
+  });
+  await assertFails(deleteDoc(ref));
+  assert.equal((await getDoc(ref)).exists(),true);
+});
+test("a missing or malformed viewers list grants nobody read access and a missing owner document denies everyone", async () => {
+  const viewer = owner("viewer@example.com");
+  await assertSucceeds(getDocs(collection(viewer,"trackerJobs")));
+  for (const viewers of [{emails:"viewer@example.com"}, {emails:{0:"viewer@example.com"}}, {other:["viewer@example.com"]}]) {
+    await env.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(),"privateConfig","viewers"), viewers));
+    await assertFails(getDocs(collection(viewer,"trackerJobs")));
+    await assertFails(getDoc(doc(viewer,"privateConfig","owner")));
+    await assertSucceeds(getDocs(collection(owner(),"trackerJobs")));
+  }
+  await env.withSecurityRulesDisabled(context => deleteDoc(doc(context.firestore(),"privateConfig","viewers")));
+  await assertFails(getDocs(collection(viewer,"trackerJobs")));
+  await assertSucceeds(getDocs(collection(owner(),"trackerJobs")));
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(),"privateConfig","viewers"), {emails:["viewer@example.com"]});
+    await deleteDoc(doc(context.firestore(),"privateConfig","owner"));
+  });
+  await assertFails(getDocs(collection(owner(),"trackerJobs")));
+  await assertFails(setDoc(doc(owner(),"refreshRequests","current"),{requestedAt:serverTimestamp()}));
+  await assertFails(setDoc(doc(viewer,"refreshRequests","current"),{requestedAt:serverTimestamp()}));
+  await env.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(),"privateConfig","owner"), {email:"owner@example.com"}));
+  await assertSucceeds(getDocs(collection(owner(),"trackerJobs")));
+  await assertSucceeds(getDocs(collection(viewer,"trackerJobs")));
+});
+test("an approved viewer cannot enroll another account or promote themselves through any path", async () => {
+  const viewer = owner("viewer@example.com"), stranger = owner("stranger@example.com");
+  for (const [db,ref,data] of [
+    [stranger,doc(stranger,"privateConfig","viewers"),{emails:["viewer@example.com","stranger@example.com"]}],
+    [viewer,doc(viewer,"privateConfig","viewers"),{emails:["viewer@example.com","stranger@example.com"]}],
+    [viewer,doc(viewer,"privateConfig","owner"),{email:"viewer@example.com"}],
+    [stranger,doc(stranger,"privateConfig","owner"),{email:"stranger@example.com"}],
+  ]) await assertFails(setDoc(ref,data));
+  await assertFails(getDocs(collection(stranger,"trackerJobs")));
+  await assertFails(getDoc(doc(stranger,"privateConfig","owner")));
 });

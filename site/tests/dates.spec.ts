@@ -1,12 +1,29 @@
 import { test, expect } from "@playwright/test";
-import { newestFirst, officialDate, openingDate } from "../src/dates";
-import { currentOpeningTitle, emptyFilters, jobLocations, matchesJobFilters } from "../src/filters";
+import { discoveredDay, indiaDay, newestFirst, officialDate, openingDate, postedStatus } from "../src/dates";
+import { emptyFilters, experienceText, fitOf, jobLocations, matchesJobFilters, minimumYears } from "../src/filters";
 
-test("current openings exclude data-engineering titles but not software data-platform roles", () => {
-  for (const title of ["Data Engineer", "Senior Data Engineer", "Data-Engineer II", "Software Engineer, Data Engineering"]) {
-    expect(currentOpeningTitle(title)).toBe(false);
-  }
-  expect(currentOpeningTitle("Software Engineer II, Data Platform")).toBe(true);
+test("fit relies on the backend, never on title keywords, and a four-year minimum is a stretch", () => {
+  expect(fitOf({ fit: "strong", experience: "2-4 years" })).toBe("strong");
+  expect(fitOf({ fit: "strong", experience: "3+ years of experience" })).toBe("strong");
+  expect(fitOf({ fit: "strong", experience: "Unavailable" })).toBe("strong");
+  expect(fitOf({ fit: "strong", experience: "4+ years" })).toBe("stretch");
+  expect(fitOf({ fit: "strong", experience: "4-6 years of Spark" })).toBe("stretch");
+  expect(fitOf({ fit: "stretch", experience: "3 years" })).toBe("stretch");
+  expect(fitOf({ fit: "aligned", experience: "1 year" })).toBe("aligned");
+  expect(fitOf({ fit: "aligned", experience: "4 years" })).toBe("stretch");
+  expect(fitOf({ fit: "aligned", experience: "Unavailable", fitReasons: ["Stretch: 4 years required versus approximately 3 stated"] })).toBe("stretch");
+  expect(fitOf({ fit: "aligned", experience: "2 years", fitReasons: ["Posting mentions Python"] })).toBe("aligned");
+  expect(fitOf({ fit: "unexpected", experience: "1 year" })).toBe("aligned");
+  expect(fitOf({})).toBe("aligned");
+});
+
+test("years of experience are parsed conservatively and absent years display as unavailable", () => {
+  expect(minimumYears("1-4 years")).toBe(1);
+  expect(minimumYears("Minimum 4 yrs")).toBe(4);
+  expect(minimumYears("Senior level")).toBeUndefined();
+  expect(minimumYears("Unavailable")).toBeUndefined();
+  for (const value of [undefined, "", "  ", "Unavailable"]) expect(experienceText(value)).toBe("Experience unavailable");
+  expect(experienceText(" 2-4 years ")).toBe("2-4 years");
 });
 
 test("official dates normalize without accepting relative, ambiguous or invalid dates", () => {
@@ -16,16 +33,32 @@ test("official dates normalize without accepting relative, ambiguous or invalid 
   for (const value of ["Unavailable", "30+ days ago", "11/04/2026", "2026-02-30", "2026-13-01"]) expect(officialDate(value)).toBeUndefined();
 });
 
-test("posting date wins over discovery, and missing posting dates use an honestly labelled fallback", () => {
+test("posting date wins over discovery, and missing or future posting dates use an honestly labelled fallback", () => {
   const base = { company: "Example", jobId: "one", foundOn: "2026-11-30", firstDiscovered: "2026-11-30T12:00:00Z" };
-  expect(openingDate({ ...base, posted: "2026-11-01" })).toEqual({ timestamp: Date.UTC(2026, 10, 1), label: "Posted" });
-  expect(openingDate({ ...base, posted: "Unavailable" })).toEqual({ timestamp: Date.UTC(2026, 10, 30, 12), label: "Discovered" });
+  const day = "2026-11-30";
+  expect(openingDate({ ...base, posted: "2026-11-01" }, day)).toEqual({ timestamp: Date.UTC(2026, 10, 1), label: "Posted" });
+  expect(openingDate({ ...base, posted: "Unavailable" }, day)).toEqual({ timestamp: Date.UTC(2026, 10, 30, 12), label: "Discovered" });
+  expect(openingDate({ ...base, posted: "2026-12-01" }, day)).toEqual({ timestamp: Date.UTC(2026, 10, 30, 12), label: "Discovered" });
+  expect(openingDate({ ...base, posted: "2026-11-30" }, day).label).toBe("Posted");
+  expect(postedStatus("2026-12-01", day)).toBe("future");
+  expect(postedStatus("2026-11-30T18:30:00Z", day)).toBe("future");
+  expect(postedStatus("2026-11-30T18:29:59Z", day)).toBe("valid");
+  expect(postedStatus("30+ days ago", day)).toBe("unavailable");
   const rows = [
     { ...base, jobId: "old", posted: "2026-11-01" },
     { ...base, jobId: "fallback", posted: "Unavailable" },
+    { ...base, jobId: "future", posted: "2099-01-01" },
     { ...base, jobId: "recent", posted: "2026-11-29" },
   ];
-  expect(rows.sort(newestFirst).map(j => j.jobId)).toEqual(["fallback", "recent", "old"]);
+  expect(rows.sort(newestFirst(day)).map(j => j.jobId)).toEqual(["fallback", "future", "recent", "old"]);
+});
+
+test("new means first discovered on the India calendar day, whatever the posting date", () => {
+  expect(discoveredDay({ foundOn: "2026-12-01", firstDiscovered: "2026-11-30T18:30:00Z" })).toBe("2026-12-01");
+  expect(discoveredDay({ foundOn: "2026-12-01", firstDiscovered: "2026-11-30T18:29:59Z" })).toBe("2026-11-30");
+  expect(discoveredDay({ foundOn: "2026-12-01" })).toBe("2026-12-01");
+  expect(discoveredDay({ foundOn: "soon", firstDiscovered: "yesterday" })).toBeUndefined();
+  expect(indiaDay(Date.UTC(2026, 11, 1, 18, 30))).toBe("2026-12-02");
 });
 
 test("posted presets use inclusive India calendar days and never substitute discovery dates", () => {
@@ -37,6 +70,7 @@ test("posted presets use inclusive India calendar days and never substitute disc
   expect(matches("2026-11-30T18:30:00Z")).toBe(true);
   expect(matches("2026-12-01T18:29:59.999Z")).toBe(true);
   expect(matches("2026-12-01T18:30:00Z")).toBe(false);
+  expect(matches("2026-12-05", 30)).toBe(false);
   expect(matches("2026-11-24T18:30:00Z", 7)).toBe(true);
   expect(matches("2026-11-24T18:29:59.999Z", 7)).toBe(false);
   expect(matches("2026-11-02", 30)).toBe(true);
