@@ -11,10 +11,11 @@ approved co-owner membership was created privately and an idempotent repeat was
 unchanged. Hosting and the committed Firestore rules are deployed at
 https://data-engineer-job-radar.web.app/; anonymous protected reads are denied.
 The first local baseline has synced 86 confirmed job records to Firestore and
-passed the prepublication snapshot/artifact audit; its public `tracker-state`
-commit and first manual cloud refresh are next. Actual owner sign-in and a
-natural scheduled refresh remain separate acceptance checks. The workflow and
-its enable flag are still disabled. Every deployment
+passed the prepublication snapshot/artifact audit; the sanitized snapshot is
+published to `tracker-state` at
+`83c30fb6008b4f66cb96f9eb31d0f494f9efb50f`. The first manual cloud refresh is
+next. Actual owner sign-in and a natural scheduled refresh remain separate
+acceptance checks. The workflow and its enable flag are still disabled. Every deployment
 command in this runbook is for a human administrator. The setup helper does not
 run `gcloud` or `firebase` or provision cloud resources, and
 `python infra/data_radar_infra.py plan` only prints commands. The helper makes

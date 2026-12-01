@@ -123,7 +123,9 @@ zero private identity or credential matches. Snapshot SHA-256:
 `bc5572f7ddb33eee20edba6adce2ac394a87aa44813768e56680eb46a73bd792`.
 The observed first collection took about 90 minutes.
 
-This local audit authorizes publication of this exact sanitized snapshot; it
-does not prove a GitHub-hosted run or a scheduled run. The state commit, manual
-WIF/cloud refresh and owner sign-ins remain separate checks. The workflow is
-still disabled and no natural scheduled run has been observed.
+This local audit authorized publication of this exact sanitized snapshot. It
+was published by fast-forward-only commit
+`83c30fb6008b4f66cb96f9eb31d0f494f9efb50f` on `tracker-state`, after the branch
+allowlist check. This does not prove a GitHub-hosted run or a scheduled run. The
+manual WIF/cloud refresh and owner sign-ins remain separate checks. The workflow
+is still disabled and no natural scheduled run has been observed.

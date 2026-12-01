@@ -36,7 +36,9 @@ The site's **Retry workspace** button only reconnects the browser's Firestore
 listeners. It does not collect jobs or launch a GitHub workflow. Until the first
 tracker sync writes `trackerMeta/status.lastRefreshed`, the page correctly shows
 the setup-pending message and no counts. The first local sync is complete; its
-audited snapshot is not yet published to `tracker-state`.
+audited snapshot is published to `tracker-state` at
+`83c30fb6008b4f66cb96f9eb31d0f494f9efb50f`. The first hosted manual refresh is
+still pending.
 
 Receipt rules (implemented in `job_tracker.cloud`): a success at or after 09:00
 IST suppresses the backup; a pre-09:00 success does not; manual dispatch always
