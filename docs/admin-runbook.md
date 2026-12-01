@@ -1,0 +1,295 @@
+# Data Engineer Job Radar: administrator runbook
+
+Status: **nothing described here has been provisioned or run.** The target
+Firebase project, workload identity pool, sync service account and approvals are
+all `null` in [`infra/target.json`](../infra/target.json). The refresh workflow
+is disabled and fails closed until every gate below is satisfied. Every command
+in this runbook is for a human administrator; no tool in this repository calls
+`gcloud`, `firebase` or any cloud API, and `python infra/data_radar_infra.py plan`
+only prints commands.
+
+Target repository: `om306316/job-board-data-engineer` (repository ID
+`1479396801`, owner ID `69048196`, default branch `main`, workflow
+`.github/workflows/refresh.yml`). It is a new, isolated tracker: never reuse the
+Firebase project, service accounts, pool, variables or state of any other
+tracker.
+
+## 1. Gates that keep the refresh off
+
+All of these must pass; each is independent of the others.
+
+| Layer | Mechanism | Fails closed when |
+|---|---|---|
+| 1. Kill switch | Repository variable `DATA_RADAR_REFRESH_ENABLED` must equal `true` (job `if`, evaluated without a runner, so a disabled job costs no minutes) | variable missing, `false`, or anything else |
+| 2. Identity | Job `if` also requires `github.repository_id == '1479396801'`, `github.repository_owner_id == '69048196'`, `github.ref == 'refs/heads/main'` | a fork, rename-transfer lookalike, or non-default branch |
+| 3. Pins | `verify-workflow` requires non-null Firebase pins in `infra/target.json` and requires `DATA_RADAR_FIREBASE_PROJECT`, `DATA_RADAR_WIF_PROVIDER`, `DATA_RADAR_SYNC_ACCOUNT` to equal the pinned values; it also calls `GET /repos/…` read-only and compares ID, owner ID, name, default branch and visibility | any pin is null, any variable differs, or the live repository does not match |
+| 4. Publication | If the repository is **public**, `publication.public_state_approval` and `publication.audit_reference` must both be set in `infra/target.json` | public repository without recorded approval and audit |
+| 5. Cloud trust | The Workload Identity provider only accepts this repository ID, owner ID, `main`, the exact workflow ref and `schedule`/`workflow_dispatch` events | anything else (Google rejects the token) |
+| 6. State | `check-state-tree` allowlists `README.md`, `refresh-success.json`, `snapshot/manifest.json`, `snapshot/part-NNN.bin` only; restore refuses an empty or partial history unless a manual run sets `initialize_state=true` | stray files, missing snapshot |
+
+Enablement order is deliberate: set `DATA_RADAR_REFRESH_ENABLED` **last**.
+
+## 2. Decisions required before anything is created
+
+1. **Account.** An owner-approved Google account that will own the new Firebase
+   project. No account or project is guessed or assumed.
+2. **Repository visibility.** The repository is currently public. Raw tracker
+   state and logs are treated as **private**: employer-provided job text and
+   error URLs can contain addresses or query parameters, so it cannot be
+   certified public-safe. Choose one of:
+   - make the repository private (an administrator GitHub setting; not done by
+     this work), then record the decision; or
+   - keep it public only after explicit approval **and** an audit of the
+     repository, the `tracker-state` branch and workflow artifacts, recorded as
+     `publication.public_state_approval` and `publication.audit_reference` in a
+     reviewed commit. Approval given for any other repository does not apply.
+3. **Billing.** The project stays on the Spark plan. Do not enable billing,
+   Blaze, paid Cloud Functions or Cloud Scheduler. Anything below that appears
+   to need billing is a blocker to report, not a prompt to upgrade.
+
+## 3. Create the isolated Spark project
+
+1. In the Firebase console choose **Add project**, using a new project ID of your
+   choosing. Do not enable Google Analytics.
+2. Confirm the plan is Spark and billing is off:
+   `gcloud billing projects describe PROJECT --format="value(billingEnabled)"`
+   must print `False` (if the account lacks billing-read permission, confirm in
+   the console under *Usage and billing*; do not attach a billing account).
+3. Record the project ID and numeric project number. Choose a pool ID and a
+   provider ID (lowercase letters, digits, hyphens; do not start with `gcp-`) and
+   a sync service-account ID. Put them in `infra/target.json` through a reviewed
+   commit. `python infra/data_radar_infra.py plan` then renders the exact
+   commands for those values and refuses `demo-` project IDs.
+4. Run the rendered commands in order. They enable only the APIs this design
+   uses: Firestore, Firebase management, Hosting, Identity Toolkit (Auth),
+   Firebase Rules, IAM, IAM Credentials, STS, Resource Manager and Service Usage.
+
+### Default Firestore in India
+
+`gcloud firestore databases create --database="(default)" --location=asia-south1`
+(Mumbai). The location is permanent and cannot be changed later; `asia-south1` is
+a supported Firestore location. Use the default database only (Spark includes
+one). Verify with `gcloud firestore databases describe … --format="value(locationId,type)"`
+→ `asia-south1 FIRESTORE_NATIVE`. Do not enable PITR, backups, clones or TTL:
+they require billing.
+
+### Google Authentication and authorized domains (console steps)
+
+1. *Authentication → Get started → Sign-in method → Google → Enable*, with the
+   project support email set to an owner-controlled mailbox. Enable **only**
+   Google; leave Email/Password, anonymous and other providers off.
+2. *Authentication → Settings → Authorized domains*: keep
+   `PROJECT.web.app` and `PROJECT.firebaseapp.com` (the defaults) and add nothing
+   else unless a custom domain is deliberately approved. Remove `localhost`
+   after local testing.
+3. Create a **Web app** (*Project settings → Your apps*) only to read its public
+   configuration (`apiKey`, `authDomain`, `projectId`, `appId`).
+
+The Firestore rules require a verified Google sign-in whose email matches
+`privateConfig/owner` or appears in `privateConfig/viewers`; nothing else is
+readable.
+
+## 4. Sync service account and keyless Workload Identity Federation
+
+The `plan` output creates:
+
+- a dedicated service account with **only `roles/datastore.user`** on the
+  project;
+- a GitHub OIDC pool and provider (issuer
+  `https://token.actions.githubusercontent.com`) whose attribute condition is
+
+  ```
+  assertion.repository_id == '1479396801' &&
+  assertion.repository_owner_id == '69048196' &&
+  assertion.ref == 'refs/heads/main' &&
+  assertion.job_workflow_ref == 'om306316/job-board-data-engineer/.github/workflows/refresh.yml@refs/heads/main' &&
+  assertion.event_name in ['schedule','workflow_dispatch']
+  ```
+
+- one `roles/iam.workloadIdentityUser` binding on the service account for
+  `principalSet://…/attribute.repository_id/1479396801` (numeric ID, so a
+  deleted-and-recreated or renamed repository does not inherit trust).
+
+No service-account key is ever created; the workflow uses
+`google-github-actions/auth` with the provider and account variables only.
+
+Check afterwards, and keep the output with the audit record:
+
+```
+gcloud iam workload-identity-pools providers describe PROVIDER --project PROJECT --location=global --workload-identity-pool=POOL --format="value(attributeCondition)"
+gcloud projects get-iam-policy PROJECT --format=json     # sync account holds only roles/datastore.user
+gcloud iam service-accounts keys list --iam-account SYNC_EMAIL   # must show no user-managed keys
+```
+
+**Residual risk (accepted, documented):** `roles/datastore.user` bypasses
+Firestore security rules and IAM cannot restrict it per collection. Protection of
+`privateConfig/*`, `applications/*`, `openingDismissals/*` and
+`refreshRequests/*` therefore rests on code and tests: ordinary sync only
+**reads** `privateConfig/owner` (and fails before any write if it is missing or
+invalid) and never writes membership, applications or dismissals. Re-verify that
+at every sync-code change.
+
+### Possible platform blockers (check before relying on this design)
+
+These could not be tested here (no accounts/cloud access); the first
+administrator run must confirm each:
+
+- the administrator needs permission to enable services, create service accounts
+  and pools, and set the project IAM policy (typically project Owner);
+- an organization policy could forbid external workload identity providers or
+  service-account creation (a personal-account project normally has none);
+- the Spark plan is expected to allow Firestore default database, Hosting,
+  Google sign-in, Workload Identity Federation, STS and IAM at no charge, but
+  this has not been demonstrated for this project;
+- the default Cloud Storage bucket needs billing and is not used here;
+- the `job_workflow_ref` OIDC claim is documented but unobserved for this
+  repository; a failed first authentication is a safe failure, not a data risk.
+
+If any of these blocks the plan, stop and report; do not enable billing.
+
+## 5. Site configuration and deployment
+
+There is no `.firebaserc`: the explicit `--project` flag is the only target.
+Never deploy while relying on a default or active project.
+
+1. Create `site/public/config.json` (it is gitignored) with only the public Web
+   app fields (`apiKey`, `authDomain`, `projectId`, `appId`; `messagingSenderId`
+   and `measurementId` are tolerated). Check it:
+   `python infra/data_radar_infra.py verify-site-config --file site/public/config.json`
+   (rejects keys outside the public web-config set, credential-shaped values, a
+   `projectId` that is not the pinned project and an unexpected `authDomain`).
+2. `cd site`, `npm ci`, `npm run build`.
+3. `python ../infra/data_radar_infra.py verify-bundle --dir dist` (re-checks the
+   built `config.json` against the pin and rejects private keys, OAuth/GitHub
+   tokens and service-account material anywhere in the built frontend).
+4. `npx firebase deploy --project PROJECT --only firestore:rules,hosting`.
+5. Open `https://PROJECT.web.app` and confirm sign-in is Google-only.
+
+### Preventing cross-project writes
+
+- `infra/target.json` is the single reviewed source of the project ID; the
+  helper never accepts a project that differs from it.
+- `bootstrap-owner` additionally needs `--confirm-project` equal to both
+  `--project` and the pin, and refuses Application Default Credentials bound to
+  another project, service-account credentials, and CI (`GITHUB_ACTIONS=true`).
+- The workflow reads the project only from `DATA_RADAR_FIREBASE_PROJECT`, which
+  `verify-workflow` compares to the pin before any credential is requested; the
+  WIF provider is project-scoped and trusts only this repository.
+- Deploy only with the explicit `--project`; confirm the project name shown in
+  the Firebase CLI output before accepting.
+- The old tracker's project ID appears nowhere in this repository.
+
+## 6. Owner and viewer membership
+
+`privateConfig/owner` is created **deliberately and only by an administrator**.
+Ordinary refresh/sync never creates, changes or transfers it and never touches
+`privateConfig/viewers`, applications, referrals, rejections or dismissals.
+
+```
+# interactive, human-run, with credentials for the pinned project
+gcloud auth application-default login          # use the owner-approved account
+python infra/data_radar_infra.py bootstrap-owner --project PROJECT --confirm-project PROJECT          # dry run
+python infra/data_radar_infra.py bootstrap-owner --project PROJECT --confirm-project PROJECT --apply  # creates it
+python infra/data_radar_infra.py owner-status --project PROJECT                                       # read-only check
+```
+
+- The address comes from an environment variable (default
+  `DATA_RADAR_OWNER_EMAIL`, name selectable with `--email-env`) or a hidden
+  prompt entered twice; it is never a command-line argument, is masked in all
+  output, and is never written to this repository or logs.
+- The command is **create-only and idempotent**: re-running with the same
+  address reports "already set"; a different address, or any malformed existing
+  document, exits with code 3 and writes nothing. Concurrent creation is handled
+  with a "does not exist" precondition.
+- Ownership transfer is intentionally **not** automated. If ever required, an
+  administrator edits `privateConfig/owner` in the Firestore console, records the
+  reason, and re-runs `owner-status`.
+- Viewer membership is administrator-managed (`privateConfig/viewers` can only
+  be written through the console or admin credentials; the rules and the sync
+  never write it).
+- The first sync fails before any write if the owner document is absent.
+- Never seed a real address into any repository file, test fixture or workflow.
+
+## 7. `tracker-state` branch and repository settings (administrator only)
+
+Not done by this work: these are repository settings and publication steps.
+
+1. After approvals, create the durable history branch containing only a README:
+   `git switch --orphan tracker-state`, add `README.md` (no state), commit, then
+   `git push origin tracker-state`. The first workflow run needs a branch with
+   history to fetch and refuses to guess.
+2. Add a branch ruleset for `tracker-state` that blocks deletion and
+   non-fast-forward updates (no force-push), keeping history append-only. The
+   workflow also never force-pushes and never deletes records.
+3. Set protections on `main` as you prefer; the workflow only needs read access
+   to `main` and `contents: write` for `tracker-state` commits.
+4. Merge/commit `infra/target.json` with the real pins on `main` (reviewed), then
+   set variables:
+
+   ```
+   gh variable set DATA_RADAR_FIREBASE_PROJECT --repo om306316/job-board-data-engineer --body PROJECT
+   gh variable set DATA_RADAR_WIF_PROVIDER      --repo om306316/job-board-data-engineer --body projects/NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER
+   gh variable set DATA_RADAR_SYNC_ACCOUNT      --repo om306316/job-board-data-engineer --body SA@PROJECT.iam.gserviceaccount.com
+   ```
+
+   No repository **secrets** are used.
+
+## 8. Enabling, first run and disabling
+
+Pre-enable checklist (all must be yes): owner approved; visibility decision made
+and (if public) approval + audit recorded; project is Spark with billing off;
+default Firestore is `asia-south1`; Google sign-in and authorized domains set;
+rules and Hosting deployed with `--project`; WIF condition and IAM verified; owner
+seeded and `owner-status` passes; `tracker-state` exists with its ruleset; pins
+committed on `main`; the backend `refresh-sync`/`coverage-report` commands are
+merged on `main`.
+
+1. Set `DATA_RADAR_REFRESH_ENABLED=true`. This also enables the schedules
+   (`30 3 * * *` and `17 4 * * *` UTC = 09:00 and 09:47 Asia/Kolkata), so do it
+   when you are ready for them, and preferably outside 03:00–05:50 UTC.
+2. Run **Actions → Refresh → Run workflow** with `initialize_state=true` once to
+   create the first snapshot. Manual dispatch intentionally forces a refresh.
+   Later runs omit the input; an empty history is otherwise an error.
+3. Check the step summary and the `coverage-manual-…` artifact (sanitized
+   `coverage.json`, `coverage.md`, `run-evidence.json`), then inspect Firestore
+   usage and the `tracker-state` commit.
+4. The first **scheduled** run is separate evidence (`coverage-scheduled-…`
+   artifact, `scheduled_run_evidence: true`). Until it has occurred, scheduling
+   is "configured but not yet observed".
+
+Kill switch: delete or set `DATA_RADAR_REFRESH_ENABLED` to anything but `true`
+(or `gh workflow disable refresh.yml`). To cut cloud trust, disable the WIF
+provider or remove the `workloadIdentityUser` binding. A running collector is not
+cancelled by the concurrency group (`cancel-in-progress: false`); wait for it or
+cancel it deliberately.
+
+## 9. Credentials and logs
+
+- Frontend: only the public web-config fields; `verify-site-config` and
+  `verify-bundle` block other keys and credential material. No service-account
+  JSON or token ships in the bundle, and no address is seeded into the site.
+- Workflow: no secrets, no long-lived keys, no mail transport; short-lived tokens
+  from WIF only. `permissions` is `{}` at the workflow level and the job gets
+  only `contents: write` and `id-token: write`.
+- Logs: collector stderr and stdout pass through `scrub-stream` (addresses and
+  URL query strings redacted). Failures print outcomes, not private text.
+- Artifacts: only the sanitized `coverage-artifact/` directory is uploaded
+  (14-day retention). The SQLite database, `needs-review.json`, pending digests
+  and receipts are never uploaded.
+- Public state: the receipt records only a run ID and timestamp. Notification
+  receipts, email payloads, membership and addresses are never stored in
+  `tracker-state` (this workflow has no mail transport at all).
+
+## 10. Audit checklist before any publication
+
+- [ ] `git ls-files` and history of the target repository contain no addresses,
+      keys, tokens or the old tracker's identifiers.
+- [ ] `tracker-state` contains only allowlisted files (`check-state-tree`).
+- [ ] A restored snapshot has been reviewed for private candidate data; raw state
+      is treated as private regardless.
+- [ ] Artifacts from the first manual run contain only the sanitized files.
+- [ ] Hosting bundle passes `verify-bundle`; rules deployed are the committed
+      `site/firestore.rules`.
+- [ ] IAM and WIF outputs match section 4.
+- [ ] Approval and audit reference recorded in `infra/target.json` (public) or
+      repository confirmed private.
