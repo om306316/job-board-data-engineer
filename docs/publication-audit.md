@@ -55,12 +55,14 @@ survive export.
 deletion and non-fast-forward updates. The refresh workflow was also disabled on
 GitHub at publication; the repository-variable kill switch remains unset.
 
-## Still required after the first manual run
+## First-data publication gate
 
 This audit covers the code that produces public state, not any real snapshot.
-After the first manual run, review the `tracker-state` commit and the uploaded
-coverage artifact against the runbook's audit checklist (section 10) and record the
-result here. Membership is never part of public state.
+The actual first sanitized snapshot and artifacts must be inspected locally
+**before** their initial public publication. After the subsequent manual cloud
+run, also review its `tracker-state` commit and uploaded coverage artifact against
+the runbook's audit checklist (section 10). Record each result separately here.
+Membership is never part of public state.
 
 ## Co-owner setup audit (2026-12-01)
 
@@ -80,3 +82,48 @@ Emulator rules and two separate browser contexts verify equal owner controls,
 shared tracking, read-only viewers, denied outsiders and tracking preservation
 through restored backend refresh. These are emulator observations, not proof of
 either real Google account signing in to the deployed site.
+
+The co-owner implementation and resource pins were published at
+`d7eb9ee5cdb337a1ba452d7a25a5de46fb994bd3` after checking tracked files, the
+production bundle and all 173 historical blobs against the private candidate and
+owner identifiers and credential patterns: no findings. Production bootstrap
+created the approved membership; a repeat reported unchanged. The deployed rules
+match that revision, and anonymous reads of owner/viewer membership, the owner
+capability probe and tracker status all returned HTTP 403. The deployed public
+configuration contains only the four Firebase web-app fields.
+
+The bounded HTTP transport recovery was published at
+`14a3e2c55ac24b8d38d16b8923055ff09febc620` after the live first scan reproduced
+a truncated-response exception. Focused transport tests and the full Python
+suite pass; tracked files, bundle and 176 historical blobs again produced zero
+private identity or credential findings.
+
+Production Hosting serves the tested bundle at
+https://data-engineer-job-radar.web.app/. The live default Firestore is free-tier
+in `asia-south1`; Google is the only enabled provider and only the two project
+Hosting domains are authorized. Deployed rules match the published rules, and
+unauthenticated reads of membership, capability and tracker status are denied.
+The project has no billing account.
+
+## First local baseline audit (2026-12-02)
+
+The private, site-only first scan recorded explicit outcomes for all 265
+configured sources: 97 complete, 146 incomplete and 22 failed. It identified 86
+confirmed jobs and 39 review candidates; only the 86 confirmed jobs were synced
+to `trackerJobs`. The first sync wrote 86 job documents plus tracker metadata
+(87 writes total); an identical second sync wrote zero. No digest or notification
+records were created.
+
+Before any state publication, the chunked sanitized snapshot was restored and
+audited against the private baseline. The restored snapshot emitted the same 86
+Firestore documents and metadata. The audit found the expected tables only
+(265 coverage rows, 15,780 job/URL rows, one run, zero outbox/outbox-job rows),
+checked 31,834 database/text values and all six proposed artifacts, and found
+zero private identity or credential matches. Snapshot SHA-256:
+`bc5572f7ddb33eee20edba6adce2ac394a87aa44813768e56680eb46a73bd792`.
+The observed first collection took about 90 minutes.
+
+This local audit authorizes publication of this exact sanitized snapshot; it
+does not prove a GitHub-hosted run or a scheduled run. The state commit, manual
+WIF/cloud refresh and owner sign-ins remain separate checks. The workflow is
+still disabled and no natural scheduled run has been observed.

@@ -10,7 +10,7 @@ deployment evidence. The original operational README was not copied.
 
 | Historical documentation | What the pinned implementation actually does |
 |---|---|
-| Examples describe a 25-minute workflow timeout. | The job permits 90 minutes. Its bounded request settings are eight workers, a 15-second request timeout and an eight-page limit. Neither the timeout nor a past run guarantees completion or full coverage. |
+| Examples describe a 25-minute workflow timeout. | The job permits 180 minutes, with the refresh step capped at 170 minutes to leave time for persistence. Its bounded request settings are eight workers, a 15-second request timeout and an eight-page limit. Neither the timeout nor a past run guarantees completion or full coverage. |
 | Email examples and past deliveries appear beside cloud setup. | GitHub Actions invokes `refresh-sync` (site only) and requires an unchanged second sync. Outlook is an optional local transport, not cloud email. |
 | Historical roster and baseline counts refer to earlier expansions. | The pinned fixture names 249 requested employers and retains 75 earlier source entries. The catalog defines 265 source entries across 32 reader kinds, including generic discovery; configured does not mean completely monitored. |
 

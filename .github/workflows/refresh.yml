@@ -19,7 +19,7 @@ jobs:
     # is skipped without a runner. The verify step below independently blocks unapproved targets.
     if: ${{ vars.DATA_RADAR_REFRESH_ENABLED == 'true' && github.repository_id == '1479396801' && github.repository_owner_id == '69048196' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 180
     permissions:
       contents: write
       id-token: write
@@ -84,8 +84,8 @@ jobs:
         id: refresh
         if: steps.freshness.outputs.refresh == 'true'
         shell: bash
-        # Leaves the last 10 minutes of the 90-minute job for persisting history after a timeout.
-        timeout-minutes: 80
+        # Leaves the last 10 minutes of the 180-minute job for persisting history after a timeout.
+        timeout-minutes: 170
         run: |
           set +e
           python -m job_tracker refresh-sync --workers 8 --timeout 15 --max-pages 8 2>&1 >.tracker/cloud-result.json | python infra/data_radar_infra.py scrub-stream

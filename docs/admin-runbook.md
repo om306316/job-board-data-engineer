@@ -6,8 +6,15 @@ is in Mumbai (`asia-south1`, free tier, PITR disabled). The dedicated sync accou
 has only `roles/datastore.user`; the active WIF provider's exact claim condition
 and mapping have been checked, with no user-managed service-account keys.
 The verified resource identifiers are in [`infra/target.json`](../infra/target.json).
-Auth, membership, Hosting and refresh verification are still separate setup gates.
-The refresh workflow is disabled and fails closed until every gate below is satisfied. Every deployment
+Google-only Auth and both new-project authorized domains are configured. The
+approved co-owner membership was created privately and an idempotent repeat was
+unchanged. Hosting and the committed Firestore rules are deployed at
+https://data-engineer-job-radar.web.app/; anonymous protected reads are denied.
+The first local baseline has synced 86 confirmed job records to Firestore and
+passed the prepublication snapshot/artifact audit; its public `tracker-state`
+commit and first manual cloud refresh are next. Actual owner sign-in and a
+natural scheduled refresh remain separate acceptance checks. The workflow and
+its enable flag are still disabled. Every deployment
 command in this runbook is for a human administrator. The setup helper does not
 run `gcloud` or `firebase` or provision cloud resources, and
 `python infra/data_radar_infra.py plan` only prints commands. The helper makes
@@ -162,16 +169,16 @@ at every sync-code change.
 
 ### Possible platform blockers (check before relying on this design)
 
-These could not be tested here (no accounts/cloud access); the first
-administrator run must confirm each:
+Provisioning confirmed the service APIs, service-account/WIF creation, Spark
+Hosting, Google sign-in configuration and the free-tier default database.
+The first workflow authentication still needs to confirm the actual OIDC exchange:
 
 - the administrator needs permission to enable services, create service accounts
   and pools, and set the project IAM policy (typically project Owner);
 - an organization policy could forbid external workload identity providers or
   service-account creation (a personal-account project normally has none);
-- the Spark plan is expected to allow Firestore default database, Hosting,
-  Google sign-in, Workload Identity Federation, STS and IAM at no charge, but
-  this has not been demonstrated for this project;
+- the new project has a free-tier default Firestore database and deployed
+  Hosting without billing; real STS authentication must still be observed;
 - the default Cloud Storage bucket needs billing and is not used here;
 - the real token claim values and Google's evaluation of this provider are
   unobserved: `tests/test_infra.py` evaluates the rendered condition only against
@@ -291,20 +298,23 @@ seeded and `owner-status` passes; `tracker-state` exists with its ruleset; pins
 committed on `main`; the backend `refresh-sync`/`coverage-report` commands are
 merged on `main`.
 
-1. Set `DATA_RADAR_REFRESH_ENABLED=true`, then re-enable the workflow, which was
-   also disabled on GitHub at publication:
+1. For a public deployment, collect the first site-only baseline **locally while
+   the workflow is disabled**, using a new state directory and only the pinned
+   project. Export with `job_tracker.cloud export --chunked`, generate the
+   coverage report and run `publishable`. Audit the actual sanitized snapshot
+   and artifact files against section 10, including a restore check. Only then
+   append that snapshot to the existing protected `tracker-state` branch.
+   Never upload an unreviewed first snapshot or artifact to a public repository.
+2. Re-enable the workflow, which was also disabled on GitHub at publication:
    `gh workflow enable refresh.yml --repo om306316/job-board-data-engineer`.
-   This also enables the schedules
+   Set `DATA_RADAR_REFRESH_ENABLED=true` **last**. This permits the schedules
    (`30 3 * * *` and `17 4 * * *` UTC = 09:00 and 09:47 Asia/Kolkata), so do it
    when you are ready for them, and preferably outside 03:00–05:50 UTC.
-2. Run **Actions → Refresh → Run workflow** with `initialize_state=true` once to
-   create the first snapshot. Manual dispatch intentionally forces a refresh.
-   Later runs omit the input; an empty history is otherwise an error.
-3. Before any **first** real snapshot is pushed publicly, audit the actual
-   sanitized export and coverage files locally against section 10. A local
-   site-only baseline may be collected, audited and committed first; then the
-   first cloud dispatch must restore it with `initialize_state=false`.
-   Do not upload an unreviewed snapshot as a public workflow artifact.
+3. Run **Actions → Refresh → Run workflow** with `initialize_state=false` to
+   restore the audited baseline. Manual dispatch intentionally forces a refresh.
+   The `initialize_state=true` path is only for an explicitly approved empty
+   history in a private deployment; it cannot provide this public deployment's
+   prepublication inspection. Later runs also leave the input false.
    Check the step summary and the `coverage-manual-…` artifact (sanitized
    `coverage.json`, `coverage.md`, `run-evidence.json`), then inspect Firestore
    usage and the `tracker-state` commit.

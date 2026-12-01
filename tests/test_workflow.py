@@ -50,8 +50,8 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertEqual(re.findall(r'(?m)^    - cron: "([^"]+)"', TEXT), ["30 3 * * *", "17 4 * * *"])
         self.assertIn("  workflow_dispatch:\n    inputs:\n      initialize_state:", TEXT)
         self.assertIn("concurrency:\n  group: data-engineer-job-radar\n  cancel-in-progress: false", TEXT)
-        self.assertEqual(re.findall(r"(?m)^    timeout-minutes: (\d+)$", TEXT), ["90"])
-        self.assertEqual(step("Refresh all companies and sync site only")["timeout-minutes"], "80")
+        self.assertEqual(re.findall(r"(?m)^    timeout-minutes: (\d+)$", TEXT), ["180"])
+        self.assertEqual(step("Refresh all companies and sync site only")["timeout-minutes"], "170")
         self.assertNotIn("cancel-in-progress: true", TEXT)
         self.assertNotRegex(TEXT, r"(?m)^\s+(pull_request|push|issue_comment|workflow_run)")
 
@@ -130,7 +130,7 @@ class WorkflowContractTests(unittest.TestCase):
         document = yaml.safe_load(TEXT)
         self.assertEqual(set(document[True]), {"schedule", "workflow_dispatch"})
         job = document["jobs"]["refresh"]
-        self.assertEqual(job["timeout-minutes"], 90)
+        self.assertEqual(job["timeout-minutes"], 180)
         self.assertEqual(job["permissions"], {"contents": "write", "id-token": "write"})
         self.assertEqual(len(job["steps"]), len(steps()))
 

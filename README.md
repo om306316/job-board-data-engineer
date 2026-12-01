@@ -6,15 +6,24 @@ website, and optional local Outlook delivery. This repository does not contain a
 resume, account membership, database, mail configuration or Firebase credentials.
 
 See [template provenance](docs/provenance.md) for the exact upstream revision.
-No live coverage, deployment, scheduled run or email delivery is implied by installing
-the code. The refresh workflow starts disabled; never target another tracker.
+Installing the code alone performs no live collection or email delivery. The
+deployed workspace and first locally collected baseline are recorded below. The
+automated refresh workflow remains disabled until the audited snapshot is
+published and the first manual cloud refresh succeeds.
+
+[Open the deployed tracker](https://data-engineer-job-radar.web.app/) and continue
+with an approved Google account. Production Hosting, Google-only Auth configuration,
+Firestore rules and private co-owner membership were deployed on 2026-12-01.
+Actual owner sign-in and the first natural scheduled refresh are separate acceptance
+checks; see the operations record for current evidence.
 
 [Administrator setup and deployment](docs/admin-runbook.md) covers the new Spark
 project, verified Google owners, optional read-only viewers, Firestore, Hosting, keyless
 workflow identity and a new `tracker-state` branch. The repository and its
 `tracker-state` history are public by owner decision, recorded with its audit in
-[publication audit](docs/publication-audit.md). Approve the owner **before**
-provisioning. No production project or memberships are configured here.
+[publication audit](docs/publication-audit.md). Approve account roles before seeding
+membership. The production resource pins are public; owner/viewer addresses remain
+private in Firestore and never ship in this repository or frontend bundle.
 
 [Refresh operations](docs/operations.md) covers manual dispatch, the 09:00 IST
 primary and 09:47 IST recovery schedules, quota monitoring, failure recovery
