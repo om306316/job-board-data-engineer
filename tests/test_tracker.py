@@ -48,6 +48,18 @@ class RegistryTests(unittest.TestCase):
                 self.assertFalse(set(targets) - registered.keys())
         for names in COMPANY_ALIASES.values():
             self.assertEqual(len(names), len(set(names)))
+        additional = roster["additional"]
+        self.assertEqual(len(additional), len(set(additional)))
+        self.assertFalse(set(additional) - registered.keys())
+        self.assertFalse(set(additional) & set(roster["requested"] + roster["previous"]))
+        for name in additional:
+            with self.subTest(additional=name):
+                source = registered[name]
+                self.assertIn(source.kind, ("greenhouse", "lever", "smartrecruiters"))
+                self.assertTrue(source.board)
+                self.assertEqual(
+                    sum(1 for c in COMPANIES if c.kind == source.kind and c.board
+                        and c.board.casefold() == source.board.casefold()), 1)
         self.assertNotEqual(COMPANY_ALIASES["Deloitte"][0], COMPANY_ALIASES["Deloitte"][1])
         self.assertNotEqual(registered["Booking.com"].career_url,
                             registered["Booking Holdings"].career_url)

@@ -304,6 +304,14 @@ COMPANIES = (
     Company("NTT DATA (NTT Limited)", "https://nttlimited.wd3.myworkdayjobs.com/NTT_Careers", "workday"),
     Company("NTT DATA (Global Data Centers)", "https://nttglobaldatacenters.wd501.myworkdayjobs.com/External", "workday"),
     Company("NTT DATA Business Solutions", "https://nttdata-solutions.com/in-en/careers/"),
+    Company("phData", "https://www.phdata.io/jobs/", "greenhouse", "phdata"),
+    Company("Capco", "https://www.capco.com/Careers/Job-Search", "greenhouse", "capco"),
+    Company("MiQ Digital", "https://job-boards.greenhouse.io/miqdigital", "greenhouse", "miqdigital"),
+    Company("Tide", "https://job-boards.greenhouse.io/tide", "greenhouse", "tide"),
+    Company("Zeta", "https://jobs.lever.co/zeta", "lever", "zeta"),
+    Company("Nium", "https://jobs.lever.co/nium", "lever", "nium"),
+    Company("Brillio", "https://jobs.lever.co/brillio-2", "lever", "brillio-2"),
+    Company("Blend360", "https://jobs.smartrecruiters.com/Blend360", "smartrecruiters", "Blend360"),
 )
 
 

@@ -4424,6 +4424,118 @@
         "Global aggregator mixes sources. The former global.ntt search redirected to it, but NTT_Careers, Global Data Centers and Business Solutions should not be equated; deduplicate shared public requisitions.",
         "Live ATS and inventory could not be established."
       ]
+    },
+    {
+      "company": "phData",
+      "career_url": "https://www.phdata.io/jobs/",
+      "reader": "greenhouse",
+      "board": "phdata",
+      "additional_urls": [],
+      "discovery_reference": "https://boards-api.greenhouse.io/v1/boards/phdata/jobs?content=true",
+      "discovery_date_utc": "2026-12-02",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Full public Greenhouse inventory read with employer identity checks.",
+        "India location, experience, duties and live application acceptance remain separately required; an accessible board does not imply a suitable vacancy."
+      ]
+    },
+    {
+      "company": "Capco",
+      "career_url": "https://www.capco.com/Careers/Job-Search",
+      "reader": "greenhouse",
+      "board": "capco",
+      "additional_urls": [],
+      "discovery_reference": "https://boards-api.greenhouse.io/v1/boards/capco/jobs?content=true",
+      "discovery_date_utc": "2026-12-02",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Full public Greenhouse inventory read with employer identity checks.",
+        "India data roles include senior requirements; the existing experience and leadership exclusions are unchanged."
+      ]
+    },
+    {
+      "company": "MiQ Digital",
+      "career_url": "https://job-boards.greenhouse.io/miqdigital",
+      "reader": "greenhouse",
+      "board": "miqdigital",
+      "additional_urls": [],
+      "discovery_reference": "https://boards-api.greenhouse.io/v1/boards/miqdigital/jobs?content=true",
+      "discovery_date_utc": "2026-12-02",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Full public Greenhouse inventory read with employer identity checks.",
+        "Historical Data Engineer postings are not imported as current vacancies; each refresh uses the live inventory."
+      ]
+    },
+    {
+      "company": "Tide",
+      "career_url": "https://job-boards.greenhouse.io/tide",
+      "reader": "greenhouse",
+      "board": "tide",
+      "additional_urls": [],
+      "discovery_reference": "https://boards-api.greenhouse.io/v1/boards/tide/jobs?content=true",
+      "discovery_date_utc": "2026-12-02",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Full public Greenhouse inventory read; employer branding is Careers at Tide.",
+        "India-only eligibility and leadership exclusions remain in effect; foreign or lead roles are not admitted to increase results."
+      ]
+    },
+    {
+      "company": "Zeta",
+      "career_url": "https://jobs.lever.co/zeta",
+      "reader": "lever",
+      "board": "zeta",
+      "additional_urls": [],
+      "discovery_reference": "https://api.lever.co/v0/postings/zeta?mode=json&limit=100&skip=0",
+      "discovery_date_utc": "2026-12-02",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Full public Lever inventory read with tenant URL checks.",
+        "Historical Data Engineer postings are not imported as current vacancies; each refresh uses the live inventory."
+      ]
+    },
+    {
+      "company": "Nium",
+      "career_url": "https://jobs.lever.co/nium",
+      "reader": "lever",
+      "board": "nium",
+      "additional_urls": [],
+      "discovery_reference": "https://api.lever.co/v0/postings/nium?mode=json&limit=100&skip=0",
+      "discovery_date_utc": "2026-12-02",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Full public Lever inventory read with tenant URL checks and live application verification for qualifying roles.",
+        "AWS, dbt and other non-resume requirements remain skill gaps; adding the employer does not upgrade candidate proficiency."
+      ]
+    },
+    {
+      "company": "Brillio",
+      "career_url": "https://jobs.lever.co/brillio-2",
+      "reader": "lever",
+      "board": "brillio-2",
+      "additional_urls": [],
+      "discovery_reference": "https://api.lever.co/v0/postings/brillio-2?mode=json&limit=100&skip=0",
+      "discovery_date_utc": "2026-12-02",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "Paginated public Lever inventory read with tenant URL and repeated-ID checks.",
+        "Generic Employee commitment is not inferred to mean full-time; missing employment evidence and excessive experience requirements still exclude listings."
+      ]
+    },
+    {
+      "company": "Blend360",
+      "career_url": "https://jobs.smartrecruiters.com/Blend360",
+      "reader": "smartrecruiters",
+      "board": "Blend360",
+      "additional_urls": [],
+      "discovery_reference": "https://api.smartrecruiters.com/v1/companies/Blend360/postings?country=in",
+      "discovery_date_utc": "2026-12-02",
+      "discovery_status": "verified_inventory",
+      "known_scope_or_blockers": [
+        "India-filtered public SmartRecruiters inventory read with tenant, pagination and active public detail checks.",
+        "Missing mandatory experience remains review-only and is not published as a confirmed opening."
+      ]
     }
   ]
 }

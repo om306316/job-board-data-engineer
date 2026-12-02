@@ -36,6 +36,14 @@ openings, four-year stretches, stack gaps and the strong-fit gates.
 
 ## Employer coverage
 
+The catalog also includes phData, Capco, MiQ Digital, Tide, Zeta, Nium, Brillio
+and Blend360 through the existing Greenhouse, Lever and SmartRecruiters readers.
+Their public inventories were checked independently on 2026-12-02; they extend,
+rather than replace, the original roster. An accessible feed does not guarantee
+a suitable opening: India location, full-time employment, experience, role duties,
+skill-gap scoring and live application checks still apply. New sources enter the
+deployed workspace only after the updated collector runs successfully.
+
 Run `python -m job_tracker coverage-report --state-dir .tracker --output-dir .tracker/reports`
 after a collection. It reads the latest completed observation without contacting any portal,
 Firebase or email provider. An interrupted or missing latest run is an error, not a successful

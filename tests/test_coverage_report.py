@@ -18,6 +18,11 @@ class CoverageReportTests(unittest.TestCase):
         self.assertCountEqual(names, roster["requested"])
         self.assertEqual(len(names), len(set(names)))
         self.assertEqual({s for e in report["employers"] for s in e["sources"]}, {c.name for c in COMPANIES})
+        employers = {e["name"]: e for e in report["employers"]}
+        for name in roster["additional"]:
+            self.assertEqual(employers[name]["sources"], [name])
+            self.assertFalse(employers[name]["requested"])
+            self.assertEqual(employers[name]["status"], "not_attempted")
         self.assertTrue(all(s["status"] == "not_attempted" and s["inventory_count"] is None
                             and s["newly_verified"] is None for s in report["sources"]))
         self.assertIn("no collection has been run", markdown(report))

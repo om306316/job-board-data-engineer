@@ -8,6 +8,14 @@ The export contains the tracked product tree and test fixtures, not Git history,
 operational databases, local configuration, access lists, notifications, or old
 deployment evidence. The original operational README was not copied.
 
+The opening action-button layout was subsequently adapted from upstream commit
+`0efdba983e9cfe64a75756c27aa159fb652b28f4`: side-by-side official apply/removal
+controls and four explicit tracking buttons, with compact responsive alignment.
+This port retains the Data Engineer light/dark palette and existing tracking
+handlers, owner permissions, filters and backend; upstream blue themes and
+per-action colors were not imported. "Remove listing" is the same undoable
+workspace-only dismissal previously labelled "Opening closed now".
+
 | Historical documentation | What the pinned implementation actually does |
 |---|---|
 | Examples describe a 25-minute workflow timeout. | The job permits 180 minutes, with the refresh step capped at 170 minutes to leave time for persistence. Its bounded request settings are eight workers, a 15-second request timeout and an eight-page limit. Neither the timeout nor a past run guarantees completion or full coverage. |
